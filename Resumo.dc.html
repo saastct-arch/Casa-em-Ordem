@@ -205,6 +205,12 @@
                 <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.ListItem" title="{{ d.title }}" meta="{{ d.meta }}" category="divida" kind="debt" amount="{{ d.amount }}" divider="{{ d.divider }}" hint-size="100%,60px"></x-import>
               </sc-for>
             </div>
+            <sc-if value="{{ temParcelasFuturas }}" hint-placeholder-val="{{ true }}">
+              <div class="casa-encher">
+                <span class="casa-encher-rot">Parcelas nos próximos 12 meses <span class="casa-encher-nota">{{ parcelasNota }}</span></span>
+                <x-import component-from-global-scope="CasaUI.Colunas" pontos="{{ parcelasFuturas }}" series="{{ seriePrimaria }}" descricao="Total de parcelas das dívidas em cada um dos próximos 12 meses" hint-size="100%,140px"></x-import>
+              </div>
+            </sc-if>
           </x-import>
 
         </div>
@@ -225,6 +231,12 @@
                 <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.ProgressBar" tone="primary" label="{{ g.label }}" current="{{ g.current }}" target="{{ g.target }}" hint-size="100%,40px"></x-import>
               </sc-for>
             </div>
+            <sc-if value="{{ temGuardadoMes }}" hint-placeholder-val="{{ true }}">
+              <div class="casa-encher">
+                <span class="casa-encher-rot">Guardado por mês <span class="casa-encher-nota">{{ guardadoNota }}</span></span>
+                <x-import component-from-global-scope="CasaUI.Colunas" pontos="{{ guardadoPontos }}" series="{{ seriePrimaria }}" descricao="Quanto entrou nos cofrinhos em cada um dos últimos 6 meses" hint-size="100%,140px"></x-import>
+              </div>
+            </sc-if>
           </x-import>
         </div>
       </div>
@@ -278,6 +290,7 @@ class Component extends DCLogic {
     period: mesAtualPeriod(),
     entradas: [], saidas: [], dividas: [], cofrinhos: [], faturas: [], boletos: [],
     historico: [],
+    guardadoMes: [],
     anterior: null,
     alertasTodos: false,
     proximos: [],
@@ -325,6 +338,7 @@ class Component extends DCLogic {
       this.setState({ entradas, saidas, dividas, cofrinhos, faturas, boletos, caixa, erro: '' });
       this.carregarHistorico();
       this.carregarAnterior();
+      this.carregarGuardado(cofrinhos);
     } catch (e) {
       this.setState({ erro: e.message });
     }
@@ -342,6 +356,27 @@ class Component extends DCLogic {
       const saidas = sais.filter(e => e.forma_pagamento !== 'vr' && !e.carteira_id && !e.cancelado).reduce((t, e) => t + Number(e.valor), 0);
       this.setState({ anterior: { entradas, saidas, nome: ant.nome } });
     } catch (e) { /* comparação é extra: sem ela a tela segue */ }
+  }
+
+  /** Quanto entrou nos cofrinhos em cada um dos últimos seis meses
+   *  (aportes + rendimentos − saques), para o gráfico do cartão Futuro. */
+  async carregarGuardado(cofrinhos) {
+    try {
+      const hs = await Promise.all(cofrinhos.map(c => Casa.cofrinhos.historico(c.id).catch(() => [])));
+      const hoje = new Date();
+      const meses = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
+        meses.push({ chave: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), rotulo: MESES_ABREV[d.getMonth()], valor: 0 });
+      }
+      const porChave = {};
+      meses.forEach(m => { porChave[m.chave] = m; });
+      hs.forEach(h => h.forEach(x => {
+        const m = porChave[x.data.slice(0, 7)];
+        if (m) m.valor += x.tipo === 'saque' ? -x.valor : x.valor;
+      }));
+      this.setState({ guardadoMes: meses });
+    } catch (e) { /* gráfico é extra: sem ele o cartão segue */ }
   }
 
   /** Seis meses de entradas e saídas para as barras comparativas. */
@@ -441,6 +476,29 @@ class Component extends DCLogic {
         divider: i < emAberto.length - 1,
       };
     });
+
+    /* Parcelas dos próximos 12 meses: cada dívida paga a parcela até o
+       saldo acabar (parcelas restantes = saldo ÷ parcela, arredondado
+       para cima). Mostra quando o orçamento vai ficando mais leve. */
+    const hojeD = new Date();
+    const parcelasFuturas = [];
+    for (let i = 0; i < 12; i++) {
+      const d = new Date(hojeD.getFullYear(), hojeD.getMonth() + i, 1);
+      let valor = 0;
+      emAberto.forEach(dv => {
+        const parcela = Number(dv.valor_parcela) || 0;
+        if (parcela <= 0) return;
+        const restantes = Math.ceil(Number(dv.saldo_atual) / parcela);
+        if (i < restantes) valor += Math.min(parcela, Number(dv.saldo_atual) - parcela * i);
+      });
+      parcelasFuturas.push({ rotulo: MESES_ABREV[d.getMonth()], valor: Math.max(0, valor) });
+    }
+    // quando a parcela mensal cai pela primeira vez (uma dívida termina)
+    const queda = parcelasFuturas.findIndex((p, i) => i > 0 && p.valor < parcelasFuturas[i - 1].valor - 0.005);
+    const parcelasNota = !parcelasFuturas.length || parcelasFuturas[0].valor <= 0 ? ''
+      : queda < 0 ? '· R$ ' + formatBRL(parcelasFuturas[0].valor) + '/mês o ano todo'
+      : '· cai para R$ ' + formatBRL(parcelasFuturas[queda].valor) + ' em ' + parcelasFuturas[queda].rotulo.toLowerCase();
+    const guardadoPontos = s.guardadoMes.map(m => ({ rotulo: m.rotulo, valor: Math.max(0, m.valor) }));
 
     // Só entra na barra quem tem meta: sem meta não há progresso a mostrar,
     // e o ProgressBar devolvia NaN%. O total guardado continua somando todos.
@@ -617,6 +675,13 @@ class Component extends DCLogic {
         { chave: 'saidas', nome: 'Saídas', cor: 'var(--serie-4)' },
       ],
       debts,
+      parcelasFuturas,
+      temParcelasFuturas: parcelasFuturas.some(p => p.valor > 0),
+      seriePrimaria: [{ chave: 'valor', nome: '', cor: 'var(--serie-1)' }],
+      guardadoPontos,
+      parcelasNota,
+      guardadoNota: '· média R$ ' + formatBRL(s.guardadoMes.reduce((t, m) => t + m.valor, 0) / (s.guardadoMes.length || 1)),
+      temGuardadoMes: guardadoPontos.some(p => p.valor > 0),
       debtsTotalFormatted: formatBRL(emAberto.reduce((t, d) => t + Number(d.saldo_atual), 0)),
       goals,
       futuroTotalFormatted: formatBRL(s.cofrinhos.reduce((t, c) => t + Number(c.saldo_atual), 0)),

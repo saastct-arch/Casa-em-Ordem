@@ -145,7 +145,14 @@
       '.casa-colunas{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}',
       '.casa-coluna{display:flex;flex-direction:column;gap:18px;min-width:0}',
       '.casa-coluna > :last-child,.casa-coluna > .sc-host-x:last-child > *{flex:1 1 auto}',
-      '@media (max-width:899px){.casa-colunas{grid-template-columns:minmax(0,1fr)}}',
+      /* Gráfico que ocupa a sobra do cartão esticado: a coluna mais baixa
+       * cresce até a outra, e quem absorve a diferença é o gráfico, não um
+       * vazio no rodapé. Sem sobra, fica no mínimo legível. */
+      '.casa-encher{flex:1 1 auto;display:flex;flex-direction:column;gap:10px;min-height:170px;padding-top:14px;border-top:1px solid var(--border-default)}',
+      '.casa-encher > :not(.casa-encher-rot){flex:1 1 auto;display:flex;flex-direction:column;min-height:0}',
+      '.casa-encher-rot{font-size:12.5px;font-weight:600;color:var(--text-secondary)}',
+      '.casa-encher-nota{font-weight:400;color:var(--text-muted)}',
+      '@media (max-width:1023px){.casa-colunas{grid-template-columns:minmax(0,1fr)}}',
       '.casa-grade{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:start}',
       '.casa-kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}',
       '.casa-kpi{background:var(--surface-card);border:1px solid var(--border-default);border-radius:var(--radius-card,16px);',
