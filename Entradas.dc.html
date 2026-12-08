@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Entradas · Casa em Ordem</title>
 <meta name="description" content="O controle financeiro da família, em um lugar só.">
 <meta name="theme-color" content="#0E6E5B">
@@ -70,7 +70,7 @@
 
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <sc-if value="{{ !isDesktop }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.MenuButton" on-click="{{ onAbrirMenu }}" hint-size="40px,40px"></x-import></sc-if>
-        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.AppHeader" eyebrow="{{ casaNome }}" title="Entradas" show-period="{{ false }}" on-settings="{{ onSettings }}" compact="{{ !isDesktop }}" style="flex:1;" hint-size="100%,60px"></x-import>
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.AppHeader" eyebrow="{{ casaNome }}" title="{{ titulo }}" show-period="{{ false }}" on-settings="{{ onSettings }}" compact="{{ !isDesktop }}" style="flex:1;" hint-size="100%,60px"></x-import>
         <dc-import name="PeriodFilter" mode="{{ period.mode }}" month="{{ period.month }}" year="{{ period.year }}" label="{{ period.label }}" on-change="{{ onPeriodChange }}" hint-size="160px,40px"></dc-import>
       </div>
       <sc-if value="{{ erro }}" hint-placeholder-val="{{ false }}">
@@ -81,16 +81,36 @@
       </sc-if>
 
 
-      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.SummaryCard" tone="primary" icon="arrow-down-left" label="Total de outubro" value="{{ totalMes }}" hint-size="100%,130px"></x-import>
-      <!-- O total soma o que foi lançado; parte pode ser cobrança que
-           ainda não caiu. Sem esta linha o número vira dinheiro imaginário. -->
-      <sc-if value="{{ temAReceber }}" hint-placeholder-val="{{ true }}">
-        <span style="margin-top:-10px;font-size:13px;color:var(--text-secondary);">{{ resumoSituacao }}</span>
-      </sc-if>
-
-      <div style="position:sticky;top:0;z-index:5;padding:2px 0;background:var(--bg-app);">
-        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="lg" full-width="{{ true }}" icon="{{ toggleIcon }}" on-click="{{ onToggleForm }}" hint-size="100%,52px">{{ toggleLabel }}</x-import>
+      <div class="casa-kpis">
+        <div class="casa-kpi" style="background:var(--color-primary);border-color:transparent;">
+          <span class="casa-kpi-rot" style="color:rgba(255,255,255,.8);">{{ totalRotulo }}</span>
+          <span class="casa-kpi-val" style="color:#fff;font-size:26px;">{{ totalMesFmt }}</span>
+          <span class="casa-kpi-dica" style="color:rgba(255,255,255,.8);">{{ comparativo }}</span>
+        </div>
+        <div class="casa-kpi bom">
+          <span class="casa-kpi-rot">Já entrou</span>
+          <span class="casa-kpi-val">{{ jaRecebidoFmt }}</span>
+          <span class="casa-kpi-dica">dinheiro na conta</span>
+        </div>
+        <div class="casa-kpi">
+          <span class="casa-kpi-rot">A receber</span>
+          <span class="casa-kpi-val">{{ aReceberFmt }}</span>
+          <span class="casa-kpi-dica">{{ aReceberDica }}</span>
+        </div>
+        <sc-if value="{{ temBeneficio }}" hint-placeholder-val="{{ false }}">
+          <div class="casa-kpi">
+            <span class="casa-kpi-rot">Benefícios</span>
+            <span class="casa-kpi-val">{{ beneficioFmt }}</span>
+            <span class="casa-kpi-dica">no cartão de vale, fora do caixa</span>
+          </div>
+        </sc-if>
       </div>
+
+      <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;justify-content:flex-end;">
+          <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="md" icon="plus" on-click="{{ onToggleForm }}" hint-size="auto,44px">{{ toggleLabel }}</x-import>
+        </div>
+      </sc-if>
 
       <sc-if value="{{ formOpen }}" hint-placeholder-val="{{ false }}">
         <div style="{{ overlayStyle }}" onClick="{{ onFecharForm }}">
@@ -101,6 +121,11 @@
 
         <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="{{ formTitle }}" hint-size="100%,420px" style="gap:18px;">
           <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.MoneyInput" label="Valor" value="{{ form.valor }}" on-change="{{ onValorChange }}" size="lg" hint-size="100%,68px"></x-import>
+
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <label for="entrada-descricao" style="font-size:13px;font-weight:600;color:var(--text-primary);">Descrição</label>
+            <input id="entrada-descricao" type="text" maxlength="80" autocomplete="off" placeholder="{{ descricaoDica }}" value="{{ form.descricao }}" onChange="{{ onDescricaoChange }}" style="height:var(--control-h);padding:0 14px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-body);font-size:15px;color:var(--text-primary);outline:none;"></input>
+          </div>
 
           <div style="display:flex;flex-direction:column;gap:6px;">
             <label style="font-size:13px;font-weight:600;color:var(--text-primary);">Data</label>
@@ -115,6 +140,26 @@
               </sc-for>
             </div>
           </div>
+
+          <sc-if value="{{ isNormal }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <label style="font-size:13px;font-weight:600;color:var(--text-primary);">Categoria</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <sc-for list="{{ categoriasForm }}" as="c" hint-placeholder-count="3">
+                  <button type="button" onClick="{{ c.onSelect }}" style="{{ c.pillStyle }}">{{ c.label }}</button>
+                </sc-for>
+                <sc-if value="{{ !novaCatAberta }}" hint-placeholder-val="{{ true }}">
+                  <button type="button" onClick="{{ onAbrirNovaCat }}" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:var(--radius-pill);background:transparent;border:1px dashed var(--border-strong);color:var(--text-secondary);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;">+ Nova categoria</button>
+                </sc-if>
+              </div>
+              <sc-if value="{{ novaCatAberta }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <input type="text" placeholder="Ex.: Aluguel recebido, Freelance" value="{{ novaCatNome }}" onChange="{{ onNovaCatNome }}" style="flex:1;min-width:0;height:var(--control-h-sm);padding:0 12px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-body);font-size:14px;color:var(--text-primary);outline:none;"></input>
+                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="sm" disabled="{{ !novaCatNome }}" on-click="{{ onCriarNovaCat }}" hint-size="auto,36px">Adicionar</x-import>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
 
           <sc-if value="{{ isResgate }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;flex-direction:column;gap:6px;">
@@ -173,78 +218,108 @@
         </div>
       </sc-if>
 
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="font-size:13px;font-weight:600;color:var(--text-primary);">Situação</span>
-        <select class="ceo-select" value="{{ filtroStatus }}" onChange="{{ onFiltroStatus }}" style="height:var(--control-h-sm);padding:0 12px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-body);font-size:13px;color:var(--text-primary);outline:none;">
-          <option value="todos">Todas</option>
+      <div class="casa-ferramentas" role="search">
+        <label class="casa-busca">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input type="search" placeholder="Buscar por descrição, categoria ou valor" aria-label="Buscar entradas" value="{{ busca }}" onChange="{{ onBusca }}"></input>
+        </label>
+        <select class="ceo-select casa-filtro" aria-label="Categoria" value="{{ filtroCategoria }}" onChange="{{ onFiltroCategoria }}">
+          <option value="todas">Categoria: todas</option>
+          <sc-for list="{{ categoriasFiltro }}" as="c" hint-placeholder-count="3">
+            <option value="{{ c.id }}">{{ c.label }}</option>
+          </sc-for>
+        </select>
+        <select class="ceo-select casa-filtro" aria-label="Situação" value="{{ filtroStatus }}" onChange="{{ onFiltroStatus }}">
+          <option value="todos">Situação: todas</option>
           <option value="aberto">A receber</option>
           <option value="vencida">Atrasadas</option>
           <option value="parcial">Recebidas em parte</option>
           <option value="recebido">Recebidas</option>
         </select>
+        <button type="button" class="casa-btn-texto casa-foco" onClick="{{ onExportar }}" title="Baixar a lista filtrada em planilha">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
+          Exportar
+        </button>
       </div>
+      <sc-if value="{{ filtrando }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-8px;font-size:13px;color:var(--text-secondary);">
+          <span>{{ filtradoResumo }}</span>
+          <button type="button" class="casa-foco" onClick="{{ onLimparFiltros }}" style="border:none;background:none;padding:0;color:var(--emerald-800);font-weight:600;font-size:13px;cursor:pointer;text-decoration:underline;">Limpar filtros</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ semResultado }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:32px 16px;text-align:center;color:var(--text-secondary);font-size:14px;background:var(--surface-card);border:1px dashed var(--border-strong);border-radius:var(--radius-card);">{{ vazioTexto }}</div>
+      </sc-if>
 
       <div style="display:flex;flex-direction:column;gap:20px;">
         <sc-for list="{{ groups }}" as="group" hint-placeholder-count="3">
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <span style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-secondary);">{{ group.label }}</span>
-            <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" padding="8" hint-size="100%,100px" style="gap:0;">
+          <section style="display:flex;flex-direction:column;gap:8px;">
+            <div class="casa-dia"><span>{{ group.label }}</span><b>{{ group.totalFormatted }}</b></div>
+            <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" padding="4" hint-size="100%,100px" style="gap:0;">
               <sc-for list="{{ group.items }}" as="item" hint-placeholder-count="2">
-                <div style="{{ item.rowStyle }}">
-                  <span style="{{ item.iconWrapStyle }}">
-                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Icon" name="{{ item.icon }}" size="19" hint-size="19px,19px"></x-import>
-                  </span>
-                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
-                    <span style="font-size:15px;font-weight:600;color:var(--text-primary);">{{ item.tipoLabel }}</span>
-                    <span style="font-size:13px;color:var(--text-secondary);">{{ item.membroLabel }}</span>
-                    <sc-if value="{{ item.isResgate }}" hint-placeholder-val="{{ false }}">
-                      <span style="display:inline-flex;align-self:flex-start;align-items:center;height:22px;padding:0 10px;border-radius:var(--radius-pill);background:var(--gold-100);color:var(--gold-700);font-size:11.5px;font-weight:600;">Resgate: {{ item.cofrinho }}</span>
-                    </sc-if>
-                    <sc-if value="{{ item.isBeneficio }}" hint-placeholder-val="{{ false }}">
-                      <span style="display:inline-flex;align-self:flex-start;align-items:center;height:22px;padding:0 10px;border-radius:var(--radius-pill);background:var(--color-accent-soft);color:var(--gold-700);font-size:11.5px;font-weight:600;">{{ item.carteira }}</span>
-                    </sc-if>
-                    <sc-if value="{{ item.mostraSelo }}" hint-placeholder-val="{{ false }}">
-                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                        <x-import component-from-global-scope="CasaUI.Selo" status="{{ item.statusKey }}" texto="{{ item.statusRotulo }}" hint-size="auto,24px"></x-import>
+                <div class="casa-lanc casa-linha">
+                  <sc-if value="{{ item.confirmando }}" hint-placeholder-val="{{ false }}">
+                    <div class="casa-lanc-extra" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;">
+                      <span style="font-size:13px;color:var(--text-secondary);margin-right:auto;">{{ item.perguntaExcluir }}</span>
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="danger" size="sm" on-click="{{ item.onConfirmarExcluir }}" hint-size="auto,32px">Excluir</x-import>
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ item.onCancelarExcluir }}" hint-size="auto,32px">Cancelar</x-import>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ !item.confirmando }}" hint-placeholder-val="{{ true }}">
+                    <div class="casa-lanc-corpo">
+                      <div class="casa-lanc-topo">
+                        <span class="casa-lanc-desc" title="{{ item.descricao }}">{{ item.descricao }}</span>
+                        <span class="casa-lanc-valor entrada">+ R$ {{ item.amountFormatted }}</span>
+                      </div>
+                      <div class="casa-lanc-meta">
+                        <span style="{{ item.tagStyle }}">{{ item.tag }}</span>
+                        <sc-if value="{{ item.mostraSelo }}" hint-placeholder-val="{{ false }}">
+                          <x-import component-from-global-scope="CasaUI.Selo" status="{{ item.statusKey }}" texto="{{ item.statusRotulo }}" hint-size="auto,24px"></x-import>
+                        </sc-if>
                         <sc-if value="{{ item.statusTexto }}" hint-placeholder-val="{{ false }}">
-                          <span style="font-size:12px;color:var(--text-secondary);">{{ item.statusTexto }}</span>
+                          <span>{{ item.statusTexto }}</span>
+                        </sc-if>
+                        <sc-if value="{{ item.membroLabel }}" hint-placeholder-val="{{ false }}">
+                          <span>{{ item.membroLabel }}</span>
                         </sc-if>
                       </div>
-                    </sc-if>
-                  </div>
-                  <span style="font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-size:15px;font-weight:600;color:var(--money-in);white-space:nowrap;">+ R$ {{ item.amountFormatted }}</span>
-                  <div style="display:flex;gap:2px;align-items:center;">
-                    <sc-if value="{{ item.podeReceber }}" hint-placeholder-val="{{ false }}">
-                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="circle-check" label="Dar baixa" size="32" on-click="{{ item.onReceber }}" hint-size="32px,32px"></x-import>
-                    </sc-if>
-                    <sc-if value="{{ item.podeDesfazer }}" hint-placeholder-val="{{ false }}">
-                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ item.onDesfazer }}" hint-size="auto,32px">Desfazer baixa</x-import>
-                    </sc-if>
-                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="pencil" label="Editar" size="32" on-click="{{ item.onEdit }}" hint-size="32px,32px"></x-import>
-                    <sc-if value="{{ !item.isResgate }}" hint-placeholder-val="{{ true }}">
-                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="trash-2" label="Excluir" size="32" tone="danger" on-click="{{ item.onDelete }}" hint-size="32px,32px"></x-import>
-                    </sc-if>
-                  </div>
-
-                  <sc-if value="{{ item.recebendo }}" hint-placeholder-val="{{ false }}">
-                    <div style="width:100%;display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;padding:12px 10px 4px;border-top:1px dashed var(--border-default);">
-                      <div style="display:flex;flex-direction:column;gap:4px;">
-                        <label style="font-size:12px;font-weight:600;color:var(--text-secondary);">Valor recebido</label>
-                        <input type="text" inputmode="decimal" value="{{ baixaValor }}" onChange="{{ onBaixaValor }}" style="width:120px;height:var(--control-h-sm);padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-numeric);font-size:14px;color:var(--text-primary);outline:none;"></input>
-                      </div>
-                      <div style="display:flex;flex-direction:column;gap:4px;">
-                        <label style="font-size:12px;font-weight:600;color:var(--text-secondary);">Quando entrou</label>
-                        <input type="date" value="{{ baixaData }}" onChange="{{ onBaixaData }}" style="height:var(--control-h-sm);padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-body);font-size:14px;color:var(--text-primary);outline:none;"></input>
-                      </div>
-                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="sm" on-click="{{ item.onReceberTudo }}" hint-size="auto,36px">Recebi tudo (R$ {{ item.faltaFormatted }})</x-import>
-                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="sm" on-click="{{ item.onReceberValor }}" hint-size="auto,36px">Recebi esse valor</x-import>
-                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ item.onCancelarBaixa }}" hint-size="auto,36px">Cancelar</x-import>
+                      <sc-if value="{{ item.observacao }}" hint-placeholder-val="{{ false }}">
+                        <span class="casa-lanc-obs">{{ item.observacao }}</span>
+                      </sc-if>
                     </div>
+                    <div class="casa-lanc-acoes">
+                      <sc-if value="{{ item.podeReceber }}" hint-placeholder-val="{{ false }}">
+                        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="sm" icon="circle-check" on-click="{{ item.onReceber }}" hint-size="auto,32px">Receber</x-import>
+                      </sc-if>
+                      <sc-if value="{{ item.podeDesfazer }}" hint-placeholder-val="{{ false }}">
+                        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ item.onDesfazer }}" hint-size="auto,32px">Desfazer baixa</x-import>
+                      </sc-if>
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="pencil" label="Editar" size="36" on-click="{{ item.onEdit }}" hint-size="36px,36px"></x-import>
+                      <sc-if value="{{ !item.isResgate }}" hint-placeholder-val="{{ true }}">
+                        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="trash-2" label="Excluir" size="36" tone="danger" on-click="{{ item.onDelete }}" hint-size="36px,36px"></x-import>
+                      </sc-if>
+                    </div>
+
+                    <sc-if value="{{ item.recebendo }}" hint-placeholder-val="{{ false }}">
+                      <div class="casa-lanc-extra" style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;padding:12px 0 4px;border-top:1px dashed var(--border-default);">
+                        <div style="display:flex;flex-direction:column;gap:4px;">
+                          <label style="font-size:12px;font-weight:600;color:var(--text-secondary);">Valor recebido</label>
+                          <input type="text" inputmode="decimal" value="{{ baixaValor }}" onChange="{{ onBaixaValor }}" style="width:120px;height:var(--control-h-sm);padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-numeric);font-size:14px;color:var(--text-primary);outline:none;"></input>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:4px;">
+                          <label style="font-size:12px;font-weight:600;color:var(--text-secondary);">Quando entrou</label>
+                          <input type="date" value="{{ baixaData }}" onChange="{{ onBaixaData }}" style="height:var(--control-h-sm);padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-body);font-size:14px;color:var(--text-primary);outline:none;"></input>
+                        </div>
+                        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="sm" on-click="{{ item.onReceberTudo }}" hint-size="auto,36px">Recebi tudo (R$ {{ item.faltaFormatted }})</x-import>
+                        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="sm" on-click="{{ item.onReceberValor }}" hint-size="auto,36px">Recebi esse valor</x-import>
+                        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ item.onCancelarBaixa }}" hint-size="auto,36px">Cancelar</x-import>
+                      </div>
+                    </sc-if>
                   </sc-if>
                 </div>
               </sc-for>
             </x-import>
-          </div>
+          </section>
         </sc-for>
       </div>
 
@@ -275,14 +350,16 @@ function hojeISO() {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
-// 'salario' e 'extra' são categorias de entrada; 'resgate' é saque de
-// cofrinho, que o banco registra como entrada do tipo Resgate.
+/* Três naturezas de entrada. "Recebimento" usa as categorias da casa
+   (Salário, Extra, as que a família criar, e as da empresa no PJ) — antes
+   eram só Salário e Extra fixos, e a receita de um cliente aparecia como
+   "Extra". Benefício cai no cartão de vale; saque sai de um cofrinho. */
 const TIPOS = [
-  { id: 'salario', label: 'Salário', icon: 'landmark' },
-  { id: 'extra', label: 'Extra', icon: 'zap' },
-  { id: 'beneficio', label: 'Benefício', icon: 'wallet' },
-  { id: 'resgate', label: 'Saque de cofrinho', icon: 'piggy-bank' },
+  { id: 'normal', label: 'Recebimento' },
+  { id: 'beneficio', label: 'Benefício (VR/VA)' },
+  { id: 'resgate', label: 'Saque de cofrinho' },
 ];
+const MESES_NOME = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 
 
 function mesAtualPeriod() {
@@ -301,17 +378,23 @@ class Component extends DCLogic {
     editingId: null,
     casaNome: '',
     erro: '',
-    filtroStatus: 'todos',
+    filtroStatus: 'todos', filtroCategoria: 'todas', busca: '',
+    confirmarExcluirId: null,
+    novaCatAberta: false, novaCatNome: '',
     // Receber é o espelho de pagar: a obrigação existe antes do dinheiro.
     baixaId: null, baixaValor: '', baixaData: '',
     hoje: hojeISO(),
-    form: { valor: 0, data: hojeISO(), tipo: 'salario', membro: '', cofrinho: '', carteira: '', aReceber: false, vencimento: hojeISO() },
+    form: { valor: 0, descricao: '', data: hojeISO(), tipo: 'normal', categoria: '', membro: '', cofrinho: '', carteira: '', aReceber: false, vencimento: hojeISO() },
   };
 
   componentDidMount() {
     this.onResize = () => this.setState({ isDesktop: window.innerWidth >= 900 });
     window.addEventListener('resize', this.onResize);
+    if (window.CasaNav && window.CasaNav.acaoPrincipal) {
+      window.CasaNav.acaoPrincipal({ rotulo: Casa.ambiente.ehPJ() ? 'Nova receita' : 'Nova entrada', aoTocar: () => this.setState({ formOpen: true }) });
+    }
     this.carregar();
+    this.carregarAnterior();
     this.pararEscuta = Casa.aoMudar(['entradas', 'cofrinhos', 'membros', 'carteiras'], () => this.carregar());
   }
   componentWillUnmount() {
@@ -342,6 +425,7 @@ class Component extends DCLogic {
         form: {
           ...f,
           membro: f.membro || (membros[0] ? membros[0].id : ''),
+          categoria: f.categoria || (categorias[0] ? categorias[0].id : ''),
           cofrinho: f.cofrinho || (cofrinhos[0] ? cofrinhos[0].id : ''),
           carteira: f.carteira || (carteiras[0] ? carteiras[0].id : ''),
         },
@@ -351,15 +435,65 @@ class Component extends DCLogic {
     }
   }
 
-  catIdDoTipo(tipo) {
-    const c = this.state.categorias.find(c => c.slug === tipo);
-    return c ? c.id : null;
-  }
   tipoDaEntrada(e) {
     if (e.tipo === 'resgate') return 'resgate';
     if (e.carteira_id) return 'beneficio';
-    const slug = e.categorias && e.categorias.slug;
-    return slug === 'salario' || slug === 'extra' ? slug : 'extra';
+    return 'normal';
+  }
+
+  async criarCategoria() {
+    const nome = (this.state.novaCatNome || '').trim();
+    if (!nome) return;
+    try {
+      const c = await Casa.categorias.garantir(nome, 'entrada');
+      const categorias = this.state.categorias.some(x => x.id === c.id)
+        ? this.state.categorias : this.state.categorias.concat([c]);
+      this.setState({ categorias, novaCatAberta: false, novaCatNome: '', form: { ...this.state.form, categoria: c.id } });
+    } catch (e) { this.setState({ erro: e.message }); }
+  }
+
+  nomeCategoria(id) {
+    const c = this.state.categorias.find(x => x.id === id);
+    return c ? c.nome : '';
+  }
+
+  passaFiltros(e) {
+    const s = this.state;
+    if (s.filtroStatus !== 'todos') {
+      if (s.filtroStatus === 'vencida' && !Casa.vencida(e, s.hoje)) return false;
+      if (s.filtroStatus === 'aberto' && !(e.status === 'previsto' || e.status === 'parcial')) return false;
+      if (['vencida', 'aberto'].indexOf(s.filtroStatus) < 0 && e.status !== s.filtroStatus) return false;
+    }
+    if (s.filtroCategoria !== 'todas') {
+      const t = this.tipoDaEntrada(e);
+      if (s.filtroCategoria === '__beneficio' ? t !== 'beneficio'
+        : s.filtroCategoria === '__resgate' ? t !== 'resgate'
+        : e.categoria_id !== s.filtroCategoria) return false;
+    }
+    return CasaUI.casaBusca(s.busca, [
+      e.descricao, e.categorias && e.categorias.nome, e.membros && e.membros.nome,
+      e.carteiras && e.carteiras.nome, e.cofrinhos && e.cofrinhos.nome, e.observacao,
+      formatBRL(Number(e.valor)), String(e.valor),
+    ]);
+  }
+
+  exportar() {
+    const s = this.state;
+    const linhas = s.entries.filter(e => this.passaFiltros(e)).map(e => [
+      e.data, e.descricao || '', this.rotuloCategoria(e), (e.membros && e.membros.nome) || '',
+      e.vencimento || '', (CasaUI.ROTULOS[e.status] || {}).texto || e.status || '',
+      Number(e.valor), Number(e.valor_recebido || 0), e.observacao || '',
+    ]);
+    const r = Casa.periodoRange(s.period);
+    CasaUI.baixarCsv('entradas_' + r.de + '_a_' + r.ate + '.csv',
+      ['Data', 'Descrição', 'Categoria', 'Membro', 'Previsão', 'Situação', 'Valor', 'Recebido', 'Observação'], linhas);
+  }
+
+  rotuloCategoria(e) {
+    const t = this.tipoDaEntrada(e);
+    if (t === 'resgate') return 'Saque: ' + ((e.cofrinhos && e.cofrinhos.nome) || 'cofrinho');
+    if (t === 'beneficio') return (e.carteiras && e.carteiras.nome) || 'Benefício';
+    return (e.categorias && e.categorias.nome) || 'Sem categoria';
   }
 
   toggleForm() {
@@ -384,17 +518,18 @@ class Component extends DCLogic {
           // recalcula o saldo do cofrinho.
           await Casa.entradas.atualizar(this.state.editingId, {
             valor: f.valor, data: f.data, membro_id: f.membro || null,
+            descricao: (f.descricao || '').trim() || 'Saque de cofrinho',
             tipo: 'resgate', cofrinho_id: f.cofrinho, categoria_id: null,
           });
         } else {
           // Saque novo: o banco valida o saldo e cria a entrada Resgate.
-          await Casa.cofrinhos.sacar(f.cofrinho, f.valor, { data: f.data, membroId: f.membro || null });
+          await Casa.cofrinhos.sacar(f.cofrinho, f.valor, { data: f.data, membroId: f.membro || null, descricao: (f.descricao || '').trim() || null });
         }
       } else if (f.tipo === 'beneficio') {
         // Crédito de vale: cai no cartão, fora do dinheiro da casa.
         if (!f.carteira) throw new Error('Escolha o cartão de benefício.');
         const dados = {
-          descricao: 'Crédito de benefício',
+          descricao: (f.descricao || '').trim() || 'Crédito de benefício',
           valor: f.valor, data: f.data,
           categoria_id: null, membro_id: f.membro || null,
           tipo: 'normal', cofrinho_id: null, carteira_id: f.carteira,
@@ -407,10 +542,10 @@ class Component extends DCLogic {
            entra no caixa quando alguém der baixa. Quem faz essa distinção
            é o `vencimento`, igual ao lado das saídas. */
         const dados = {
-          descricao: TIPOS.find(t => t.id === f.tipo).label,
+          descricao: (f.descricao || '').trim() || this.nomeCategoria(f.categoria) || 'Entrada',
           valor: f.valor, data: f.data,
           vencimento: f.aReceber ? (f.vencimento || f.data) : null,
-          categoria_id: this.catIdDoTipo(f.tipo),
+          categoria_id: f.categoria || null,
           membro_id: f.membro || null,
           tipo: 'normal', cofrinho_id: null, carteira_id: null,
         };
@@ -420,7 +555,7 @@ class Component extends DCLogic {
 
       this.setState({
         formOpen: false, editingId: null, erro: '',
-        form: { valor: 0, data: f.data, tipo: 'salario', membro: f.membro, cofrinho: f.cofrinho, carteira: f.carteira, aReceber: false, vencimento: f.vencimento || hojeISO() },
+        form: { valor: 0, descricao: '', data: f.data, tipo: 'normal', categoria: f.categoria, membro: f.membro, cofrinho: f.cofrinho, carteira: f.carteira, aReceber: false, vencimento: f.vencimento || hojeISO() },
       });
       await this.carregar();
     } catch (e) {
@@ -477,7 +612,9 @@ class Component extends DCLogic {
       editingId: entry.id, formOpen: true,
       form: {
         valor: Number(entry.valor), data: entry.data,
+        descricao: entry.descricao || '',
         tipo: this.tipoDaEntrada(entry),
+        categoria: entry.categoria_id || this.state.form.categoria,
         membro: entry.membro_id || '',
         cofrinho: entry.cofrinho_id || (this.state.cofrinhos[0] ? this.state.cofrinhos[0].id : ''),
         carteira: entry.carteira_id || (this.state.carteiras[0] ? this.state.carteiras[0].id : ''),
@@ -489,43 +626,67 @@ class Component extends DCLogic {
 
   async remove(entry) {
     try {
+      this.setState({ confirmarExcluirId: null });
       await Casa.entradas.excluir(entry.id);
       await this.carregar();
     } catch (e) { this.setState({ erro: e.message }); }
   }
 
+  /** Busca o total do período anterior, para o indicador comparar. */
+  async carregarAnterior() {
+    try {
+      const ant = CasaUI.periodoAnterior(this.state.period);
+      const linhas = await Casa.entradas.doPeriodo(ant.periodo);
+      const total = linhas.filter(e => !e.cancelado && !e.carteira_id).reduce((t, e) => t + Number(e.valor), 0);
+      this.setState({ totalAnterior: total, nomeAnterior: ant.nome });
+    } catch (e) { /* sem comparação não é motivo para a tela falhar */ }
+  }
+
+  textoComparativo(atual) {
+    if (this.state.totalAnterior == null) return ' ';
+    return CasaUI.textoComparativo(atual, this.state.totalAnterior, this.state.nomeAnterior);
+  }
+
   renderVals() {
     const { entries, form, formOpen } = this.state;
-    const totalMes = entries.reduce((s, e) => s + Number(e.valor), 0);
+    const st = this.state;
+    const ehPJ = Casa.ambiente.ehPJ();
+    /* Benefício não é renda da casa: o crédito do VR só se gasta no
+       cartão. O total do mês fica com o que vira dinheiro, e o benefício
+       aparece à parte — a mesma regra do Resumo. */
+    const ehBeneficio = (e) => !!e.carteira_id;
+    const renda = entries.filter(e => !ehBeneficio(e) && !e.cancelado);
+    const totalMes = renda.reduce((s, e) => s + Number(e.valor), 0);
+    const totalBeneficio = entries.filter(ehBeneficio).reduce((s, e) => s + Number(e.valor), 0);
     /* Quanto já entrou de verdade e quanto ainda é cobrança. */
-    const jaRecebido = entries.reduce((t, e) => t + Number(e.valor_recebido || 0), 0);
-    const aReceberTotal = entries.reduce((t, e) => {
-      if (e.cancelado) return t;
-      return t + Math.max(0, Number(e.valor) - Number(e.valor_recebido || 0));
-    }, 0);
+    const jaRecebido = renda.reduce((t, e) => t + Number(e.valor_recebido || 0), 0);
+    const aReceberTotal = renda.reduce((t, e) => t + Math.max(0, Number(e.valor) - Number(e.valor_recebido || 0)), 0);
 
+    const atrasadoTotal = renda.filter(e => Casa.vencida(e, st.hoje)).reduce((t, e) => t + this.falta(e), 0);
+    const visiveis = entries.filter(e => this.passaFiltros(e));
     const byDate = {};
-    entries.forEach(e => { (byDate[e.data] = byDate[e.data] || []).push(e); });
+    visiveis.forEach(e => { (byDate[e.data] = byDate[e.data] || []).push(e); });
     const groups = Object.keys(byDate).sort((a, b) => b.localeCompare(a)).map(d => ({
       label: dateLabel(d),
-      items: byDate[d]
-        .filter(e => {
-          if (this.state.filtroStatus === 'todos') return true;
-          if (this.state.filtroStatus === 'vencida') return Casa.vencida(e, this.state.hoje);
-          if (this.state.filtroStatus === 'aberto') return e.status === 'previsto' || e.status === 'parcial';
-          return e.status === this.state.filtroStatus;
-        })
-        .map(e => {
+      totalFormatted: '+ R$ ' + formatBRL(byDate[d].reduce((t, e) => t + Number(e.valor), 0)),
+      items: byDate[d].map(e => {
         const tipoId = this.tipoDaEntrada(e);
-        const t = TIPOS.find(x => x.id === tipoId);
         const isResgate = tipoId === 'resgate';
         const isBeneficio = tipoId === 'beneficio';
         /* Entrada sem previsão nasce recebida: selo ali não informaria
            nada. O selo aparece onde havia uma cobrança esperando. */
         const temPrazo = !!e.vencimento;
-        const atrasada = Casa.vencida(e, this.state.hoje);
+        const atrasada = Casa.vencida(e, st.hoje);
         const falta = this.falta(e);
         return {
+          descricao: e.descricao || this.rotuloCategoria(e),
+          tag: this.rotuloCategoria(e),
+          tagStyle: {
+            display: 'inline-flex', alignItems: 'center', height: 22, padding: '0 10px', borderRadius: 'var(--radius-pill)',
+            fontSize: 11.5, fontWeight: 600,
+            background: (isResgate || isBeneficio) ? 'var(--color-accent-soft)' : 'var(--color-primary-soft)',
+            color: (isResgate || isBeneficio) ? 'var(--gold-700)' : 'var(--emerald-800)',
+          },
           mostraSelo: temPrazo || e.status === 'parcial' || e.status === 'cancelado',
           statusKey: atrasada ? 'vencida' : (e.status || 'recebido'),
           /* O rótulo padrão de `parcial` fala a língua das contas a pagar
@@ -538,36 +699,28 @@ class Component extends DCLogic {
           podeReceber: temPrazo && (e.status === 'previsto' || e.status === 'parcial'),
           podeDesfazer: temPrazo && (e.status === 'recebido' || e.status === 'parcial'),
           faltaFormatted: formatBRL(falta),
-          recebendo: this.state.baixaId === e.id,
+          recebendo: st.baixaId === e.id,
           onReceber: () => this.abrirBaixa(e),
           onReceberTudo: () => this.confirmarBaixa(e, true),
           onReceberValor: () => this.confirmarBaixa(e, false),
           onCancelarBaixa: () => this.fecharBaixa(),
           onDesfazer: () => this.desfazerBaixa(e),
-          icon: t.icon,
-          tipoLabel: t.label,
-          membroLabel: (e.membros && e.membros.nome) || '—',
+          membroLabel: (e.membros && e.membros.nome) || '',
+          observacao: e.observacao || '',
           isResgate,
-          isBeneficio,
-          carteira: (e.carteiras && e.carteiras.nome) || 'Benefício',
-          cofrinho: (e.cofrinhos && e.cofrinhos.nome) || '',
           amountFormatted: formatBRL(Number(e.valor)),
           onEdit: () => this.edit(e),
-          onDelete: () => this.remove(e),
-          rowStyle: { display: 'flex', alignItems: 'center', gap: 14, padding: '14px 10px', flexWrap: 'wrap', borderBottom: '1px solid var(--border-default)' },
-          iconWrapStyle: {
-            width: 40, height: 40, flexShrink: 0, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: isResgate ? 'var(--gold-100)' : 'var(--color-primary-soft)', color: isResgate ? 'var(--gold-700)' : 'var(--color-primary)',
-          },
+          confirmando: st.confirmarExcluirId === e.id,
+          perguntaExcluir: 'Excluir "' + (e.descricao || 'esta entrada') + '"?',
+          onDelete: () => this.setState({ confirmarExcluirId: e.id, baixaId: null }),
+          onConfirmarExcluir: () => this.remove(e),
+          onCancelarExcluir: () => this.setState({ confirmarExcluirId: null }),
         };
       }),
     }));
-    if (groups.length) {
-      const lastGroupItems = groups[groups.length - 1].items;
-      if (lastGroupItems.length) lastGroupItems[lastGroupItems.length - 1].rowStyle = { ...lastGroupItems[lastGroupItems.length - 1].rowStyle, borderBottom: 'none' };
-    }
 
-    const tipos = TIPOS.map(t => {
+    // No PJ não existe vale nem cofrinho: só recebimento.
+    const tipos = TIPOS.filter(t => !ehPJ || t.id === 'normal').map(t => {
       const active = form.tipo === t.id;
       return {
         label: t.label,
@@ -580,13 +733,38 @@ class Component extends DCLogic {
         },
       };
     });
+    const categoriasForm = st.categorias.map(c => {
+      const active = form.categoria === c.id;
+      return {
+        label: c.nome,
+        onSelect: () => this.setForm({ categoria: c.id }),
+        pillStyle: {
+          height: 36, padding: '0 16px', borderRadius: 'var(--radius-pill)', cursor: 'pointer',
+          border: active ? '1px solid var(--color-primary)' : '1px solid transparent',
+          fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600,
+          background: active ? 'var(--color-primary-soft)' : 'var(--cream-200)',
+          color: active ? 'var(--emerald-800)' : 'var(--text-secondary)',
+        },
+      };
+    });
+    const categoriasFiltro = st.categorias.map(c => ({ id: c.id, label: c.nome }))
+      .concat(ehPJ ? [] : [{ id: '__beneficio', label: 'Benefícios' }, { id: '__resgate', label: 'Saques de cofrinho' }]);
+
+    const p = st.period || {};
+    const totalRotulo = p.mode === 'ano' ? 'Total de ' + (p.year || '')
+      : p.mode === 'periodo' ? 'Total do período'
+      : 'Total de ' + MESES_NOME[p.month != null ? p.month : new Date().getMonth()];
+    const filtrando = !!(st.busca.trim() || st.filtroStatus !== 'todos' || st.filtroCategoria !== 'todas');
+    const partesResumo = [];
+    if (aReceberTotal > 0) partesResumo.push('R$ ' + formatBRL(jaRecebido) + ' já entrou · R$ ' + formatBRL(aReceberTotal) + ' ainda a receber');
+    if (totalBeneficio > 0) partesResumo.push('+ R$ ' + formatBRL(totalBeneficio) + ' em benefícios, fora do caixa');
 
     return {
       isDesktop: this.state.isDesktop,
       casaNome: this.state.casaNome,
       contentPadding: this.state.isDesktop ? '28px 32px 40px' : '20px 16px 24px',
       period: this.state.period,
-      onPeriodChange: (next) => this.setState({ period: next }, () => this.carregar()),
+      onPeriodChange: (next) => this.setState({ period: next, totalAnterior: null }, () => { this.carregar(); this.carregarAnterior(); }),
       menuAberto: this.state.menuAberto,
       erro: this.state.erro,
       onAbrirMenu: () => this.setState({ menuAberto: true }),
@@ -596,9 +774,17 @@ class Component extends DCLogic {
       onNavigate: (id) => window.CasaNav.irPara(id),
       onSettings: () => { window.location.href = 'Configurações.dc.html'; },
       totalMes,
-      temAReceber: aReceberTotal > 0,
-      resumoSituacao: 'R$ ' + formatBRL(jaRecebido) + ' já entrou · R$ '
-        + formatBRL(aReceberTotal) + ' ainda a receber',
+      totalRotulo,
+      titulo: ehPJ ? 'Receitas' : 'Entradas',
+      totalMesFmt: CasaUI.brl(totalMes),
+      jaRecebidoFmt: CasaUI.brl(jaRecebido),
+      aReceberFmt: CasaUI.brl(aReceberTotal),
+      aReceberDica: atrasadoTotal > 0 ? CasaUI.brl(atrasadoTotal) + ' atrasado' : 'cobranças em aberto',
+      temBeneficio: totalBeneficio > 0,
+      beneficioFmt: CasaUI.brl(totalBeneficio),
+      comparativo: this.textoComparativo(totalMes),
+      temAReceber: partesResumo.length > 0,
+      resumoSituacao: partesResumo.join(' · '),
       formOpen,
       // Janela flutuante: no celular sobe como folha pelo rodapé, no
       // desktop abre centrada. Antes o formulário ficava fixo na página e
@@ -616,9 +802,9 @@ class Component extends DCLogic {
       onModalClick: (e) => e.stopPropagation(),
       onFecharForm: () => this.fecharForm(),
 
-      formTitle: this.state.editingId ? 'Editar entrada' : 'Nova entrada',
+      formTitle: this.state.editingId ? (ehPJ ? 'Editar receita' : 'Editar entrada') : (ehPJ ? 'Nova receita' : 'Nova entrada'),
       saveLabel: this.state.editingId ? 'Salvar alterações' : 'Salvar entrada',
-      toggleLabel: 'Nova entrada',
+      toggleLabel: ehPJ ? 'Nova receita' : 'Nova entrada',
       toggleIcon: formOpen ? 'x' : 'plus',
       onToggleForm: () => this.setState({ formOpen: true }),
       form,
@@ -629,13 +815,34 @@ class Component extends DCLogic {
       tipos,
       membros: this.state.membros.map(m => ({ id: m.id, label: m.nome })),
       cofrinhos: this.state.cofrinhos,
-      canSave: form.valor > 0,
+      canSave: form.valor > 0 && (form.tipo !== 'normal' || !!form.categoria || !st.categorias.length),
       onValorChange: (v) => this.setForm({ valor: v }),
       onDataChange: (e) => this.setForm({ data: e.target.value }),
       onCofrinhoChange: (e) => this.setForm({ cofrinho: e.target.value }),
       onMembroChange: (e) => this.setForm({ membro: e.target.value }),
       onSave: () => this.save(),
       groups,
+      isNormal: form.tipo === 'normal',
+      categoriasForm,
+      categoriasFiltro,
+      novaCatAberta: st.novaCatAberta, novaCatNome: st.novaCatNome,
+      onAbrirNovaCat: () => this.setState({ novaCatAberta: true }),
+      onNovaCatNome: (ev) => this.setState({ novaCatNome: ev.target.value }),
+      onCriarNovaCat: () => this.criarCategoria(),
+      descricaoDica: ehPJ ? 'Ex.: Projeto cliente Alfa, nota 123' : 'Ex.: Salário da Ana, freela, reembolso',
+      onDescricaoChange: (ev) => this.setForm({ descricao: ev.target.value }),
+      busca: st.busca,
+      onBusca: (ev) => this.setState({ busca: ev.target.value }),
+      filtroCategoria: st.filtroCategoria,
+      onFiltroCategoria: (ev) => this.setState({ filtroCategoria: ev.target.value }),
+      onExportar: () => this.exportar(),
+      filtrando,
+      filtradoResumo: visiveis.length + ' ' + CasaUI.plural(visiveis.length, 'entrada', 'entradas')
+        + ' · R$ ' + formatBRL(visiveis.reduce((t, e) => t + Number(e.valor), 0)),
+      onLimparFiltros: () => this.setState({ busca: '', filtroStatus: 'todos', filtroCategoria: 'todas' }),
+      semResultado: !groups.length,
+      vazioTexto: filtrando ? 'Nada encontrado com esses filtros.'
+        : 'Nenhuma entrada neste período. Use "Nova entrada" para lançar a primeira.',
       filtroStatus: this.state.filtroStatus,
       onFiltroStatus: (ev) => this.setState({ filtroStatus: ev.target.value }),
       baixaValor: this.state.baixaValor,

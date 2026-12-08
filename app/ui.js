@@ -93,6 +93,80 @@
          estilo vindo da página — então a regra chega por CSS. */
       '.casa-par-grafico > *{height:100%}',
       '.casa-par-grafico > * > section{height:100%}',
+
+      /* Linha de lançamento, a mesma em Entradas, Saídas e Faturas. No
+         desktop: descrição e detalhes à esquerda, valor e ações à direita.
+         No celular as ações descem para uma linha própria — antes elas
+         disputavam a largura com o valor, que quebrava em quatro linhas. */
+      '.casa-lanc{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:8px;',
+      'align-items:center;padding:14px 12px;border-radius:12px}',
+      '.casa-lanc + .casa-lanc{border-top:1px solid var(--border-default);border-top-left-radius:0;border-top-right-radius:0}',
+      '.casa-lanc-corpo{min-width:0;display:flex;flex-direction:column;gap:6px}',
+      '.casa-lanc-topo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-width:0}',
+      '.casa-lanc-desc{min-width:0;font-size:15px;font-weight:600;color:var(--text-primary);',
+      'overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.casa-lanc-valor{flex-shrink:0;font-family:var(--font-numeric);font-size:15px;font-weight:700;',
+      'color:var(--text-primary);white-space:nowrap;font-variant-numeric:tabular-nums}',
+      '.casa-lanc-valor.entrada{color:var(--color-success)}',
+      '.casa-lanc-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:12px;color:var(--text-secondary)}',
+      '.casa-lanc-meta .ponto::before{content:"·";margin-right:8px;color:var(--text-muted)}',
+      '.casa-lanc-obs{font-size:12px;color:var(--text-secondary);font-style:italic}',
+      '.casa-lanc-acoes{display:flex;align-items:center;justify-content:flex-end;gap:2px;flex-wrap:wrap}',
+      '.casa-lanc-extra{grid-column:1 / -1}',
+      '@media (max-width:899px){',
+      '.casa-lanc{grid-template-columns:minmax(0,1fr);padding:14px 10px 8px}',
+      '.casa-lanc-acoes{margin-top:-2px}',
+      '}',
+
+      /* Barra de ferramentas das listas: busca, filtros e exportar. */
+      '.casa-ferramentas{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
+      '.casa-busca{position:relative;flex:1 1 220px;min-width:0}',
+      '.casa-busca input{width:100%;box-sizing:border-box;height:var(--control-h-sm);padding:0 12px 0 36px;',
+      'border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);',
+      'font-family:var(--font-body);font-size:14px;color:var(--text-primary);outline:none}',
+      '.casa-busca input:focus-visible{box-shadow:var(--focus-ring)}',
+      '.casa-busca svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none}',
+      '.casa-filtro{height:var(--control-h-sm);padding:0 12px;border:1px solid var(--border-strong);',
+      'border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-body);',
+      'font-size:13px;color:var(--text-primary);outline:none;max-width:100%}',
+      '.casa-btn-texto{display:inline-flex;align-items:center;gap:6px;height:var(--control-h-sm);padding:0 12px;',
+      'border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);',
+      'font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer}',
+      '@media (max-width:899px){.casa-filtro{flex:1 1 calc(50% - 4px)}}',
+
+      /* Cabeçalho do dia nas listas */
+      '.casa-dia{display:flex;justify-content:space-between;align-items:baseline;gap:8px;',
+      'font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary)}',
+      '.casa-dia b{font-family:var(--font-numeric);letter-spacing:0;text-transform:none;font-weight:600}',
+
+      /* Grade do painel: cartões de alturas diferentes não deixam buraco */
+      '.casa-grade{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:start}',
+      '.casa-kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}',
+      '.casa-kpi{background:var(--surface-card);border:1px solid var(--border-default);border-radius:var(--radius-card,16px);',
+      'padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0;box-shadow:var(--shadow-card)}',
+      '.casa-kpi-rot{font-size:13px;font-weight:600;color:var(--text-secondary)}',
+      '.casa-kpi-val{font-family:var(--font-numeric);font-size:22px;font-weight:700;color:var(--text-primary);',
+      'font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.casa-kpi-dica{font-size:12px;color:var(--text-secondary)}',
+      '.casa-kpi.bom .casa-kpi-val{color:var(--emerald-700)}',
+      '.casa-kpi.grave .casa-kpi-val{color:var(--color-alert)}',
+      '.casa-delta{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600}',
+      '.casa-delta.sobe-ruim,.casa-delta.desce-ruim{color:var(--color-alert)}',
+      '.casa-delta.sobe-bom,.casa-delta.desce-bom{color:var(--emerald-700)}',
+      /* Selo de situação e painel de ação (pagar, informar total) */
+      '.casa-selo{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}',
+      '.casa-selo.ok{background:var(--color-primary-soft);color:var(--emerald-800)}',
+      '.casa-selo.alerta{background:var(--color-alert-soft);color:var(--color-alert)}',
+      '.casa-selo.aviso{background:var(--color-accent-soft);color:var(--gold-700)}',
+      '.casa-selo.neutro{background:var(--surface-sunken);color:var(--text-secondary)}',
+      '.casa-painel{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;padding:12px;border-radius:12px;background:var(--surface-sunken)}',
+      '.casa-campo{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--text-secondary);flex:1 1 150px;min-width:0}',
+      '.casa-campo input{height:var(--control-h-sm);box-sizing:border-box;padding:0 12px;border:1px solid var(--border-strong);',
+      'border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-numeric);font-size:14px;color:var(--text-primary);outline:none;width:100%}',
+      '.casa-campo input:focus-visible{box-shadow:var(--focus-ring)}',
+      '@media (max-width:899px){.casa-kpis{grid-template-columns:1fr 1fr;gap:10px}',
+      '.casa-kpis:not(.par) > :first-child{grid-column:1 / -1}',
+      '.casa-kpi{padding:12px 14px;gap:4px}.casa-kpi-val{font-size:18px}.casa-kpi-dica{font-size:11.5px}}',
     ].join('');
     document.head.appendChild(el);
   }
@@ -590,6 +664,82 @@
     );
   }
 
+
+  // ===================================================== ajudantes de lista
+  /** Sem acento e em minúsculas: "Saúde" acha "saude". */
+  function normalizar(t) {
+    return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
+
+  /** Acha o termo em qualquer um dos campos, ou no valor ("120" acha R$ 120,00). */
+  function casaBusca(termo, campos) {
+    var q = normalizar(termo).trim();
+    if (!q) return true;
+    var alvo = normalizar((campos || []).join(' '));
+    return q.split(/\s+/).every(function (p) { return alvo.indexOf(p) >= 0; });
+  }
+
+  function plural(n, um, varios) { return Math.abs(n) === 1 ? um : varios; }
+
+  /** Baixa um CSV que o Excel em português abre certo: separador ";",
+   *  vírgula decimal e BOM para os acentos. */
+  function baixarCsv(nome, cabecalho, linhas) {
+    function cel(v) {
+      if (typeof v === 'number') return v.toFixed(2).replace('.', ',');
+      var t = String(v == null ? '' : v);
+      return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+    }
+    var corpo = [cabecalho].concat(linhas).map(function (l) { return l.map(cel).join(';'); }).join('\r\n');
+    var blob = new Blob(['\ufeff' + corpo], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nome;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  /** Variação percentual com o sinal que importa: gasto subir é ruim. */
+  function variacao(atual, anterior) {
+    if (!anterior) return null;
+    return (atual - anterior) / Math.abs(anterior) * 100;
+  }
+
+
+  var MESES_NOME = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+  /** O período imediatamente anterior, no mesmo formato do PeriodFilter:
+   *  mês → mês anterior, ano → ano anterior, intervalo → o mesmo número
+   *  de dias logo antes. Devolve também como chamá-lo ("novembro"). */
+  function periodoAnterior(p) {
+    p = p || {};
+    function iso(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    if (p.mode === 'ano') {
+      var y = (p.year || new Date().getFullYear()) - 1;
+      return { periodo: { mode: 'ano', year: y }, nome: String(y) };
+    }
+    if (p.mode === 'periodo' && p.startDate && p.endDate) {
+      var a = new Date(p.startDate + 'T12:00:00'), b = new Date(p.endDate + 'T12:00:00');
+      var dias = Math.round((b - a) / 86400000) + 1;
+      var fim = new Date(a); fim.setDate(fim.getDate() - 1);
+      var ini = new Date(fim); ini.setDate(ini.getDate() - dias + 1);
+      return { periodo: { mode: 'periodo', startDate: iso(ini), endDate: iso(fim) }, nome: 'o período anterior' };
+    }
+    var ano = p.year != null ? p.year : new Date().getFullYear();
+    var mes = p.month != null ? p.month : new Date().getMonth();
+    var d = new Date(ano, mes - 1, 1);
+    return { periodo: { mode: 'mes', month: d.getMonth(), year: d.getFullYear() }, nome: MESES_NOME[d.getMonth()] };
+  }
+
+  /** "12% a mais que novembro". Sem base, diz que não há comparação. */
+  function textoComparativo(atual, anterior, nome) {
+    if (!anterior) return 'sem lançamentos em ' + nome + ' para comparar';
+    var pct = (atual - anterior) / Math.abs(anterior) * 100;
+    if (Math.abs(pct) < 1) return 'igual a ' + nome;
+    return Math.round(Math.abs(pct)) + '% a ' + (pct > 0 ? 'mais' : 'menos') + ' que ' + nome;
+  }
   window.CasaUI = {
     CATEGORICA: CATEGORICA,
     SEQUENCIAL: SEQUENCIAL,
@@ -608,5 +758,15 @@
     Medidor: Medidor,
     Carregando: Carregando,
     FaixaErro: FaixaErro,
+    normalizar: normalizar,
+    casaBusca: casaBusca,
+    plural: plural,
+    baixarCsv: baixarCsv,
+    variacao: variacao,
+    periodoAnterior: periodoAnterior,
+    textoComparativo: textoComparativo,
+    MESES_NOME: MESES_NOME,
   };
+  if (document.head) garantirCss();
+  else document.addEventListener('DOMContentLoaded', garantirCss);
 })();

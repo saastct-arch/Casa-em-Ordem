@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Faturas · Casa em Ordem</title>
 <meta name="description" content="O controle financeiro da família, em um lugar só.">
 <meta name="theme-color" content="#0E6E5B">
@@ -80,7 +80,28 @@
       </sc-if>
 
 
-            <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.SummaryCard" tone="{{ totalTone }}" icon="receipt-text" label="{{ totalLabel }}" value="{{ totalMes }}" footer="{{ totalFooter }}" hint-size="100%,150px"></x-import>
+      <div class="casa-kpis par">
+        <div class="casa-kpi" style="background:var(--color-primary);border-color:transparent;">
+          <span class="casa-kpi-rot" style="color:rgba(255,255,255,.8);">{{ totalLabel }}</span>
+          <span class="casa-kpi-val" style="color:#fff;font-size:26px;">R$ {{ aPagarFmt }}</span>
+          <span class="casa-kpi-dica" style="color:rgba(255,255,255,.8);">{{ totalFooter }}</span>
+        </div>
+        <div class="casa-kpi">
+          <span class="casa-kpi-rot">Faturas do cartão</span>
+          <span class="casa-kpi-val">R$ {{ faturasFmt }}</span>
+          <span class="casa-kpi-dica">{{ faturasDica }}</span>
+        </div>
+        <div class="casa-kpi">
+          <span class="casa-kpi-rot">Boletos</span>
+          <span class="casa-kpi-val">R$ {{ boletosFmt }}</span>
+          <span class="casa-kpi-dica">{{ boletosDica }}</span>
+        </div>
+        <div class="{{ limiteClasse }}">
+          <span class="casa-kpi-rot">Limite livre</span>
+          <span class="casa-kpi-val">{{ limiteLivreFmt }}</span>
+          <span class="casa-kpi-dica">{{ limiteDica }}</span>
+        </div>
+      </div>
 
       <sc-if value="{{ temCartoes }}" hint-placeholder-val="{{ true }}">
         <div style="display:flex;gap:12px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory;">
@@ -106,11 +127,6 @@
         </div>
       </sc-if>
 
-      <!-- sem position:sticky: cadastrar cartão é ação rara, e a barra presa
-           cobria os botões de editar/excluir do primeiro grupo. -->
-      <div style="padding:2px 0;">
-        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="lg" full-width="{{ true }}" icon="{{ toggleIcon }}" on-click="{{ onToggleForm }}" hint-size="100%,52px">{{ toggleLabel }}</x-import>
-      </div>
 
       <sc-if value="{{ formOpen }}" hint-placeholder-val="{{ false }}">
         <div style="{{ overlayStyle }}" onClick="{{ onFecharForm }}">
@@ -159,10 +175,9 @@
         </div>
       </sc-if>
 
+      <div class="casa-ferramentas">
       <sc-if value="{{ temFiltro }}" hint-placeholder-val="{{ true }}">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);">Filtros</span>
-          <select class="ceo-select" value="{{ filtro }}" onChange="{{ onFiltroChange }}" style="height:var(--control-h-sm);padding:0 12px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-body);font-size:13px;color:var(--text-primary);outline:none;">
+          <select class="casa-filtro" aria-label="Filtrar" value="{{ filtro }}" onChange="{{ onFiltroChange }}">
             <option value="tudo">Mostrar: tudo</option>
             <option value="cartoes">Só cartões</option>
             <option value="boletos">Só boletos</option>
@@ -170,8 +185,10 @@
               <option value="{{ cf.id }}">{{ cf.nome }}</option>
             </sc-for>
           </select>
-        </div>
       </sc-if>
+        <span style="flex:1;"></span>
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="secondary" size="sm" icon="plus" on-click="{{ onToggleForm }}" hint-size="auto,36px">Novo cartão</x-import>
+      </div>
 
       <sc-if value="{{ vazio }}" hint-placeholder-val="{{ false }}">
         <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.EmptyState" icon="receipt-text" title="{{ vazioTitulo }}" description="{{ vazioTexto }}" hint-size="100%,240px"></x-import>
@@ -204,25 +221,90 @@
               </div>
             </sc-if>
 
+            <sc-for list="{{ g.ciclos }}" as="ci" hint-placeholder-count="1">
+              <div style="{{ ci.caixaStyle }}">
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                  <div style="flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:3px;">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <span style="font-size:15px;font-weight:700;color:var(--text-primary);">{{ ci.titulo }}</span>
+                      <span class="{{ ci.seloClasse }}">{{ ci.selo }}</span>
+                    </div>
+                    <span style="font-size:12.5px;color:var(--text-secondary);">{{ ci.meta }}</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
+                    <span style="font-family:var(--font-numeric);font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;color:var(--text-primary);white-space:nowrap;">R$ {{ ci.valorFmt }}</span>
+                    <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">{{ ci.subValor }}</span>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <sc-if value="{{ ci.podePagar }}" hint-placeholder-val="{{ true }}">
+                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="sm" icon="check" on-click="{{ ci.onPagar }}" hint-size="auto,36px">Pagar fatura</x-import>
+                  </sc-if>
+                  <button type="button" class="casa-btn-texto" onClick="{{ ci.onInformar }}">{{ ci.rotuloInformar }}</button>
+                  <sc-if value="{{ ci.temNaoDetalhado }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size:12px;color:var(--text-secondary);">{{ ci.naoDetalhado }}</span>
+                  </sc-if>
+                </div>
+                <sc-if value="{{ ci.pagando }}" hint-placeholder-val="{{ false }}">
+                  <div class="casa-painel">
+                    <label class="casa-campo">Valor pago
+                      <input type="text" inputmode="decimal" value="{{ ci.pgValor }}" onChange="{{ ci.onPgValor }}"></input>
+                    </label>
+                    <label class="casa-campo">Data do pagamento
+                      <input type="date" value="{{ ci.pgData }}" onChange="{{ ci.onPgData }}"></input>
+                    </label>
+                    <div style="display:flex;gap:8px;">
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="sm" on-click="{{ ci.onConfirmarPagar }}" hint-size="auto,36px">Confirmar</x-import>
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ ci.onCancelar }}" hint-size="auto,36px">Cancelar</x-import>
+                    </div>
+                    <span style="flex-basis:100%;font-size:12px;color:var(--text-secondary);">{{ ci.dicaPagar }}</span>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ ci.informando }}" hint-placeholder-val="{{ false }}">
+                  <div class="casa-painel">
+                    <label class="casa-campo">Total que veio na fatura do banco
+                      <input type="text" inputmode="decimal" value="{{ ci.infValor }}" onChange="{{ ci.onInfValor }}"></input>
+                    </label>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="sm" on-click="{{ ci.onConfirmarInformar }}" hint-size="auto,36px">Salvar total</x-import>
+                      <sc-if value="{{ ci.temInformado }}" hint-placeholder-val="{{ false }}">
+                        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ ci.onLimparInformado }}" hint-size="auto,36px">Usar a soma das compras</x-import>
+                      </sc-if>
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ ci.onCancelar }}" hint-size="auto,36px">Cancelar</x-import>
+                    </div>
+                    <span style="flex-basis:100%;font-size:12px;color:var(--text-secondary);">Use quando não quiser lançar compra por compra. As compras lançadas depois viram o detalhamento desse total, sem contar duas vezes.</span>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+
             <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" padding="8" hint-size="100%,120px" style="gap:0;">
               <sc-if value="{{ g.vazio }}" hint-placeholder-val="{{ false }}">
                 <span style="display:block;padding:14px 10px;font-size:13px;color:var(--text-secondary);">{{ g.vazioTexto }}</span>
               </sc-if>
+              <div>
               <sc-for list="{{ g.itens }}" as="it" hint-placeholder-count="3">
-                <div style="{{ it.rowStyle }}">
-                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.CategoryChip" category="{{ it.chipKey }}" label="{{ it.categoria }}" size="sm" hint-size="auto,26px"></x-import>
-                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;">
-                    <span style="font-size:15px;font-weight:600;color:var(--text-primary);">R$ {{ it.valorFormatted }}</span>
-                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <div class="casa-lanc">
+                  <div class="casa-lanc-corpo">
+                    <div class="casa-lanc-topo">
+                      <span class="casa-lanc-desc" title="{{ it.descricao }}">{{ it.descricao }}</span>
+                      <span class="casa-lanc-valor">R$ {{ it.valorFormatted }}</span>
+                    </div>
+                    <div class="casa-lanc-meta">
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.CategoryChip" category="{{ it.chipKey }}" label="{{ it.categoria }}" size="sm" hint-size="auto,26px"></x-import>
                       <span style="{{ it.dataStyle }}">{{ it.dataLabel }}</span>
                       <sc-if value="{{ it.temTag }}" hint-placeholder-val="{{ false }}">
-                        <span style="display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:var(--radius-pill);background:var(--cream-200);color:var(--text-secondary);font-size:11px;font-weight:600;">{{ it.tag }}</span>
+                        <span class="casa-selo neutro">{{ it.tag }}</span>
                       </sc-if>
+                      <sc-if value="{{ it.temSelo }}" hint-placeholder-val="{{ false }}">
+                        <span class="{{ it.seloClasse }}">{{ it.selo }}</span>
+                      </sc-if>
+                      <sc-if value="{{ it.temMembro }}" hint-placeholder-val="{{ true }}"><span class="ponto">{{ it.membro }}</span></sc-if>
                     </div>
                   </div>
-                  <span style="font-size:13px;color:var(--text-secondary);">{{ it.membro }}</span>
                 </div>
               </sc-for>
+              </div>
 
               <sc-if value="{{ g.ehCartao }}" hint-placeholder-val="{{ true }}">
                 <div style="padding:8px 2px 2px;">
@@ -322,6 +404,15 @@ function hojeISO() {
   const d = new Date();
   return iso(d);
 }
+function lerValor(t) {
+  if (typeof t === 'number') return t;
+  const limpo = String(t || '').replace(/[^\d,.-]/g, '');
+  const n = limpo.indexOf(',') >= 0 ? Number(limpo.replace(/\./g, '').replace(',', '.')) : Number(limpo);
+  return isFinite(n) ? n : NaN;
+}
+function valorParaCampo(n) {
+  return Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
 function mesAtualPeriod() {
   const d = new Date();
   return { mode: 'mes', month: d.getMonth(), year: d.getFullYear(), label: MESES[d.getMonth()] + ' ' + d.getFullYear() };
@@ -358,6 +449,8 @@ class Component extends DCLogic {
     editingId: null,
     confirmandoId: null,
     lancamentosDoCartao: 0,
+    acao: null,           // { tipo: 'pagar'|'informar', chave, valor, data }
+    salvando: false,
     casaNome: '',
     erro: '',
     form: { nome: '', bandeira: 'visa', cor: SWATCHES[0].hex, diaFechamento: '10', diaVencimento: '17', limite: 0 },
@@ -470,6 +563,58 @@ class Component extends DCLogic {
     }
   }
 
+  abrirAcao(tipo, f) {
+    const chave = f.cartao_id + '|' + f.fechamento;
+    if (this.state.acao && this.state.acao.chave === chave && this.state.acao.tipo === tipo) {
+      this.setState({ acao: null });
+      return;
+    }
+    this.setState({
+      acao: {
+        tipo, chave,
+        valor: valorParaCampo(tipo === 'pagar' ? Number(f.saldo) : Number(f.valor_informado != null ? f.valor_informado : f.total)),
+        data: hojeISO(),
+      },
+    });
+  }
+
+  setAcao(patch) { this.setState({ acao: { ...this.state.acao, ...patch } }); }
+
+  async confirmarPagar(f) {
+    const a = this.state.acao;
+    const valor = lerValor(a.valor);
+    const falta = Number(f.saldo);
+    if (!(valor > 0)) return this.setState({ erro: 'Informe quanto foi pago.' });
+    if (valor > falta + 0.005) return this.setState({ erro: `O pagamento passa do que falta nesta fatura (R$ ${formatBRL(falta)}).` });
+    if (this.state.salvando) return;
+    this.setState({ salvando: true });
+    try {
+      await Casa.faturas.pagar(f.cartao_id, f.fechamento, { valor: Math.round(valor * 100) / 100, data: a.data || hojeISO() });
+      this.setState({ acao: null, erro: '' });
+      await this.carregar();
+    } catch (e) {
+      this.setState({ erro: e.message });
+    } finally {
+      this.setState({ salvando: false });
+    }
+  }
+
+  async confirmarInformar(f, limpar) {
+    const valor = limpar ? null : lerValor(this.state.acao.valor);
+    if (!limpar && !(valor >= 0)) return this.setState({ erro: 'Informe o total da fatura.' });
+    if (this.state.salvando) return;
+    this.setState({ salvando: true });
+    try {
+      await Casa.faturas.informarTotal(f.cartao_id, f.fechamento, valor == null ? null : Math.round(valor * 100) / 100);
+      this.setState({ acao: null, erro: '' });
+      await this.carregar();
+    } catch (e) {
+      this.setState({ erro: e.message });
+    } finally {
+      this.setState({ salvando: false });
+    }
+  }
+
   alternarAnalise(cartaoId) {
     const abrindo = this.state.analiseId !== cartaoId;
     this.setState({ analiseId: abrindo ? cartaoId : null });
@@ -541,8 +686,22 @@ class Component extends DCLogic {
     const s = this.state;
     const linha = { display: 'flex', alignItems: 'center', gap: 12, padding: '12px 10px', borderBottom: '1px solid var(--border-default)' };
 
+    // Limite usado = tudo que ainda não foi pago no cartão, inclusive as
+    // parcelas que só vão cair em faturas futuras: é o que o banco bloqueia.
+    const usadoDoCartao = (id) => s.todasFaturas
+      .filter(f => f.cartao_id === id)
+      .reduce((t, f) => t + Math.max(0, Number(f.saldo != null ? f.saldo : f.total)), 0);
     const totalCartoes = Object.keys(s.porCartao).reduce((t, k) => t + s.porCartao[k].total, 0);
     const totalBoletos = s.boletos.reduce((t, b) => t + Number(b.valor), 0);
+    const ciclosPeriodo = Object.keys(s.porCartao).reduce((l, k) => l.concat(s.porCartao[k].ciclos), []);
+    const faltaCartoes = ciclosPeriodo.reduce((t, f) => t + Math.max(0, Number(f.saldo != null ? f.saldo : f.total)), 0);
+    const restoBoleto = (b) => b.status === 'pago' ? 0 : Math.max(0, Number(b.valor) - Number(b.valor_pago || 0));
+    const faltaBoletos = s.boletos.reduce((t, b) => t + restoBoleto(b), 0);
+    const vencidoTotal = ciclosPeriodo.filter(f => f.vencida).reduce((t, f) => t + Number(f.saldo), 0)
+      + s.boletos.filter(b => b.status !== 'pago' && b.vencimento < hojeISO()).reduce((t, b) => t + restoBoleto(b), 0);
+    const limiteTotal = s.cartoes.reduce((t, c) => t + Number(c.limite || 0), 0);
+    const usadoTotal = s.cartoes.filter(c => Number(c.limite || 0) > 0).reduce((t, c) => t + usadoDoCartao(c.id), 0);
+    const fatPagas = ciclosPeriodo.filter(f => f.status === 'paga').length;
 
     const mostra = (id) => s.filtro === 'tudo'
       || (s.filtro === 'cartoes' && id !== 'boletos')
@@ -550,6 +709,8 @@ class Component extends DCLogic {
       || s.filtro === id;
 
     const itemDeGasto = (x) => ({
+      descricao: x.descricao || (x.categorias && x.categorias.nome) || 'Compra',
+      temSelo: false, selo: '', seloClasse: '',
       chipKey: Casa.categorias.chipKey(x.categorias),
       categoria: (x.categorias && x.categorias.nome) || 'Sem categoria',
       valorFormatted: formatBRL(Number(x.valor)),
@@ -557,7 +718,8 @@ class Component extends DCLogic {
       dataStyle: { fontSize: 12, color: 'var(--text-secondary)' },
       temTag: !!x.parcela_total,
       tag: x.parcela_total ? `Parcela ${x.parcela_num}/${x.parcela_total}` : '',
-      membro: (x.membros && x.membros.nome) || '—',
+      membro: (x.membros && x.membros.nome) || '',
+      temMembro: !!(x.membros && x.membros.nome),
       rowStyle: linha,
     });
 
@@ -571,7 +733,8 @@ class Component extends DCLogic {
       const fundo = c.cor || '#0E6E5B';
       const ativo = s.filtro === c.id;
       const limite = Number(c.limite || 0);
-      const uso = limite > 0 ? Math.min(100, (g.total / limite) * 100) : 0;
+      const usado = usadoDoCartao(c.id);
+      const uso = limite > 0 ? Math.min(100, (usado / limite) * 100) : 0;
       const ciclos = g.ciclos.slice().sort((x, y) => x.fechamento.localeCompare(y.fechamento));
       return {
         nome: c.nome,
@@ -582,7 +745,7 @@ class Component extends DCLogic {
           ? `fecha ${diaMesCurto(ciclos[0].fechamento)} · vence ${diaMesCurto(ciclos[0].vencimento)}`
           : `fecha dia ${c.dia_fechamento} · vence dia ${c.dia_vencimento}`,
         temLimite: limite > 0,
-        limiteLabel: `${Math.round(uso)}% de R$ ${formatBRL(limite)}`,
+        limiteLabel: `R$ ${formatBRL(Math.max(0, limite - usado))} livre de R$ ${formatBRL(limite)}`,
         aria: ativo ? `Mostrar todos (${c.nome} está filtrado)` : `Ver só ${c.nome}`,
         onSelect: () => this.setState({ filtro: ativo ? 'tudo' : c.id }),
         style: {
@@ -611,13 +774,67 @@ class Component extends DCLogic {
       if (!mostra(c.id)) return;
       const g = s.porCartao[c.id] || { total: 0, ciclos: [], itens: [] };
       const ciclos = g.ciclos.slice().sort((a, b) => a.fechamento.localeCompare(b.fechamento));
-      const meta = ciclos.length === 1
-        ? `fecha ${diaMesCurto(ciclos[0].fechamento)} · vence ${diaMesCurto(ciclos[0].vencimento)}`
-        : ciclos.length > 1
-          ? `${ciclos.length} faturas no período`
+      const meta = ciclos.length > 1
+        ? `${ciclos.length} faturas no período`
+        : g.itens.length
+          ? g.itens.length + ' ' + CasaUI.plural(g.itens.length, 'compra', 'compras')
           : `fecha dia ${c.dia_fechamento} · vence dia ${c.dia_vencimento}`;
       const aberta = s.analiseId === c.id;
       const confirmando = s.confirmandoId === c.id;
+      const hoje = hojeISO();
+      const ciclosVis = ciclos.map((f) => {
+        const chave = f.cartao_id + '|' + f.fechamento;
+        const total = Number(f.total), saldo = Number(f.saldo != null ? f.saldo : total), pago = Number(f.valor_pago || 0);
+        const [, mm] = f.fechamento.split('-').map(Number);
+        let selo = 'Aberta', seloClasse = 'casa-selo neutro';
+        if (f.status === 'paga') { selo = 'Paga'; seloClasse = 'casa-selo ok'; }
+        else if (f.vencida) { selo = 'Vencida'; seloClasse = 'casa-selo alerta'; }
+        else if (f.status === 'parcial') { selo = 'Paga em parte'; seloClasse = 'casa-selo aviso'; }
+        else if (f.status === 'a_pagar') { selo = 'Fechada · a pagar'; seloClasse = 'casa-selo aviso'; }
+        else if (f.status === 'vazia') { selo = 'Sem compras'; }
+        const pagando = !!(s.acao && s.acao.chave === chave && s.acao.tipo === 'pagar');
+        const informando = !!(s.acao && s.acao.chave === chave && s.acao.tipo === 'informar');
+        const naoDet = Number(f.nao_detalhado || 0);
+        return {
+          titulo: 'Fatura de ' + MESES[mm - 1].toLowerCase(),
+          selo, seloClasse,
+          meta: (hoje <= f.fechamento ? 'fecha ' : 'fechou ') + diaMesCurto(f.fechamento)
+            + ' · ' + (f.vencida ? 'venceu ' : 'vence ') + diaMesCurto(f.vencimento)
+            + (f.valor_informado != null ? ' · total informado' : ''),
+          valorFmt: formatBRL(total),
+          subValor: f.status === 'paga'
+            ? (f.ultimo_pagamento ? 'paga em ' + diaMesCurto(f.ultimo_pagamento) : 'paga')
+            : pago > 0 ? `já pago R$ ${formatBRL(pago)} · falta R$ ${formatBRL(saldo)}`
+            : total > 0 ? 'nada pago ainda' : '',
+          podePagar: total > 0 && saldo > 0.004,
+          onPagar: () => this.abrirAcao('pagar', f),
+          rotuloInformar: f.valor_informado != null ? 'Ajustar total do banco' : 'Informar total do banco',
+          onInformar: () => this.abrirAcao('informar', f),
+          temNaoDetalhado: Math.abs(naoDet) >= 0.01,
+          naoDetalhado: naoDet > 0
+            ? `R$ ${formatBRL(naoDet)} sem compra lançada`
+            : `compras lançadas passam o total em R$ ${formatBRL(-naoDet)}`,
+          pagando, informando,
+          pgValor: pagando ? s.acao.valor : '',
+          pgData: pagando ? s.acao.data : '',
+          onPgValor: (e) => this.setAcao({ valor: e.target.value }),
+          onPgData: (e) => this.setAcao({ data: e.target.value }),
+          onConfirmarPagar: () => this.confirmarPagar(f),
+          dicaPagar: `Falta R$ ${formatBRL(saldo)}. Pagar a fatura não cria gasto novo: as compras já contam como gasto.`,
+          infValor: informando ? s.acao.valor : '',
+          onInfValor: (e) => this.setAcao({ valor: e.target.value }),
+          temInformado: f.valor_informado != null,
+          onConfirmarInformar: () => this.confirmarInformar(f, false),
+          onLimparInformado: () => this.confirmarInformar(f, true),
+          onCancelar: () => this.setState({ acao: null }),
+          caixaStyle: {
+            display: 'flex', flexDirection: 'column', gap: 12, padding: 16,
+            borderRadius: 'var(--radius-card)', background: 'var(--surface-card)',
+            border: '1px solid ' + (f.vencida ? 'var(--color-alert)' : 'var(--border-default)'),
+            boxShadow: 'var(--shadow-card)',
+          },
+        };
+      });
 
       grupos.push({
         titulo: c.nome + (BANDEIRA_LABEL[c.bandeira] ? ' · ' + BANDEIRA_LABEL[c.bandeira] : ''),
@@ -630,6 +847,7 @@ class Component extends DCLogic {
           boxShadow: isLightColor(c.cor) ? 'inset 0 0 0 1px var(--border-strong)' : 'none',
         },
         totalFormatted: formatBRL(g.total),
+        ciclos: ciclosVis,
         vazio: g.itens.length === 0,
         vazioTexto: 'Nenhum lançamento nesta fatura.',
         itens: g.itens.slice().sort((a, b) => String(b.data).localeCompare(String(a.data))).map(itemDeGasto),
@@ -657,7 +875,7 @@ class Component extends DCLogic {
       const hoje = hojeISO();
       // O aviso de vencido precisa estar à vista sem abrir a lista: é a única
       // coisa aqui que pede ação hoje.
-      const vencidos = s.boletos.filter(b => b.vencimento < hoje).length;
+      const vencidos = s.boletos.filter(b => b.status !== 'pago' && b.vencimento < hoje).length;
       grupos.push({
         titulo: 'Boletos',
         meta: vencidos
@@ -669,11 +887,16 @@ class Component extends DCLogic {
         ehCartao: false,
         pontoStyle: { width: 10, height: 10, borderRadius: '50%', display: 'inline-block', flexShrink: 0, background: 'var(--gold-600)' },
         totalFormatted: formatBRL(totalBoletos),
+        ciclos: [],
         vazio: false,
         vazioTexto: '',
         itens: s.boletos.slice().sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento))).map((b) => {
-          const atrasado = b.vencimento < hoje;
+          const pagoB = b.status === 'pago';
+          const atrasado = !pagoB && b.vencimento < hoje;
           return Object.assign(itemDeGasto(b), {
+            temSelo: pagoB || atrasado,
+            selo: pagoB ? 'Pago' : 'Vencido',
+            seloClasse: pagoB ? 'casa-selo ok' : 'casa-selo alerta',
             dataLabel: (atrasado ? 'venceu ' : 'vence ') + diaMesCurto(b.vencimento),
             dataStyle: { fontSize: 12, fontWeight: atrasado ? 700 : 500, color: atrasado ? 'var(--color-alert)' : 'var(--text-secondary)' },
           });
@@ -698,10 +921,24 @@ class Component extends DCLogic {
       onNavigate: (id) => window.CasaNav.irPara(id),
       onSettings: () => { window.location.href = 'Configurações.dc.html'; },
 
-      totalMes: totalCartoes + totalBoletos,
-      totalLabel: 'Total a pagar · ' + (s.period.label || ''),
-      totalTone: (totalCartoes + totalBoletos) > 0 ? 'primary' : 'default',
-      totalFooter: `R$ ${formatBRL(totalCartoes)} em cartões · R$ ${formatBRL(totalBoletos)} em boletos`,
+      totalLabel: 'Falta pagar · ' + (s.period.label || ''),
+      aPagarFmt: formatBRL(faltaCartoes + faltaBoletos),
+      totalFooter: vencidoTotal > 0
+        ? `R$ ${formatBRL(vencidoTotal)} já vencido`
+        : (faltaCartoes + faltaBoletos) > 0 ? 'nada vencido' : 'tudo pago no período',
+      faturasFmt: formatBRL(totalCartoes),
+      faturasDica: ciclosPeriodo.length
+        ? `${fatPagas} de ${ciclosPeriodo.length} ${CasaUI.plural(ciclosPeriodo.length, 'fatura paga', 'faturas pagas')}`
+        : 'nenhuma fatura no período',
+      boletosFmt: formatBRL(totalBoletos),
+      boletosDica: s.boletos.length
+        ? (faltaBoletos > 0 ? `falta R$ ${formatBRL(faltaBoletos)}` : 'todos pagos')
+        : 'nenhum no período',
+      limiteLivreFmt: limiteTotal > 0 ? 'R$ ' + formatBRL(Math.max(0, limiteTotal - usadoTotal)) : '—',
+      limiteDica: limiteTotal > 0
+        ? `${Math.round((usadoTotal / limiteTotal) * 100)}% usado, parcelas futuras incluídas`
+        : 'cadastre o limite dos cartões',
+      limiteClasse: 'casa-kpi' + (limiteTotal > 0 && usadoTotal / limiteTotal > 0.8 ? ' grave' : ''),
 
       temCartoes: s.cartoes.length > 0,
       cartoesVisuais,

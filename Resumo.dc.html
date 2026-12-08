@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Resumo · Casa em Ordem</title>
 <meta name="description" content="O controle financeiro da família, em um lugar só.">
 <meta name="theme-color" content="#0E6E5B">
@@ -75,26 +75,71 @@
       </div>
       <x-import component-from-global-scope="CasaUI.FaixaErro" erro="{{ erro }}" on-tentar="{{ onRecarregar }}"></x-import>
 
-
-      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" hint-size="100%,180px" style="gap:18px;">
-        <div style="display:flex;flex-direction:column;gap:4px;">
-          <span style="font-size:13px;font-weight:600;color:var(--text-secondary);">Olá, {{ casaNome }}</span>
-          <div style="font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-weight:700;font-size:clamp(32px,6vw,44px);letter-spacing:-0.025em;color:{{ saldoCor }};line-height:1.05;">
-            {{ saldoTexto }}
+      <!-- Alertas primeiro: é o que custa juros se ficar para depois. -->
+      <sc-if value="{{ temAlertas }}" hint-placeholder-val="{{ true }}">
+        <section aria-label="Alertas" style="display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:var(--radius-card);background:var(--surface-card);border:1px solid var(--border-default);border-left:4px solid {{ alertaBorda }};box-shadow:var(--shadow-card);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="font-family:var(--font-display);font-weight:700;font-size:16px;color:var(--text-primary);">{{ alertasTitulo }}</span>
+            <a href="Saídas.dc.html" style="font-size:13px;font-weight:600;color:var(--emerald-800);">Ver contas</a>
           </div>
-          <span style="font-size:13px;color:var(--text-secondary);">{{ saldoLegenda }}</span>
+          <sc-for list="{{ alertsVisiveis }}" as="a" hint-placeholder-count="3">
+            <div style="display:flex;align-items:center;gap:10px;min-height:32px;">
+              <span style="{{ a.pontoStyle }}"></span>
+              <span style="flex:1;min-width:0;font-size:14px;color:var(--text-primary);line-height:1.35;"><strong style="font-weight:600;">{{ a.titulo }}</strong> <span style="color:var(--text-secondary);">{{ a.detalhe }}</span></span>
+              <span style="flex-shrink:0;font-family:var(--font-numeric);font-weight:700;font-size:14px;color:{{ a.cor }};">{{ a.valor }}</span>
+            </div>
+          </sc-for>
+          <sc-if value="{{ alertasExtras }}" hint-placeholder-val="{{ false }}">
+            <button type="button" class="casa-foco" onClick="{{ onVerTodosAlertas }}" style="align-self:flex-start;border:none;background:none;padding:0;color:var(--emerald-800);font-weight:600;font-size:13px;cursor:pointer;">{{ alertasExtrasTexto }}</button>
+          </sc-if>
+        </section>
+      </sc-if>
+      <sc-if value="{{ !temAlertas }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-md);background:var(--color-primary-soft);color:var(--color-primary);font-size:13px;font-weight:600;">
+          <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Icon" name="check" size="{{ 16 }}" hint-size="16px,16px"></x-import>
+          <span>Tudo em dia: nenhuma conta vencida nem vencendo nos próximos dias.</span>
         </div>
-        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.ProgressBar" tone="{{ progressTone }}" value="{{ pctComprometida }}" label="Renda comprometida" caption="{{ progressCaption }}" hint-size="100%,40px"></x-import>
+      </sc-if>
+
+      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" hint-size="100%,180px" style="gap:16px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;">
+          <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
+            <span style="font-size:13px;font-weight:600;color:var(--text-secondary);">{{ saldoLegenda }}</span>
+            <div style="font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-weight:700;font-size:clamp(32px,6vw,44px);letter-spacing:-0.025em;color:{{ saldoCor }};line-height:1.05;">{{ saldoTexto }}</div>
+          </div>
+          <dl style="display:flex;flex-wrap:wrap;gap:12px 28px;margin:0;">
+            <sc-for list="{{ fatosSaldo }}" as="f" hint-placeholder-count="3">
+              <div style="display:flex;flex-direction:column;gap:2px;">
+                <dt style="font-size:12px;color:var(--text-secondary);">{{ f.rotulo }}</dt>
+                <dd style="margin:0;font-family:var(--font-numeric);font-weight:700;font-size:16px;color:{{ f.cor }};">{{ f.valor }}</dd>
+              </div>
+            </sc-for>
+          </dl>
+        </div>
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.ProgressBar" tone="{{ progressTone }}" value="{{ pctComprometida }}" label="Renda comprometida no período" caption="{{ progressCaption }}" hint-size="100%,40px"></x-import>
       </x-import>
 
-      <!-- O que ainda vai se mexer, separado do que já existe -->
-      <div style="display:grid;grid-template-columns:{{ colunasKpi }};gap:14px;">
-        <x-import component-from-global-scope="CasaUI.Indicador" rotulo="Contas a pagar" icone="arrow-up-right"
-          valor="{{ aPagarTexto }}" cor="{{ aPagarCor }}" detalhe="{{ aPagarDetalhe }}" hint-size="100%,120px"></x-import>
-        <x-import component-from-global-scope="CasaUI.Indicador" rotulo="Faturas em aberto" icone="receipt-text"
-          valor="{{ faturasTexto }}" detalhe="{{ faturasDetalhe }}" hint-size="100%,120px"></x-import>
-        <x-import component-from-global-scope="CasaUI.Indicador" rotulo="Saldo projetado" icone="trending-up"
-          valor="{{ projetadoTexto }}" cor="{{ projetadoCor }}" detalhe="Caixa − o que falta pagar" hint-size="100%,120px"></x-import>
+      <div class="casa-kpis par">
+        <div class="casa-kpi">
+          <span class="casa-kpi-rot">Entradas</span>
+          <span class="casa-kpi-val">{{ entradasFmt }}</span>
+          <span class="casa-kpi-dica">{{ entradasComp }}</span>
+        </div>
+        <div class="casa-kpi">
+          <span class="casa-kpi-rot">Saídas</span>
+          <span class="casa-kpi-val">{{ saidasFmt }}</span>
+          <span class="casa-kpi-dica">{{ saidasComp }}</span>
+        </div>
+        <div class="{{ resultadoClasse }}">
+          <span class="casa-kpi-rot">Sobrou no período</span>
+          <span class="casa-kpi-val">{{ resultadoFmt }}</span>
+          <span class="casa-kpi-dica">{{ poupancaTexto }}</span>
+        </div>
+        <div class="{{ projetadoClasse }}">
+          <span class="casa-kpi-rot">Saldo projetado</span>
+          <span class="casa-kpi-val">{{ projetadoTexto }}</span>
+          <span class="casa-kpi-dica">caixa + a receber − a pagar</span>
+        </div>
       </div>
 
       <div class="casa-par-grafico" style="display:grid;grid-template-columns:{{ colunasPar }};gap:16px;align-items:stretch;">
@@ -107,15 +152,49 @@
           </sc-if>
         </x-import>
 
-        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Entradas e saídas" subtitle="Realizado nos últimos 6 meses" hint-size="100%,260px">
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Entradas e saídas" subtitle="{{ evolucaoSubtitulo }}" hint-size="100%,260px">
           <x-import component-from-global-scope="CasaUI.Colunas" pontos="{{ evolucao }}" series="{{ seriesEvolucao }}" descricao="Entradas e saídas realizadas, mês a mês" hint-size="100%,190px"></x-import>
         </x-import>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start;">
+      <div class="casa-grade">
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Próximos vencimentos" subtitle="{{ vencSubtitulo }}" hint-size="100%,220px">
+          <sc-if value="{{ temVencimentos }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;">
+              <sc-for list="{{ vencimentos }}" as="v" hint-placeholder-count="3">
+                <div style="{{ v.linhaStyle }}">
+                  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:42px;flex-shrink:0;padding:4px 0;border-radius:10px;background:var(--surface-sunken);">
+                    <span style="font-family:var(--font-numeric);font-weight:700;font-size:16px;line-height:1;color:var(--text-primary);">{{ v.dia }}</span>
+                    <span style="font-size:10px;font-weight:600;text-transform:uppercase;color:var(--text-secondary);">{{ v.mes }}</span>
+                  </div>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;">
+                    <span style="font-size:14px;font-weight:600;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ v.titulo }}</span>
+                    <span style="font-size:12px;color:{{ v.quandoCor }};">{{ v.quando }}</span>
+                  </div>
+                  <span style="font-family:var(--font-numeric);font-weight:700;font-size:14px;color:var(--text-primary);white-space:nowrap;">{{ v.valor }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ !temVencimentos }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size:13px;color:var(--text-secondary);">Nada vencendo nos próximos 30 dias.</span>
+          </sc-if>
+        </x-import>
+
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Gastos por membro" subtitle="{{ period.label }}" hint-size="100%,220px">
+          <sc-if value="{{ temMembros }}" hint-placeholder-val="{{ true }}">
+            <x-import component-from-global-scope="CasaUI.Barras" itens="{{ porMembro }}" rotulo-item="Membro" hint-size="100%,160px"></x-import>
+          </sc-if>
+          <sc-if value="{{ !temMembros }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size:13px;color:var(--text-secondary);">Ninguém lançou gasto no período.</span>
+          </sc-if>
+        </x-import>
 
         <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Dívidas em aberto" subtitle="{{ dividasSubtitulo }}" hint-size="100%,260px">
-          <div style="font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-weight:700;font-size:28px;color:var(--color-alert);letter-spacing:-0.02em;">R$ {{ debtsTotalFormatted }}</div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span style="font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-weight:700;font-size:26px;color:var(--color-alert);letter-spacing:-0.02em;">R$ {{ debtsTotalFormatted }}</span>
+            <span style="font-size:12px;color:var(--text-secondary);">{{ parcelasMesTexto }}</span>
+          </div>
           <div>
             <sc-for list="{{ debts }}" as="d" hint-placeholder-count="3">
               <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.ListItem" title="{{ d.title }}" meta="{{ d.meta }}" category="divida" kind="debt" amount="{{ d.amount }}" divider="{{ d.divider }}" hint-size="100%,60px"></x-import>
@@ -124,48 +203,13 @@
         </x-import>
 
         <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Futuro" subtitle="{{ futuroSubtitulo }}" hint-size="100%,260px">
-          <div style="font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-weight:700;font-size:28px;color:var(--gold-700);letter-spacing:-0.02em;">R$ {{ futuroTotalFormatted }}</div>
+          <div style="font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-weight:700;font-size:26px;color:var(--gold-700);letter-spacing:-0.02em;">R$ {{ futuroTotalFormatted }}</div>
           <div style="display:flex;flex-direction:column;gap:14px;">
             <sc-for list="{{ goals }}" as="g" hint-placeholder-count="3">
               <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.ProgressBar" tone="accent" label="{{ g.label }}" current="{{ g.current }}" target="{{ g.target }}" hint-size="100%,40px"></x-import>
             </sc-for>
           </div>
         </x-import>
-
-        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Faturas próximas" subtitle="{{ faturasSubtitulo }}" hint-size="100%,220px">
-          <sc-if value="{{ temFaturas }}" hint-placeholder-val="{{ true }}">
-            <div>
-              <sc-for list="{{ faturas }}" as="f" hint-placeholder-count="2">
-                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.ListItem" title="{{ f.title }}" meta="{{ f.meta }}" amount="{{ f.amount }}" divider="{{ f.divider }}" hint-size="100%,60px"></x-import>
-              </sc-for>
-            </div>
-          </sc-if>
-          <sc-if value="{{ !temFaturas }}" hint-placeholder-val="{{ false }}">
-            <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.EmptyState" icon="receipt-text" title="Nenhuma fatura a vencer" description="Compras no crédito aparecem aqui quando a fatura fecha." hint-size="100%,160px"></x-import>
-          </sc-if>
-        </x-import>
-
-        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Alertas" subtitle="{{ alertasSubtitulo }}" hint-size="100%,220px">
-          <sc-if value="{{ temAlertas }}" hint-placeholder-val="{{ true }}">
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <sc-for list="{{ alerts }}" as="a" hint-placeholder-count="2">
-                <span style="display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:var(--radius-pill);background:var(--color-alert-soft);color:var(--color-alert);font-size:13px;font-weight:600;">{{ a }}</span>
-              </sc-for>
-            </div>
-          </sc-if>
-          <sc-if value="{{ !temAlertas }}" hint-placeholder-val="{{ false }}">
-            <!-- Linha, não EmptyState: sozinho na fileira, o estado vazio
-                 grande vira um retângulo alto e oco — o oposto do que ele
-                 deveria resolver. -->
-            <div style="display:flex;align-items:center;gap:10px;min-height:40px;padding:10px 14px;border-radius:var(--radius-md);background:var(--color-primary-soft);color:var(--color-primary);font-size:13px;font-weight:600;line-height:1.35;">
-              <span style="flex:0 0 auto;display:inline-flex;">
-                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Icon" name="check" size="{{ 16 }}" hint-size="16px,16px"></x-import>
-              </span>
-              <span>Sem conta vencida e sem fatura estourando o limite</span>
-            </div>
-          </sc-if>
-        </x-import>
-
       </div>
     </div>
 
@@ -217,6 +261,9 @@ class Component extends DCLogic {
     period: mesAtualPeriod(),
     entradas: [], saidas: [], dividas: [], cofrinhos: [], faturas: [], boletos: [],
     historico: [],
+    anterior: null,
+    alertasTodos: false,
+    proximos: [],
     caixa: null,
     casaNome: '',
     erro: '',
@@ -245,7 +292,7 @@ class Component extends DCLogic {
       // Sem isso um boleto atrasado só apareceria na aba Faturas.
       const hojeD = new Date();
       const de = iso(new Date(hojeD.getFullYear(), hojeD.getMonth(), hojeD.getDate() - 60));
-      const ate = iso(new Date(hojeD.getFullYear(), hojeD.getMonth(), hojeD.getDate() + 7));
+      const ate = iso(new Date(hojeD.getFullYear(), hojeD.getMonth(), hojeD.getDate() + 30));
 
       const [entradas, saidas, dividas, cofrinhos, faturas, boletos, caixa] = await Promise.all([
         Casa.entradas.doPeriodo(this.state.period),
@@ -260,9 +307,24 @@ class Component extends DCLogic {
       ]);
       this.setState({ entradas, saidas, dividas, cofrinhos, faturas, boletos, caixa, erro: '' });
       this.carregarHistorico();
+      this.carregarAnterior();
     } catch (e) {
       this.setState({ erro: e.message });
     }
+  }
+
+  /** Entradas e saídas do período anterior, para os indicadores compararem. */
+  async carregarAnterior() {
+    try {
+      const ant = CasaUI.periodoAnterior(this.state.period);
+      const [ents, sais] = await Promise.all([
+        Casa.entradas.doPeriodo(ant.periodo),
+        Casa.saidas.doPeriodo(ant.periodo),
+      ]);
+      const entradas = ents.filter(e => !e.carteira_id && !e.cancelado).reduce((t, e) => t + Number(e.valor), 0);
+      const saidas = sais.filter(e => e.forma_pagamento !== 'vr' && !e.carteira_id && !e.cancelado).reduce((t, e) => t + Number(e.valor), 0);
+      this.setState({ anterior: { entradas, saidas, nome: ant.nome } });
+    } catch (e) { /* comparação é extra: sem ela a tela segue */ }
   }
 
   /** Seis meses de entradas e saídas para as barras comparativas. */
@@ -391,46 +453,101 @@ class Component extends DCLogic {
       };
     });
 
+    /* Alertas com nome: "Boleto de Casa vence em 2 dias" não dizia QUAL
+       conta. Agora vem a descrição, o valor e o tom de gravidade. Vencido
+       primeiro; depois o que vence em até 7 dias; por fim a revisão. */
     const alerts = [];
+    const TOM = {
+      grave:   { cor: 'var(--color-alert)', ponto: 'var(--color-alert)' },
+      atencao: { cor: 'var(--gold-700)', ponto: 'var(--gold-700)' },
+      info:    { cor: 'var(--text-secondary)', ponto: 'var(--border-strong)' },
+    };
+    function alerta(tom, titulo, detalhe, valor, ordem) {
+      alerts.push({ tom, titulo, detalhe, valor: valor ? 'R$ ' + formatBRL(valor) : '', ordem, cor: TOM[tom].cor,
+        pontoStyle: { width: 8, height: 8, borderRadius: '50%', flexShrink: 0, background: TOM[tom].ponto } });
+    }
+    const quandoTexto = (dias, passado) => passado
+      ? (dias === -1 ? 'venceu ontem' : 'venceu há ' + Math.abs(dias) + ' dias')
+      : (dias === 0 ? 'vence hoje' : dias === 1 ? 'vence amanhã' : 'vence em ' + dias + ' dias');
 
-    /* Boleto vencido vem primeiro: é o que custa juros. Só o que ainda
-       está em aberto — conta já paga aparecendo como pendência é o jeito
-       mais rápido de a família parar de confiar no alerta. O que está
-       marcado para revisão também fica fora: é palpite do próprio
-       sistema sobre histórico antigo, e alarmar sobre ele seria alarmar
-       sobre uma dúvida que ele mesmo criou. */
     s.boletos.filter(b => !b.cancelado && !b.revisar
                           && (b.status === 'pendente' || b.status === 'parcial')).forEach(b => {
-      const nome = (b.categorias && b.categorias.nome) || 'Boleto';
+      const nome = b.descricao || (b.categorias && b.categorias.nome) || 'Boleto';
       const dias = diasAte(b.vencimento);
-      if (dias < 0) {
-        alerts.push(`Boleto de ${nome} venceu ${dias === -1 ? 'ontem' : 'há ' + Math.abs(dias) + ' dias'}`);
-      } else if (dias <= 7) {
-        alerts.push(`Boleto de ${nome} vence ${dias === 0 ? 'hoje' : dias === 1 ? 'amanhã' : 'em ' + dias + ' dias'}`);
-      }
+      const falta = Number(b.valor) - Number(b.valor_pago || 0);
+      if (dias < 0) alerta('grave', nome, quandoTexto(dias, true), falta, dias);
+      else if (dias <= 7) alerta(dias <= 2 ? 'atencao' : 'info', nome, quandoTexto(dias, false), falta, dias);
     });
 
     aVencer.forEach(f => {
-      const diasFecha = diasAte(f.fechamento);
       const diasVence = diasAte(f.vencimento);
-      if (diasFecha >= 0 && diasFecha <= 3) {
-        alerts.push(`Fatura ${f.cartao_nome} fecha ${diasFecha === 0 ? 'hoje' : 'em ' + diasFecha + ' dia(s)'}`);
-      }
-      if (diasVence >= 0 && diasVence <= 7) {
-        alerts.push(`Cartão ${f.cartao_nome} vence ${diasVence === 0 ? 'hoje' : 'em ' + diasVence + ' dia(s)'}`);
+      if (diasVence >= 0 && diasVence <= 7 && Number(f.saldo != null ? f.saldo : f.total) > 0) {
+        alerta(diasVence <= 2 ? 'atencao' : 'info', 'Fatura ' + f.cartao_nome, quandoTexto(diasVence, false),
+          Number(f.saldo != null ? f.saldo : f.total), diasVence);
       }
     });
-
+    s.faturas.filter(f => f.vencida).forEach(f => {
+      alerta('grave', 'Fatura ' + f.cartao_nome, quandoTexto(diasAte(f.vencimento), true), Number(f.saldo), diasAte(f.vencimento));
+    });
+    alerts.sort((a, b) => a.ordem - b.ordem);
     if (aRevisar > 0) {
-      alerts.push(`R$ ${formatBRL(aRevisar)} em lançamentos antigos esperando você confirmar se foram pagos`);
+      alerta('info', 'Lançamentos antigos', 'esperando você confirmar se foram pagos', aRevisar, 999);
     }
+    const graves = alerts.filter(a => a.tom === 'grave');
+    const LIMITE_ALERTAS = 4;
+
+    /* Próximos vencimentos: boletos e faturas dos próximos 30 dias numa
+       lista só, com limite. Antes a lista trazia as parcelas de 10 meses
+       adiante e virava uma coluna sem fim. */
+    const proximos = [];
+    s.boletos.filter(b => !b.cancelado && !b.revisar && (b.status === 'pendente' || b.status === 'parcial')
+                          && diasAte(b.vencimento) >= 0).forEach(b => {
+      proximos.push({ data: b.vencimento, titulo: b.descricao || (b.categorias && b.categorias.nome) || 'Boleto',
+        valor: Number(b.valor) - Number(b.valor_pago || 0) });
+    });
+    aVencer.filter(f => diasAte(f.vencimento) <= 30).forEach(f => {
+      proximos.push({ data: f.vencimento, titulo: 'Fatura ' + f.cartao_nome, valor: Number(f.saldo != null ? f.saldo : f.total) });
+    });
+    proximos.sort((a, b) => a.data.localeCompare(b.data));
+    const LIMITE_VENC = 6;
+    const vencimentos = proximos.slice(0, LIMITE_VENC).map((v, i, arr) => {
+      const dias = diasAte(v.data);
+      const [, m, d] = v.data.split('-').map(Number);
+      return {
+        dia: String(d).padStart(2, '0'), mes: MESES_ABREV[m - 1],
+        titulo: v.titulo, valor: 'R$ ' + formatBRL(v.valor),
+        quando: dias === 0 ? 'vence hoje' : dias === 1 ? 'vence amanhã' : 'em ' + dias + ' dias',
+        quandoCor: dias <= 2 ? 'var(--gold-700)' : 'var(--text-secondary)',
+        linhaStyle: { display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0',
+          borderBottom: i < arr.length - 1 ? '1px solid var(--border-default)' : 'none' },
+      };
+    });
+    const totalProximos = proximos.reduce((t, v) => t + v.valor, 0);
+
+    // Quem gastou quanto: o app já guarda o membro e nunca mostrava.
+    const porMembroMapa = {};
+    saidasConta.forEach(e => {
+      const nome = (e.membros && e.membros.nome) || 'Sem membro';
+      porMembroMapa[nome] = (porMembroMapa[nome] || 0) + Number(e.valor);
+    });
+    const porMembro = Object.keys(porMembroMapa).map(k => ({ nome: k, valor: porMembroMapa[k] }))
+      .sort((a, b) => b.valor - a.valor);
+
+    const resultado = totalEntradas - totalSaidas;
+    const taxaPoupanca = totalEntradas > 0 ? Math.round(resultado / totalEntradas * 100) : null;
+    const ant = s.anterior;
+    const guardado = s.cofrinhos.reduce((t, c) => t + Number(c.saldo_atual), 0);
+    const totalDividas = emAberto.reduce((t, d) => t + Number(d.saldo_atual), 0);
+    const patrimonio = caixa + guardado - totalDividas;
+    const parcelasMes = emAberto.reduce((t, d) => t + (Number(d.valor_parcela) || 0), 0);
+    const brlS = (v) => (v < 0 ? '- R$ ' : 'R$ ') + formatBRL(v);
 
     return {
       isDesktop: s.isDesktop,
       casaNome: s.casaNome,
       contentPadding: s.isDesktop ? '28px 32px 40px' : '20px 16px 24px',
       period: s.period,
-      onPeriodChange: (next) => this.setState({ period: next }, () => this.carregar()),
+      onPeriodChange: (next) => this.setState({ period: next, anterior: null }, () => this.carregar()),
       menuAberto: this.state.menuAberto,
       erro: this.state.erro,
       onAbrirMenu: () => this.setState({ menuAberto: true }),
@@ -492,11 +609,39 @@ class Component extends DCLogic {
       temFaturas: faturas.length > 0,
       faturasSubtitulo: faturas.length === 0 ? 'Nenhuma em aberto'
         : faturas.length === 1 ? '1 a vencer' : faturas.length + ' a vencer',
-      alerts,
-      /* Cartão de alerta vazio é um retângulo em branco com título — o
-         vazio precisa dizer alguma coisa, e aqui ele diz a melhor delas. */
       temAlertas: alerts.length > 0,
-      alertasSubtitulo: alerts.length === 0 ? 'Tudo em dia' : 'Fique de olho',
+      alertsVisiveis: s.alertasTodos ? alerts : alerts.slice(0, LIMITE_ALERTAS),
+      alertasExtras: !s.alertasTodos && alerts.length > LIMITE_ALERTAS,
+      alertasExtrasTexto: 'Ver mais ' + (alerts.length - LIMITE_ALERTAS),
+      onVerTodosAlertas: () => this.setState({ alertasTodos: true }),
+      alertasTitulo: graves.length
+        ? graves.length + ' ' + CasaUI.plural(graves.length, 'conta vencida', 'contas vencidas')
+        : 'Fique de olho',
+      alertaBorda: graves.length ? 'var(--color-alert)' : 'var(--gold-500, var(--gold-700))',
+      fatosSaldo: [
+        { rotulo: 'A pagar', valor: 'R$ ' + formatBRL(aPagar + faturasAbertas), cor: vencido > 0 ? 'var(--color-alert)' : 'var(--text-primary)' },
+        { rotulo: 'Guardado', valor: 'R$ ' + formatBRL(guardado), cor: 'var(--gold-700)' },
+        { rotulo: 'Patrimônio líquido', valor: brlS(patrimonio), cor: patrimonio < 0 ? 'var(--color-alert)' : 'var(--text-primary)' },
+      ],
+      entradasFmt: 'R$ ' + formatBRL(totalEntradas),
+      saidasFmt: 'R$ ' + formatBRL(totalSaidas),
+      entradasComp: ant ? CasaUI.textoComparativo(totalEntradas, ant.entradas, ant.nome) : ' ',
+      saidasComp: ant ? CasaUI.textoComparativo(totalSaidas, ant.saidas, ant.nome) : ' ',
+      resultadoFmt: brlS(resultado),
+      resultadoClasse: resultado < 0 ? 'casa-kpi grave' : 'casa-kpi bom',
+      poupancaTexto: taxaPoupanca == null ? 'sem entradas no período'
+        : resultado < 0 ? 'saiu mais do que entrou' : taxaPoupanca + '% da renda ficou',
+      projetadoClasse: projetado < 0 ? 'casa-kpi grave' : 'casa-kpi',
+      evolucaoSubtitulo: 'Últimos 6 meses · média de saídas R$ ' + formatBRL(
+        s.historico.length ? s.historico.reduce((t, m) => t + m.outVal, 0) / s.historico.length : 0),
+      vencimentos,
+      temVencimentos: vencimentos.length > 0,
+      vencSubtitulo: proximos.length
+        ? proximos.length + ' nos próximos 30 dias · R$ ' + formatBRL(totalProximos)
+        : 'próximos 30 dias',
+      porMembro,
+      temMembros: porMembro.length > 0,
+      parcelasMesTexto: parcelasMes > 0 ? 'R$ ' + formatBRL(parcelasMes) + ' em parcelas por mês' : '',
     };
   }
 }

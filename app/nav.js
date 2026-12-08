@@ -184,6 +184,10 @@
     React.useEffect(function () {
       function ao(e) { setValor(e.detail); }
       window.addEventListener(EVENTO, ao);
+      // A resposta pode ter chegado entre o primeiro desenho e este efeito:
+      // sem esta linha o evento passava antes de haver quem ouvisse, e o
+      // seletor PF/PJ não aparecia.
+      if (permissoes) setValor(permissoes);
       pedirPermissoes();
       return function () { window.removeEventListener(EVENTO, ao); };
     }, []);
@@ -283,6 +287,38 @@
     );
   }
 
+
+  // ----------------------------------------------------- sair e rodapé
+  function irConfiguracoes() { window.location.href = 'Configurações.dc.html'; }
+
+  /** Encerra a sessão no servidor e no aparelho. Celular dividido com a
+   *  família precisa disto: antes não havia como sair. */
+  function sair() {
+    if (!window.confirm('Sair do Casa em Ordem neste aparelho?')) return;
+    try { window.sessionStorage.removeItem('casa-em-ordem-ambiente'); } catch (e) {}
+    if (window.Casa && window.Casa.auth) window.Casa.auth.sair();
+    else window.location.replace('index.html');
+  }
+
+  function estiloRodape(ativo) {
+    return {
+      display: 'flex', alignItems: 'center', gap: 12,
+      height: 44, padding: '0 12px',
+      borderRadius: 'var(--radius-control)',
+      border: 'none', cursor: 'pointer', textAlign: 'left',
+      fontFamily: 'var(--font-body)', fontSize: 14,
+      fontWeight: ativo ? 700 : 500,
+      background: ativo ? 'var(--color-primary-soft)' : 'transparent',
+      color: ativo ? 'var(--emerald-800)' : 'var(--text-secondary)',
+    };
+  }
+
+  // "log-out" não está no mapa de ícones do bundle: SVG próprio, mesmo traço.
+  var SVG_SAIR = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>';
+  function IconeSair() {
+    return h('span', { style: { display: 'inline-flex' }, dangerouslySetInnerHTML: { __html: SVG_SAIR } });
+  }
+
   // --------------------------------------------------------- sidebar
   /* Cópia fiel do Sidebar compilado — mesmos tokens, mesmas medidas — com
    * o seletor entre a marca e a navegação. Reimplementar foi a saída
@@ -371,21 +407,28 @@
         key: 'pe',
         style: { marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 2 },
       },
+        // Nenhuma tela passava `onSettings` ao menu do desktop, e o item
+        // não fazia nada. O destino é sempre o mesmo, então mora aqui.
         h('button', {
+          key: 'cfg',
           type: 'button',
           className: 'casa-foco',
-          onClick: props.onSettings,
-          style: {
-            display: 'flex', alignItems: 'center', gap: 12,
-            height: 44, padding: '0 12px',
-            borderRadius: 'var(--radius-control)',
-            border: 'none', background: 'transparent', cursor: 'pointer',
-            textAlign: 'left', fontFamily: 'var(--font-body)',
-            fontSize: 14, fontWeight: 500, color: 'var(--text-secondary)',
-          },
+          'aria-current': ativo === 'config' ? 'page' : undefined,
+          onClick: props.onSettings || irConfiguracoes,
+          style: estiloRodape(ativo === 'config'),
         },
           Icon ? h(Icon, { name: 'settings', size: 19 }) : null,
           'Configurações'
+        ),
+        h('button', {
+          key: 'sair',
+          type: 'button',
+          className: 'casa-foco',
+          onClick: sair,
+          style: estiloRodape(false),
+        },
+          h(IconeSair, { key: 'i' }),
+          'Sair'
         )
       )
     );
@@ -468,6 +511,180 @@
     );
   }
 
+
+  // ===================================================== barra do celular
+  /* No celular o menu ficava atrás do hambúrguer: duas batidas para trocar
+   * de tela, e a ação mais comum (lançar) rolava para fora da vista. A
+   * barra fica no rodapé, ao alcance do polegar, com as quatro telas mais
+   * usadas e um "Mais" para o resto. É DOM puro, montado uma vez por
+   * página, para não depender de cada tela lembrar de incluí-la.
+   *
+   * O ponto de corte é o mesmo das telas (900px): acima disso o menu
+   * lateral já está à vista.
+   */
+  var PATHS = {
+    'layout-dashboard': '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+    'arrow-down-left': '<path d="M17 7 7 17"/><path d="M17 17H7V7"/>',
+    'arrow-up-right': '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+    'receipt-text': '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/>',
+    'hand-coins': '<circle cx="16" cy="9" r="3"/><path d="M3 15h3l4 2h4a2 2 0 0 1 0 4H8"/><path d="M14 19l6-3a2 2 0 0 1 2 3l-6 4H3"/>',
+    'piggy-bank': '<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/>',
+    'wallet': '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    'settings': '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    'sair': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+    'mais': '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+    'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    'troca': '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
+  };
+  function svg(nome, tam) {
+    return '<svg width="' + (tam || 22) + '" height="' + (tam || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (PATHS[nome] || '') + '</svg>';
+  }
+
+  var BARRA_CSS_ID = 'casa-barra-css';
+  function cssBarra() {
+    if (document.getElementById(BARRA_CSS_ID)) return;
+    var el = document.createElement('style');
+    el.id = BARRA_CSS_ID;
+    el.textContent = [
+      '.casa-barra,.casa-fab,.casa-folha-veu{display:none}',
+      '@media (max-width:899px){',
+      'body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}',
+      '.casa-barra{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;',
+      'background:var(--surface-card);border-top:1px solid var(--border-default);',
+      'padding:0 4px env(safe-area-inset-bottom);box-shadow:0 -6px 20px rgba(34,38,43,.06)}',
+      '.casa-barra a,.casa-barra button{flex:1;min-width:0;height:64px;display:flex;flex-direction:column;',
+      'align-items:center;justify-content:center;gap:3px;border:none;background:none;cursor:pointer;',
+      'text-decoration:none;color:var(--text-secondary);font-family:var(--font-body);font-size:11px;font-weight:600;',
+      '-webkit-tap-highlight-color:transparent;padding:0;margin:0;line-height:1.2;box-sizing:border-box}',
+      '.casa-barra [aria-current=page]{color:var(--emerald-800)}',
+      '.casa-barra [aria-current=page] .casa-barra-ico{background:var(--color-primary-soft)}',
+      '.casa-barra-ico{display:flex;align-items:center;justify-content:center;width:52px;height:30px;border-radius:999px}',
+      '.casa-fab{display:flex;position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:71;',
+      'height:56px;padding:0 20px 0 16px;gap:8px;align-items:center;border:none;border-radius:999px;cursor:pointer;',
+      'background:var(--color-primary);color:#fff;font-family:var(--font-body);font-size:15px;font-weight:700;',
+      'box-shadow:0 8px 24px rgba(15,94,77,.35)}',
+      '.casa-fab[hidden]{display:none}',
+      '.casa-folha-veu.aberta{display:flex;position:fixed;inset:0;z-index:90;background:rgba(34,38,43,.45);align-items:flex-end}',
+      '.casa-folha{width:100%;background:var(--surface-card);border-radius:20px 20px 0 0;',
+      'padding:10px 12px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;',
+      'animation:casa-folha-in .2s cubic-bezier(.2,.8,.3,1)}',
+      '.casa-folha-alca{width:40px;height:4px;border-radius:2px;background:var(--border-strong);margin:4px auto 12px}',
+      '.casa-folha a,.casa-folha button{display:flex;align-items:center;gap:14px;width:100%;height:52px;padding:0 12px;',
+      'border:none;background:none;border-radius:12px;text-decoration:none;color:var(--text-primary);',
+      'font-family:var(--font-body);font-size:16px;font-weight:500;cursor:pointer;box-sizing:border-box}',
+      '.casa-folha a[aria-current=page]{background:var(--color-primary-soft);color:var(--emerald-800);font-weight:700}',
+      '.casa-folha hr{border:none;border-top:1px solid var(--border-default);margin:6px 0}',
+      '.casa-folha .casa-sair{color:var(--color-alert)}',
+      '}',
+      '@keyframes casa-folha-in{from{transform:translateY(100%)}to{transform:none}}',
+      '@media (prefers-reduced-motion:reduce){.casa-folha{animation:none}}',
+    ].join('');
+    document.head.appendChild(el);
+  }
+
+  function paginaAtual() {
+    try { return decodeURIComponent(location.pathname.split('/').pop() || ''); }
+    catch (e) { return location.pathname.split('/').pop() || ''; }
+  }
+  function mesmaPagina(a, b) {
+    var x = String(a || '').replace(/\.html$/, ''), y = String(b || '').replace(/\.html$/, '');
+    return x === y;
+  }
+
+  var barraEl = null, folhaEl = null, fabEl = null, acao = null;
+
+  function montarBarra() {
+    var pag = paginaAtual();
+    if (!pag || pag === 'index.html' || pag === 'index') return;
+    if (!document.body) return;
+    cssBarra();
+    var amb = ambienteAtual();
+    var itens = MENUS[amb] || MENUS.pf;
+    var principais = itens.slice(0, 4);
+    var resto = itens.slice(4);
+
+    if (barraEl) barraEl.remove();
+    barraEl = document.createElement('nav');
+    barraEl.className = 'casa-barra';
+    barraEl.setAttribute('aria-label', 'Navegação principal');
+    var html = principais.map(function (i) {
+      var atual = mesmaPagina(pag, i.pagina) ? ' aria-current="page"' : '';
+      return '<a href="' + encodeURI(i.pagina) + '"' + atual + '><span class="casa-barra-ico">' + svg(i.icon) + '</span>' + i.label + '</a>';
+    }).join('');
+    var noResto = resto.some(function (i) { return mesmaPagina(pag, i.pagina); }) || mesmaPagina(pag, 'Configurações.dc.html');
+    html += '<button type="button" data-mais' + (noResto ? ' aria-current="page"' : '') + ' aria-haspopup="dialog"><span class="casa-barra-ico">' + svg('mais') + '</span>Mais</button>';
+    barraEl.innerHTML = html;
+    barraEl.querySelector('[data-mais]').addEventListener('click', function () { abrirFolha(resto); });
+    document.body.appendChild(barraEl);
+
+    if (!fabEl) {
+      fabEl = document.createElement('button');
+      fabEl.type = 'button';
+      fabEl.className = 'casa-fab casa-foco';
+      fabEl.hidden = true;
+      fabEl.addEventListener('click', function () { if (acao && acao.aoTocar) acao.aoTocar(); });
+      document.body.appendChild(fabEl);
+    }
+    desenharFab();
+  }
+
+  function abrirFolha(resto) {
+    var pag = paginaAtual();
+    if (!folhaEl) {
+      folhaEl = document.createElement('div');
+      folhaEl.className = 'casa-folha-veu';
+      folhaEl.setAttribute('role', 'dialog');
+      folhaEl.setAttribute('aria-modal', 'true');
+      folhaEl.setAttribute('aria-label', 'Mais opções');
+      folhaEl.addEventListener('click', function (e) { if (e.target === folhaEl) fecharFolha(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fecharFolha(); });
+      document.body.appendChild(folhaEl);
+    }
+    var perm = permissoes || {};
+    var amb = ambienteAtual();
+    var html = '<div class="casa-folha"><div class="casa-folha-alca"></div>';
+    html += resto.map(function (i) {
+      return '<a href="' + encodeURI(i.pagina) + '"' + (mesmaPagina(pag, i.pagina) ? ' aria-current="page"' : '') + '>' + svg(i.icon) + i.label + '</a>';
+    }).join('');
+    if (perm.pode_pj) {
+      html += '<button type="button" data-troca>' + svg('troca') + (amb === 'pj' ? 'Ir para Pessoal' : 'Ir para Empresa') + '</button>';
+    }
+    html += '<hr><a href="' + encodeURI('Configurações.dc.html') + '"' + (mesmaPagina(pag, 'Configurações.dc.html') ? ' aria-current="page"' : '') + '>' + svg('settings') + 'Configurações</a>';
+    html += '<button type="button" class="casa-sair" data-sair>' + svg('sair') + 'Sair</button></div>';
+    folhaEl.innerHTML = html;
+    var t = folhaEl.querySelector('[data-troca]');
+    if (t) t.addEventListener('click', function () { fecharFolha(); trocarAmbiente(amb === 'pj' ? 'pf' : 'pj'); });
+    folhaEl.querySelector('[data-sair]').addEventListener('click', function () { fecharFolha(); sair(); });
+    folhaEl.classList.add('aberta');
+    document.body.style.overflow = 'hidden';
+  }
+  function fecharFolha() {
+    if (!folhaEl || !folhaEl.classList.contains('aberta')) return;
+    folhaEl.classList.remove('aberta');
+    document.body.style.overflow = '';
+  }
+
+  function desenharFab() {
+    if (!fabEl) return;
+    if (!acao) { fabEl.hidden = true; return; }
+    fabEl.hidden = false;
+    fabEl.setAttribute('aria-label', acao.rotulo);
+    fabEl.innerHTML = svg('plus', 22) + '<span>' + acao.rotulo + '</span>';
+  }
+
+  /** A tela diz qual é a ação principal dela ("Novo gasto"); no celular
+   *  ela vira o botão flutuante, sempre ao alcance. `null` remove. */
+  function acaoPrincipal(o) {
+    acao = o && o.aoTocar ? { rotulo: o.rotulo || 'Novo', aoTocar: o.aoTocar } : null;
+    desenharFab();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montarBarra);
+  else montarBarra();
+  window.addEventListener(EVENTO, function () { /* o "Mais" lê as permissões na hora */ });
+  // as permissões decidem se a troca de ambiente aparece no "Mais"
+  setTimeout(pedirPermissoes, 0);
+
   NS.MenuButton = MenuButton;
   NS.NavDrawer = NavDrawer;
   NS.SeletorAmbiente = SeletorAmbiente;
@@ -481,5 +698,7 @@
     paginaDe: paginaDe,
     trocar: trocarAmbiente,
     permissoes: function () { return permissoes || {}; },
+    acaoPrincipal: acaoPrincipal,
+    sair: sair,
   };
 })();
