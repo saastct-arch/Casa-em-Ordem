@@ -36,6 +36,15 @@
 <meta name="twitter:image" content="https://casa-em-ordem-psi.vercel.app/og-image.png">
 
 <script src="./app/guard.js"></script>
+<!-- desempenho: fontes e o filtro de período começam a baixar junto com a
+     página (antes só eram descobertos depois do CSS e do primeiro render), e o
+     React vem do próprio site — o runtime pula o CDN quando ele já está
+     carregado, e são os mesmos arquivos que ele pediria (mesmo hash SRI). -->
+<link rel="preload" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/assets/fonts/SourceSans3-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/assets/fonts/Fraunces-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./PeriodFilter.dc.html" as="fetch" crossorigin>
+<script src="./app/vendor/react.production.min.js"></script>
+<script src="./app/vendor/react-dom.production.min.js"></script>
 <script src="./support.js"></script>
 <script src="./app/vendor/supabase.umd.js"></script>
 <script src="./app/casa.js"></script>
