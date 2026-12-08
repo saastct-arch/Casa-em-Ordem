@@ -318,6 +318,26 @@
       return ok(await de('categorias').select('*').eq('tipo', tipo).order('nome'));
     },
 
+    /** Quantos lançamentos usam a categoria. Com algum, ela não pode
+     *  sumir: o banco poria null e o histórico perderia o nome em silêncio. */
+    async contarUso(id) {
+      var tabelas = ['saidas', 'entradas'];
+      var total = 0;
+      for (var i = 0; i < tabelas.length; i++) {
+        var r = await de(tabelas[i]).select('id', { count: 'exact', head: true }).eq('categoria_id', id);
+        if (r.error) throw new Error(r.error.message);
+        total += r.count || 0;
+      }
+      return total;
+    },
+
+    /** Exclui só se ninguém lançou nela. */
+    async excluirSeLivre(id) {
+      var n = await categorias.contarUso(id);
+      if (n > 0) throw new Error('Esta categoria tem ' + n + ' lançamento(s). Renomeie em vez de excluir.');
+      return ok(await de('categorias').delete().eq('id', id).select());
+    },
+
     /** Reaproveita a categoria se o nome já existir naquele tipo. */
     async garantir(nome, tipo) {
       var achada = ok(await de('categorias').select('*')

@@ -79,9 +79,39 @@
       </sc-if>
 
 
-      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.SummaryCard" tone="accent" icon="piggy-bank" label="Total guardado" value="{{ totalGeral }}" hint-size="100%,130px"></x-import>
+      <div class="casa-kpis par">
+        <div class="casa-kpi" style="background:var(--gold-700);border-color:transparent;">
+          <span class="casa-kpi-rot" style="color:rgba(255,255,255,.85);">Total guardado</span>
+          <span class="casa-kpi-val" style="color:#fff;font-size:26px;">R$ {{ totalFmt }}</span>
+          <span class="casa-kpi-dica" style="color:rgba(255,255,255,.85);">{{ totalDica }}</span>
+        </div>
+        <div class="casa-kpi">
+          <span class="casa-kpi-rot">Guardando por mês</span>
+          <span class="casa-kpi-val">R$ {{ ritmoFmt }}</span>
+          <span class="casa-kpi-dica">média dos últimos 3 meses</span>
+        </div>
+        <div class="{{ reservaClasse }}">
+          <span class="casa-kpi-rot">Reserva cobre</span>
+          <span class="casa-kpi-val">{{ reservaMeses }}</span>
+          <span class="casa-kpi-dica">{{ reservaDica }}</span>
+        </div>
+        <div class="casa-kpi">
+          <span class="casa-kpi-rot">Metas</span>
+          <span class="casa-kpi-val">{{ metasTexto }}</span>
+          <span class="casa-kpi-dica">{{ metasDica }}</span>
+        </div>
+      </div>
 
-      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="lg" full-width="{{ true }}" icon="{{ toggleIcon }}" on-click="{{ onToggleForm }}" hint-size="100%,52px">{{ toggleLabel }}</x-import>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span style="font-size:13px;color:var(--text-secondary);flex:1 1 260px;">Cada cofrinho tem uma categoria própria em Saídas: o que você lança nela entra aqui sozinho.</span>
+        <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+          <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="md" icon="plus" on-click="{{ onToggleForm }}" hint-size="auto,44px">{{ toggleLabel }}</x-import>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ vazio }}" hint-placeholder-val="{{ false }}">
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.EmptyState" icon="piggy-bank" title="Nenhum cofrinho ainda" description="Crie um cofrinho para a reserva de emergência, uma viagem ou qualquer objetivo." hint-size="100%,220px"></x-import>
+      </sc-if>
 
       <sc-if value="{{ formOpen }}" hint-placeholder-val="{{ false }}">
         <div style="{{ overlayStyle }}" onClick="{{ onFecharForm }}">
@@ -104,7 +134,7 @@
         </div>
       </sc-if>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start;">
+      <div class="casa-grade" style="gap:16px;">
         <sc-for list="{{ goals }}" as="g" hint-placeholder-count="3">
           <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" hint-size="100%,280px" style="gap:16px;">
             <div style="display:flex;align-items:center;gap:12px;">
@@ -133,19 +163,19 @@
             <sc-if value="{{ g.hasMeta }}" hint-placeholder-val="{{ false }}">
               <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.ProgressBar" tone="accent" current="{{ g.saldo }}" target="{{ g.meta }}" hint-size="100%,40px"></x-import>
             </sc-if>
-            <sc-if value="{{ !g.hasMeta }}" hint-placeholder-val="{{ true }}">
-              <span style="font-size:13px;color:var(--text-secondary);">Sem meta definida</span>
-            </sc-if>
+            <span style="font-size:13px;color:var(--text-secondary);">{{ g.ritmoTexto }}</span>
 
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="sm" on-click="{{ g.onRendimento }}" hint-size="auto,36px">Rendimento</x-import>
+              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="sm" icon="plus" on-click="{{ g.onGuardar }}" hint-size="auto,36px">Guardar</x-import>
+              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="sm" on-click="{{ g.onRendimento }}" hint-size="auto,36px">Rendeu</x-import>
               <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="sm" on-click="{{ g.onSacar }}" hint-size="auto,36px">Sacar</x-import>
-              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ g.onHistorico }}" hint-size="auto,36px">Histórico</x-import>
             </div>
+            <button type="button" onClick="{{ g.onHistorico }}" style="align-self:flex-start;background:none;border:none;padding:0;cursor:pointer;font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--color-primary);">{{ g.rotuloHistorico }}</button>
 
             <sc-if value="{{ g.actionOpen }}" hint-placeholder-val="{{ false }}">
               <div style="display:flex;flex-direction:column;gap:10px;padding-top:4px;border-top:1px solid var(--border-default);">
                 <label style="font-size:13px;font-weight:600;color:var(--text-primary);">{{ g.actionLabel }}</label>
+                <span style="font-size:12px;color:var(--text-secondary);">{{ g.actionDica }}</span>
                 <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.MoneyInput" value="{{ g.actionValue }}" on-change="{{ g.onActionValueChange }}" hint-size="100%,44px"></x-import>
                 <div style="display:flex;gap:8px;">
                   <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="sm" full-width="{{ true }}" on-click="{{ g.onConfirmAction }}" hint-size="auto,36px">Confirmar</x-import>
@@ -204,6 +234,7 @@ class Component extends DCLogic {
     menuAberto: false,
     goals: [],
     historicos: {},
+    gastoMedio: null,
     formOpen: false, metaOpen: false,
     editingId: null,
     confirmDeleteId: null,
@@ -222,6 +253,9 @@ class Component extends DCLogic {
     // O saldo sobe sozinho quando alguém lança saída na categoria do
     // cofrinho, e cai no saque — por isso escuta saidas e entradas.
     this.pararEscuta = Casa.aoMudar(['cofrinhos', 'saidas', 'entradas'], () => this.carregar());
+    if (window.CasaNav && window.CasaNav.acaoPrincipal) {
+      window.CasaNav.acaoPrincipal({ rotulo: 'Novo cofrinho', aoTocar: () => this.setState({ formOpen: true }) });
+    }
   }
   componentWillUnmount() {
     window.removeEventListener('resize', this.onResize);
@@ -236,10 +270,36 @@ class Component extends DCLogic {
         const casa = await Casa.casaAtual();
         this.setState({ casaNome: casa.nome });
       }
-      this.setState({ goals: await Casa.cofrinhos.listar(), erro: '' });
-      if (this.state.openHistoricoId) this.carregarHistorico(this.state.openHistoricoId);
+      const goals = await Casa.cofrinhos.listar();
+      this.setState({ goals, erro: '' });
+      // Poucos cofrinhos por casa: carregar todos os históricos de uma vez
+      // dá o ritmo de cada um sem precisar abrir.
+      const hs = await Promise.all(goals.map(g => Casa.cofrinhos.historico(g.id).catch(() => [])));
+      const historicos = {};
+      goals.forEach((g, i) => { historicos[g.id] = hs[i]; });
+      this.setState({ historicos });
+      if (this.state.gastoMedio == null) this.carregarGastoMedio();
     } catch (e) {
       this.setState({ erro: e.message });
+    }
+  }
+
+  /** Gasto médio dos 3 meses fechados anteriores, sem contar o que foi
+   *  para cofrinho (guardar não é gastar). */
+  async carregarGastoMedio() {
+    try {
+      const d = new Date();
+      const meses = [1, 2, 3].map(k => {
+        const x = new Date(d.getFullYear(), d.getMonth() - k, 1);
+        return { mode: 'mes', month: x.getMonth(), year: x.getFullYear() };
+      });
+      const listas = await Promise.all(meses.map(p => Casa.saidas.doPeriodo(p)));
+      const totais = listas.map(l => l
+        .filter(x => !(x.categorias && x.categorias.cofrinho_id) && x.status !== 'cancelado')
+        .reduce((t, x) => t + Number(x.valor), 0)).filter(t => t > 0);
+      this.setState({ gastoMedio: totais.length ? totais.reduce((a, b) => a + b, 0) / totais.length : 0 });
+    } catch (e) {
+      this.setState({ gastoMedio: 0 });
     }
   }
 
@@ -265,7 +325,20 @@ class Component extends DCLogic {
     const { actionType, actionValue } = this.state;
     if (!actionValue) return this.cancelAction();
     try {
-      if (actionType === 'rendimento') {
+      if (actionType === 'guardar') {
+        // Guardar = uma saída na categoria do cofrinho. É o mesmo caminho de
+        // lançar pela tela de Saídas, então o saldo e o caixa batem.
+        const cats = await Casa.categorias.listar();
+        const cat = cats.find(c => c.cofrinho_id === goal.id);
+        if (!cat) throw new Error('A categoria deste cofrinho não foi encontrada.');
+        await Casa.saidas.criar({
+          descricao: 'Guardado em ' + goal.nome,
+          valor: actionValue,
+          data: await Casa.hoje(),
+          categoria_id: cat.id,
+          forma_pagamento: 'pix',
+        });
+      } else if (actionType === 'rendimento') {
         // A tela pede o novo saldo; o banco guarda a diferença como
         // ajuste e a trigger reposiciona o saldo do cofrinho.
         const diff = actionValue - Number(goal.saldo_atual);
@@ -339,6 +412,16 @@ class Component extends DCLogic {
 
   renderVals() {
     const s = this.state;
+    const hoje = new Date();
+    const l3 = new Date(hoje.getFullYear(), hoje.getMonth() - 3, hoje.getDate());
+    const limite3 = l3.getFullYear() + '-' + String(l3.getMonth() + 1).padStart(2, '0') + '-' + String(l3.getDate()).padStart(2, '0');
+    const MESES_C = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+    const ritmoDe = (id) => {
+      const h = s.historicos[id] || [];
+      const liquido = h.filter(x => x.data >= limite3)
+        .reduce((t, x) => t + (x.tipo === 'saque' ? -1 : 1) * Number(x.valor), 0);
+      return liquido / 3;
+    };
     const goals = s.goals.map(g => {
       const actionOpen = s.openActionId === g.id;
       const historicoOpen = s.openHistoricoId === g.id;
@@ -357,12 +440,32 @@ class Component extends DCLogic {
           : `Excluir "${g.nome}"? O saldo guardado some junto.`,
         onConfirmDelete: () => this.excluir(g),
         onCancelDelete: () => this.setState({ confirmDeleteId: null }),
+        ritmoTexto: (() => {
+          const r = ritmoDe(g.id);
+          if (meta && saldo >= meta) return 'Meta atingida!';
+          const falta = meta ? meta - saldo : 0;
+          if (meta && r > 0) {
+            const n = Math.ceil(falta / r);
+            if (n > 120) return `Falta R$ ${formatBRL(falta)} · no ritmo atual (R$ ${formatBRL(r)}/mês) levaria mais de 10 anos`;
+            const fim = new Date(hoje.getFullYear(), hoje.getMonth() + n, 1);
+            return `Falta R$ ${formatBRL(falta)} · no ritmo atual (R$ ${formatBRL(r)}/mês), chega em ${MESES_C[fim.getMonth()]}/${fim.getFullYear()}`;
+          }
+          if (meta) return `Falta R$ ${formatBRL(falta)} para a meta · nada guardado nos últimos 3 meses`;
+          return r > 0 ? `Guardando R$ ${formatBRL(r)}/mês · sem meta definida` : 'Sem meta definida';
+        })(),
+        onGuardar: () => this.openAction(g.id, 'guardar'),
+        rotuloHistorico: historicoOpen ? 'Esconder histórico' : 'Ver histórico',
+        actionDica: s.actionType === 'guardar'
+          ? 'Vira uma saída na categoria deste cofrinho, com data de hoje.'
+          : s.actionType === 'rendimento'
+            ? `Digite o saldo que aparece no banco hoje. Hoje está R$ ${formatBRL(saldo)}.`
+            : `Vira uma entrada "Resgate" no caixa. Disponível: R$ ${formatBRL(saldo)}.`,
         nome: g.nome, saldo: saldo, meta: meta, hasMeta: !!meta,
         saldoFormatted: formatBRL(saldo),
         onRendimento: () => this.openAction(g.id, 'rendimento'),
         onSacar: () => this.openAction(g.id, 'saque'),
         onHistorico: () => this.toggleHistorico(g),
-        actionOpen, actionLabel: s.actionType === 'rendimento' ? 'Novo saldo atual' : 'Valor a sacar',
+        actionOpen, actionLabel: s.actionType === 'rendimento' ? 'Novo saldo atual' : s.actionType === 'guardar' ? 'Quanto guardar' : 'Valor a sacar',
         actionValue: actionOpen ? s.actionValue : 0,
         onActionValueChange: (v) => this.setState({ actionValue: v }),
         onConfirmAction: () => this.confirmAction(g),
@@ -385,7 +488,28 @@ class Component extends DCLogic {
       isDesktop: s.isDesktop,
       casaNome: s.casaNome,
       contentPadding: s.isDesktop ? '28px 32px 40px' : '20px 16px 24px',
-      totalGeral: s.goals.reduce((sum, g) => sum + Number(g.saldo_atual), 0),
+      vazio: s.goals.length === 0,
+      ...(() => {
+        const total = s.goals.reduce((sum, g) => sum + Number(g.saldo_atual), 0);
+        const ritmo = s.goals.reduce((t, g) => t + ritmoDe(g.id), 0);
+        const comMeta = s.goals.filter(g => Number(g.meta_valor) > 0);
+        const atingidas = comMeta.filter(g => Number(g.saldo_atual) >= Number(g.meta_valor)).length;
+        const gm = s.gastoMedio;
+        // A reserva é o cofrinho que se chama assim; sem ele, tudo que está guardado.
+        const reservas = s.goals.filter(g => /reserva|emerg/i.test(g.nome));
+        const baseReserva = reservas.length ? reservas.reduce((t, g) => t + Number(g.saldo_atual), 0) : total;
+        const meses = gm > 0 ? baseReserva / gm : null;
+        return {
+          totalFmt: formatBRL(total),
+          totalDica: `em ${s.goals.length} ${CasaUI.plural(s.goals.length, 'cofrinho', 'cofrinhos')}`,
+          ritmoFmt: formatBRL(Math.max(0, ritmo)),
+          reservaMeses: meses == null ? '—' : (meses >= 10 ? Math.round(meses) : meses.toFixed(1).replace('.', ',')) + ' ' + CasaUI.plural(Math.round(meses * 10) / 10, 'mês', 'meses'),
+          reservaDica: gm > 0 ? `${reservas.length ? 'cofrinho de reserva' : 'tudo que está guardado'} ÷ gasto médio de R$ ${formatBRL(gm)}/mês · ideal: 6` : 'sem gastos nos últimos meses para comparar',
+          reservaClasse: 'casa-kpi' + (meses == null ? '' : meses >= 6 ? ' bom' : meses < 3 ? ' grave' : ''),
+          metasTexto: comMeta.length ? `${atingidas} de ${comMeta.length}` : '—',
+          metasDica: comMeta.length ? CasaUI.plural(atingidas, 'meta atingida', 'metas atingidas') : 'nenhum cofrinho com meta',
+        };
+      })(),
       formOpen: s.formOpen,
       // Janela flutuante: no celular sobe como folha pelo rodapé, no
       // desktop abre centrada. Antes o formulário ficava fixo na página e

@@ -140,11 +140,13 @@
       </x-import>
 
       <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Contas" subtitle="{{ contasSubtitulo }}" hint-size="100%,360px" style="gap:16px;">
-        <span style="font-size:13px;color:var(--text-secondary);">
-          Enquanto não houver conta cadastrada, o Resumo mostra "entrou menos
-          saiu desde que vocês usam o app". Com as contas, ele passa a mostrar
-          o dinheiro que existe hoje.
-        </span>
+        <sc-if value="{{ semContas }}" hint-placeholder-val="{{ false }}">
+          <span style="font-size:13px;color:var(--text-secondary);">
+            Enquanto não houver conta cadastrada, o Resumo mostra "entrou menos
+            saiu desde que vocês usam o app". Com as contas, ele passa a mostrar
+            o dinheiro que existe hoje.
+          </span>
+        </sc-if>
 
         <div style="display:flex;flex-direction:column;">
           <sc-for list="{{ contas }}" as="c" hint-placeholder-count="2">
@@ -275,12 +277,52 @@
         </x-import>
       </sc-if>
 
-      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Categorias" subtitle="Em breve" hint-size="100%,100px" style="opacity:0.55;">
-        <span style="font-size:13px;color:var(--text-secondary);">Gestão de categorias personalizadas chega em uma próxima atualização.</span>
+      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Categorias" subtitle="{{ catSubtitulo }}" hint-size="100%,360px" style="gap:14px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <sc-for list="{{ catAbas }}" as="ab" hint-placeholder-count="2">
+            <button type="button" onClick="{{ ab.onSelect }}" style="{{ ab.style }}">{{ ab.label }}</button>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-direction:column;">
+          <sc-for list="{{ categoriasLista }}" as="ct" hint-placeholder-count="4">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 4px;border-bottom:1px solid var(--border-default);">
+              <sc-if value="{{ !ct.editando }}" hint-placeholder-val="{{ true }}">
+                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.CategoryChip" category="{{ ct.chipKey }}" label="{{ ct.nome }}" size="sm" hint-size="auto,26px"></x-import>
+                <span style="flex:1;min-width:80px;font-size:12px;color:var(--text-secondary);">{{ ct.detalhe }}</span>
+                <sc-if value="{{ ct.editavel }}" hint-placeholder-val="{{ true }}">
+                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="pencil" label="Renomear" size="32" on-click="{{ ct.onEditar }}" hint-size="32px,32px"></x-import>
+                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="trash-2" label="Excluir" size="32" tone="danger" on-click="{{ ct.onPedirExcluir }}" hint-size="32px,32px"></x-import>
+                </sc-if>
+              </sc-if>
+              <sc-if value="{{ ct.editando }}" hint-placeholder-val="{{ false }}">
+                <input type="text" value="{{ ct.nomeEditado }}" onChange="{{ ct.onNomeEditado }}" aria-label="Novo nome" style="flex:1;min-width:140px;height:var(--control-h-sm);padding:0 12px;border:1px solid var(--border-strong);border-radius:var(--radius-control);font-family:var(--font-body);font-size:14px;"></input>
+                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="sm" on-click="{{ ct.onSalvar }}" hint-size="auto,32px">Salvar</x-import>
+                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ ct.onCancelar }}" hint-size="auto,32px">Cancelar</x-import>
+              </sc-if>
+              <sc-if value="{{ ct.confirmando }}" hint-placeholder-val="{{ false }}">
+                <div style="flex-basis:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:var(--radius-control);background:var(--color-alert-soft);">
+                  <span style="font-size:13px;font-weight:600;color:var(--color-alert);margin-right:auto;">{{ ct.msgExcluir }}</span>
+                  <sc-if value="{{ ct.podeExcluir }}" hint-placeholder-val="{{ true }}">
+                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="danger" size="sm" on-click="{{ ct.onExcluir }}" hint-size="auto,32px">Excluir</x-import>
+                  </sc-if>
+                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ ct.onCancelar }}" hint-size="auto,32px">{{ ct.cancelarLabel }}</x-import>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" value="{{ novaCategoria }}" onChange="{{ onNovaCategoria }}" placeholder="{{ novaCatPlaceholder }}" aria-label="Nome da nova categoria" style="flex:1;min-width:160px;height:var(--control-h-sm);padding:0 12px;border:1px solid var(--border-strong);border-radius:var(--radius-control);font-family:var(--font-body);font-size:14px;"></input>
+          <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="secondary" size="sm" icon="plus" disabled="{{ !novaCategoria }}" on-click="{{ onCriarCategoria }}" hint-size="auto,36px">Adicionar</x-import>
+        </div>
       </x-import>
 
-      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Segurança" subtitle="Em breve" hint-size="100%,100px" style="opacity:0.55;">
-        <span style="font-size:13px;color:var(--text-secondary);">Troca de senha e outras opções de segurança chegam em breve.</span>
+      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Segurança" subtitle="Como o acesso é protegido" hint-size="100%,160px" style="gap:10px;">
+        <span style="font-size:13px;color:var(--text-secondary);">O PIN é guardado só como hash e nunca é mostrado de novo. Tentativas erradas seguidas bloqueiam o acesso por um tempo.</span>
+        <span style="font-size:13px;color:var(--text-secondary);">A sessão termina sozinha depois de 30 minutos sem uso neste aparelho.</span>
+        <div>
+          <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="secondary" size="sm" on-click="{{ onSair }}" hint-size="auto,36px">Sair deste aparelho</x-import>
+        </div>
       </x-import>
 
     </div>
@@ -322,6 +364,11 @@ class Component extends DCLogic {
     novoAcesso: { nome: '', pin: '', podePF: true, podePJ: false },
     pinCriado: '',
     confirmExcluirId: null,
+    categorias: [],
+    catTipo: 'saida',
+    catEditId: null, catEditNome: '',
+    catConfirmId: null, catUso: 0,
+    novaCategoria: '',
     erro: '',
   };
 
@@ -346,15 +393,51 @@ class Component extends DCLogic {
       /* A lista de acessos só é pedida a quem administra: a RPC recusaria
          os outros, e um erro vermelho para quem não tem nada a fazer ali
          seria barulho. A tranca continua sendo a RPC, não este `if`. */
-      const [membros, acessos, contas] = await Promise.all([
+      const [membros, acessos, contas, categorias] = await Promise.all([
         Casa.membros.listar(),
         podeAdmin ? Casa.acessos.listar() : Promise.resolve([]),
         Casa.contas.comSaldo(),
+        Casa.categorias.listar(),
       ]);
-      this.setState({ casaNome: casa.nome, podeAdmin, membros, acessos, contas, erro: '' });
+      this.setState({ casaNome: casa.nome, podeAdmin, membros, acessos, contas, categorias, erro: '' });
     } catch (e) {
       this.setState({ erro: e.message });
     }
+  }
+
+  /* ------------------------------------------------------ categorias */
+  async criarCategoria() {
+    const nome = this.state.novaCategoria.trim();
+    if (!nome) return;
+    const existe = this.state.categorias.some(c => c.tipo === this.state.catTipo && c.nome.toLowerCase() === nome.toLowerCase());
+    if (existe) return this.setState({ erro: 'Já existe uma categoria com esse nome.' });
+    try {
+      await Casa.categorias.criar({ nome, tipo: this.state.catTipo });
+      this.setState({ novaCategoria: '', erro: '' });
+      await this.carregar();
+    } catch (e) { this.setState({ erro: e.message }); }
+  }
+  async renomearCategoria(c) {
+    const nome = this.state.catEditNome.trim();
+    if (!nome || nome === c.nome) return this.setState({ catEditId: null });
+    try {
+      await Casa.categorias.atualizar(c.id, { nome });
+      this.setState({ catEditId: null, erro: '' });
+      await this.carregar();
+    } catch (e) { this.setState({ erro: e.message }); }
+  }
+  async pedirExcluirCategoria(c) {
+    try {
+      const n = await Casa.categorias.contarUso(c.id);
+      this.setState({ catConfirmId: c.id, catUso: n, catEditId: null });
+    } catch (e) { this.setState({ erro: e.message }); }
+  }
+  async excluirCategoria(c) {
+    try {
+      await Casa.categorias.excluirSeLivre(c.id);
+      this.setState({ catConfirmId: null, erro: '' });
+      await this.carregar();
+    } catch (e) { this.setState({ erro: e.message, catConfirmId: null }); }
   }
 
   /* ---------------------------------------------------------- contas
@@ -637,6 +720,47 @@ class Component extends DCLogic {
       onAddMembro: () => this.addMembro(),
 
       contas,
+      semContas: s.contas.length === 0,
+      onSair: () => window.CasaNav && window.CasaNav.sair ? window.CasaNav.sair() : Casa.auth.sair(),
+      catSubtitulo: 'Organize os lançamentos do seu jeito',
+      catAbas: [{ id: 'saida', label: 'De saída' }, { id: 'entrada', label: 'De entrada' }].map(o => ({
+        label: o.label,
+        onSelect: () => this.setState({ catTipo: o.id, catEditId: null, catConfirmId: null }),
+        style: {
+          height: 32, padding: '0 14px', borderRadius: 'var(--radius-pill)', border: 'none', cursor: 'pointer',
+          fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600,
+          background: s.catTipo === o.id ? 'var(--color-primary-soft)' : 'var(--cream-200)',
+          color: s.catTipo === o.id ? 'var(--emerald-800)' : 'var(--text-secondary)',
+        },
+      })),
+      categoriasLista: s.categorias.filter(c => c.tipo === s.catTipo).map(c => {
+        const ligada = !!(c.divida_id || c.cofrinho_id);
+        const confirmando = s.catConfirmId === c.id;
+        return {
+          nome: c.nome,
+          chipKey: Casa.categorias.chipKey(c),
+          detalhe: c.divida_id ? 'ligada a uma dívida' : c.cofrinho_id ? 'ligada a um cofrinho' : '',
+          editavel: !ligada && s.catEditId !== c.id,
+          editando: s.catEditId === c.id,
+          nomeEditado: s.catEditId === c.id ? s.catEditNome : c.nome,
+          onEditar: () => this.setState({ catEditId: c.id, catEditNome: c.nome, catConfirmId: null }),
+          onNomeEditado: (e) => this.setState({ catEditNome: e.target.value }),
+          onSalvar: () => this.renomearCategoria(c),
+          onPedirExcluir: () => this.pedirExcluirCategoria(c),
+          confirmando,
+          podeExcluir: confirmando && s.catUso === 0,
+          msgExcluir: confirmando && s.catUso > 0
+            ? `"${c.nome}" está em ${s.catUso} ${CasaUI.plural(s.catUso, 'lançamento', 'lançamentos')}. Para não apagar o histórico, renomeie em vez de excluir.`
+            : `Excluir "${c.nome}"?`,
+          cancelarLabel: confirmando && s.catUso > 0 ? 'Entendi' : 'Cancelar',
+          onExcluir: () => this.excluirCategoria(c),
+          onCancelar: () => this.setState({ catEditId: null, catConfirmId: null }),
+        };
+      }),
+      novaCategoria: s.novaCategoria,
+      onNovaCategoria: (e) => this.setState({ novaCategoria: e.target.value }),
+      novaCatPlaceholder: s.catTipo === 'saida' ? 'Nova categoria de saída, ex.: Pets' : 'Nova categoria de entrada, ex.: Freelance',
+      onCriarCategoria: () => this.criarCategoria(),
       contasSubtitulo: s.contas.length === 0
         ? 'Onde o dinheiro da casa fica'
         : (s.contas.length === 1 ? '1 conta cadastrada' : s.contas.length + ' contas cadastradas'),

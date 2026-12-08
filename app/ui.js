@@ -166,6 +166,7 @@
       '.casa-campo input:focus-visible{box-shadow:var(--focus-ring)}',
       '@media (max-width:899px){.casa-kpis{grid-template-columns:1fr 1fr;gap:10px}',
       '.casa-kpis:not(.par) > :first-child{grid-column:1 / -1}',
+      '.casa-kpis.par .casa-kpi-val{font-size:18px!important}',
       '.casa-kpi{padding:12px 14px;gap:4px}.casa-kpi-val{font-size:18px}.casa-kpi-dica{font-size:11.5px}}',
     ].join('');
     document.head.appendChild(el);

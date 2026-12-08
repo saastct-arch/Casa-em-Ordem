@@ -69,7 +69,7 @@
 
       <div style="display:flex;align-items:center;gap:10px;">
         <sc-if value="{{ !isDesktop }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.MenuButton" on-click="{{ onAbrirMenu }}" hint-size="40px,40px"></x-import></sc-if>
-        <x-import style="flex:1;" component-from-global-scope="CasaEmOrdemDesignSystem_c16053.AppHeader" eyebrow="{{ casaNome }}" title="Dívidas" show-period="{{ false }}" on-settings="{{ onSettings }}" compact="{{ !isDesktop }}" hint-size="100%,60px"></x-import>
+        <x-import style="flex:1;" component-from-global-scope="CasaEmOrdemDesignSystem_c16053.AppHeader" eyebrow="{{ casaNome }}" title="{{ titulo }}" show-period="{{ false }}" on-settings="{{ onSettings }}" compact="{{ !isDesktop }}" hint-size="100%,60px"></x-import>
       </div>
       <sc-if value="{{ erro }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--radius-control);background:var(--color-alert-soft);color:var(--color-alert);font-size:14px;font-weight:600;">
@@ -79,9 +79,28 @@
       </sc-if>
 
 
-      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.SummaryCard" tone="alert" icon="hand-coins" label="Saldo devedor total" value="{{ saldoTotal }}" hint-size="100%,130px"></x-import>
-
-      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="lg" full-width="{{ true }}" icon="{{ toggleIcon }}" on-click="{{ onToggleForm }}" hint-size="100%,52px">{{ toggleLabel }}</x-import>
+      <div class="casa-kpis par">
+        <div class="casa-kpi" style="background:var(--color-alert);border-color:transparent;">
+          <span class="casa-kpi-rot" style="color:rgba(255,255,255,.85);">Saldo devedor</span>
+          <span class="casa-kpi-val" style="color:#fff;font-size:26px;">R$ {{ saldoTotalFmt }}</span>
+          <span class="casa-kpi-dica" style="color:rgba(255,255,255,.85);">{{ saldoDica }}</span>
+        </div>
+        <div class="casa-kpi">
+          <span class="casa-kpi-rot">Parcelas por mês</span>
+          <span class="casa-kpi-val">R$ {{ parcelasMesFmt }}</span>
+          <span class="casa-kpi-dica">{{ parcelasMesDica }}</span>
+        </div>
+        <div class="casa-kpi bom">
+          <span class="casa-kpi-rot">Já quitado</span>
+          <span class="casa-kpi-val">R$ {{ pagoTotalFmt }}</span>
+          <span class="casa-kpi-dica">{{ pagoDica }}</span>
+        </div>
+        <div class="casa-kpi">
+          <span class="casa-kpi-rot">Livre de dívidas em</span>
+          <span class="casa-kpi-val">{{ livreEm }}</span>
+          <span class="casa-kpi-dica">{{ livreDica }}</span>
+        </div>
+      </div>
 
       <sc-if value="{{ formOpen }}" hint-placeholder-val="{{ false }}">
         <div style="{{ overlayStyle }}" onClick="{{ onFecharForm }}">
@@ -121,16 +140,24 @@
         </div>
       </sc-if>
 
-      <div style="display:flex;align-items:center;gap:10px;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <span style="font-size:13px;font-weight:600;color:var(--text-primary);">Ordenar por</span>
         <div style="display:flex;gap:6px;">
           <sc-for list="{{ sortOptions }}" as="opt" hint-placeholder-count="2">
             <button type="button" onClick="{{ opt.onSelect }}" style="{{ opt.style }}">{{ opt.label }}</button>
           </sc-for>
         </div>
+        <span style="flex:1;"></span>
+        <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+          <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="md" icon="plus" on-click="{{ onToggleForm }}" hint-size="auto,44px">{{ toggleLabel }}</x-import>
+        </sc-if>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:14px;">
+      <sc-if value="{{ vazio }}" hint-placeholder-val="{{ false }}">
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.EmptyState" icon="hand-coins" title="Nenhuma dívida cadastrada" description="Cadastre financiamentos, empréstimos e parcelamentos para ver quanto falta e quando termina." hint-size="100%,220px"></x-import>
+      </sc-if>
+
+      <div class="casa-grade" style="gap:14px;">
         <sc-for list="{{ dividas }}" as="d" hint-placeholder-count="3">
           <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" hint-size="100%,160px" style="{{ d.cardStyle }}">
             <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
@@ -162,18 +189,25 @@
 
             <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.ProgressBar" tone="{{ d.progressTone }}" value="{{ d.pctQuitado }}" caption="R$ {{ d.pagoFormatted }} de R$ {{ d.totalFormatted }} quitados" hint-size="100%,40px"></x-import>
 
-            <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-secondary);">
-              <span>Saldo atual: <strong style="color:var(--text-primary);font-family:var(--font-numeric);">R$ {{ d.saldoFormatted }}</strong></span>
-              <span>Parcelas restantes: <strong style="color:var(--text-primary);font-family:var(--font-numeric);">{{ d.parcelasRestantes }}/{{ d.parcelasTotal }}</strong></span>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;">
+              <sc-for list="{{ d.fatos }}" as="ft" hint-placeholder-count="4">
+                <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
+                  <span style="font-size:12px;color:var(--text-secondary);">{{ ft.rotulo }}</span>
+                  <span style="font-family:var(--font-numeric);font-variant-numeric:tabular-nums;font-size:15px;font-weight:700;color:var(--text-primary);">{{ ft.valor }}</span>
+                </div>
+              </sc-for>
             </div>
 
-            <sc-if value="{{ d.hasJuros }}" hint-placeholder-val="{{ false }}">
-              <span style="font-size:12px;color:var(--text-secondary);">Taxa de juros: {{ d.jurosFormatted }}% ao mês</span>
+            <sc-if value="{{ d.temNota }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size:12px;color:var(--text-secondary);">{{ d.nota }}</span>
             </sc-if>
 
             <sc-if value="{{ d.expanded }}" hint-placeholder-val="{{ false }}">
               <div style="display:flex;flex-direction:column;gap:2px;padding-top:8px;border-top:1px solid var(--border-default);">
                 <span style="font-size:12px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:6px;">Histórico de pagamentos · da aba Saídas</span>
+                <sc-if value="{{ d.semPagamentos }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size:13px;color:var(--text-secondary);padding:6px 0;">Nenhum pagamento ainda. Lance uma saída na categoria desta dívida e o saldo cai sozinho.</span>
+                </sc-if>
                 <sc-for list="{{ d.pagamentos }}" as="p" hint-placeholder-count="3">
                   <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-default);font-size:13px;">
                     <span style="color:var(--text-secondary);">{{ p.dataLabel }}</span>
@@ -201,6 +235,11 @@ const MESES_LONGO = ['janeiro','fevereiro','março','abril','maio','junho','julh
 function dateLabel(iso) {
   const [y, m, d] = iso.split('-').map(Number);
   return `${String(d).padStart(2, '0')} de ${MESES_LONGO[m - 1]}`;
+}
+const MESES_CURTO = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function mesAno(offset) {
+  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + offset);
+  return MESES_CURTO[d.getMonth()] + '/' + d.getFullYear();
 }
 function hojeISO() {
   const d = new Date();
@@ -231,6 +270,9 @@ class Component extends DCLogic {
     // O saldo cai sozinho quando alguém lança uma saída na categoria da
     // dívida, então vale escutar saidas também.
     this.pararEscuta = Casa.aoMudar(['dividas', 'saidas'], () => this.carregar());
+    if (window.CasaNav && window.CasaNav.acaoPrincipal) {
+      window.CasaNav.acaoPrincipal({ rotulo: 'Nova dívida', aoTocar: () => this.setState({ formOpen: true }) });
+    }
   }
   componentWillUnmount() {
     window.removeEventListener('resize', this.onResize);
@@ -380,9 +422,12 @@ class Component extends DCLogic {
       const pct = total > 0 ? (pago / total) * 100 : 0;
       const quitada = d.quitada || saldo <= 0;
       const juros = d.juros == null ? null : Number(d.juros);
+      // Quantas parcelas faltam sai do saldo, não da contagem: um pagamento
+      // a mais ou a menos não pode deixar a previsão errada para sempre.
+      const restantes = quitada ? 0 : parcela > 0 ? Math.ceil(saldo / parcela - 0.001) : Math.max(0, parcelasTotal - parcelasPagas);
       return {
-        id: d.id, nome: d.nome, juros, total, saldo, pago, pct, quitada, parcelasTotal,
-        parcelasRestantes: Math.max(0, parcelasTotal - parcelasPagas),
+        id: d.id, nome: d.nome, juros, total, saldo, pago, pct, quitada, parcelasTotal, parcela,
+        parcelasRestantes: restantes,
         isPriority: !quitada && juros != null && juros === maxJuros && maxJuros > 0,
       };
     });
@@ -392,7 +437,7 @@ class Component extends DCLogic {
     const dividas = sorted.map(d => ({
       nome: d.nome,
       isPriority: d.isPriority,
-      statusLabel: d.quitada ? 'Quitada' : 'Em dia',
+      statusLabel: d.quitada ? 'Quitada' : `${Math.round(d.pct)}% quitado`,
       statusStyle: {
         display: 'inline-flex', alignSelf: 'flex-start', fontSize: 12, fontWeight: 600,
         color: d.quitada ? 'var(--text-secondary)' : 'var(--color-success)',
@@ -413,6 +458,20 @@ class Component extends DCLogic {
         : `Excluir "${d.nome}"?`,
       onConfirmDelete: () => this.excluir(d),
       onCancelDelete: () => this.setState({ confirmDeleteId: null }),
+      fatos: d.quitada ? [
+        { rotulo: 'Valor total', valor: 'R$ ' + formatBRL(d.total) },
+        { rotulo: 'Situação', valor: 'Quitada' },
+      ] : [
+        { rotulo: 'Saldo devedor', valor: 'R$ ' + formatBRL(d.saldo) },
+        { rotulo: 'Parcela', valor: d.parcela > 0 ? 'R$ ' + formatBRL(d.parcela) + '/mês' : '—' },
+        { rotulo: 'Faltam', valor: d.parcelasRestantes + (d.parcelasTotal ? ' de ' + d.parcelasTotal : '') + ' ' + CasaUI.plural(d.parcelasRestantes, 'parcela', 'parcelas') },
+        { rotulo: 'Termina em', valor: d.parcelasRestantes > 0 ? mesAno(d.parcelasRestantes - 1) : '—' },
+      ],
+      temNota: !d.quitada,
+      nota: d.juros == null || d.juros === 0
+        ? 'Sem juros cadastrados.'
+        : `Juros de ${String(d.juros).replace('.', ',')}% ao mês` + (d.isPriority ? ' · a mais cara: vale adiantar esta primeiro.' : '.'),
+      semPagamentos: (s.pagamentos[d.id] || []).length === 0,
       pagamentos: (s.pagamentos[d.id] || []).map(p => ({
         dataLabel: dateLabel(p.data), valorFormatted: formatBRL(Number(p.valor)),
       })),
@@ -436,7 +495,26 @@ class Component extends DCLogic {
       isDesktop: s.isDesktop,
       casaNome: s.casaNome,
       contentPadding: s.isDesktop ? '28px 32px 40px' : '20px 16px 24px',
-      saldoTotal: computed.reduce((sum, d) => sum + d.saldo, 0),
+      titulo: Casa.ambiente.ehPJ() ? 'Empréstimos' : 'Dívidas',
+      vazio: computed.length === 0,
+      ...(() => {
+        const ativas = computed.filter(d => !d.quitada);
+        const saldo = ativas.reduce((t, d) => t + d.saldo, 0);
+        const total = computed.reduce((t, d) => t + d.total, 0);
+        const pago = computed.reduce((t, d) => t + d.pago, 0);
+        const parcelasMes = ativas.reduce((t, d) => t + d.parcela, 0);
+        const maxRest = ativas.reduce((m, d) => Math.max(m, d.parcelasRestantes), 0);
+        return {
+          saldoTotalFmt: formatBRL(saldo),
+          saldoDica: ativas.length ? `${ativas.length} ${CasaUI.plural(ativas.length, 'dívida ativa', 'dívidas ativas')}` : 'nenhuma dívida ativa',
+          parcelasMesFmt: formatBRL(parcelasMes),
+          parcelasMesDica: 'soma das parcelas das dívidas ativas',
+          pagoTotalFmt: formatBRL(pago),
+          pagoDica: total > 0 ? `${Math.round((pago / total) * 100)}% de tudo que foi contratado` : '—',
+          livreEm: ativas.length ? (maxRest > 0 ? mesAno(maxRest - 1) : '—') : 'Já está!',
+          livreDica: ativas.length ? (maxRest > 0 ? `daqui a ${maxRest} ${CasaUI.plural(maxRest, 'mês', 'meses')}, pagando em dia` : 'cadastre o valor das parcelas') : 'nenhuma dívida ativa',
+        };
+      })(),
       formOpen: s.formOpen,
       // Janela flutuante: no celular sobe como folha pelo rodapé, no
       // desktop abre centrada. Antes o formulário ficava fixo na página e
