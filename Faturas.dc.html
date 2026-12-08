@@ -293,6 +293,43 @@
                 <span style="display:block;padding:14px 10px;font-size:13px;color:var(--text-secondary);">{{ g.vazioTexto }}</span>
               </sc-if>
               <div>
+              <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+              <div class="casa-tab" role="table" aria-label="{{ g.titulo }}">
+                <div class="casa-tab-linha casa-tab-cab" role="row">
+                  <span role="columnheader">Descrição</span>
+                  <span role="columnheader">Categoria</span>
+                  <span role="columnheader">{{ g.colData }}</span>
+                  <span role="columnheader">Membro</span>
+                  <span role="columnheader" class="dir">% do total</span>
+                  <span role="columnheader" class="dir">Acumulado</span>
+                  <span role="columnheader" class="dir">Valor</span>
+                </div>
+                <sc-for list="{{ g.itens }}" as="it" hint-placeholder-count="3">
+                  <div class="casa-tab-linha" role="row">
+                    <span role="cell" class="casa-tab-desc">
+                      <span class="casa-lanc-desc" title="{{ it.descricao }}">{{ it.descricao }}</span>
+                      <sc-if value="{{ it.temTag }}" hint-placeholder-val="{{ false }}"><span class="casa-selo neutro">{{ it.tag }}</span></sc-if>
+                      <sc-if value="{{ it.temSelo }}" hint-placeholder-val="{{ false }}"><span class="{{ it.seloClasse }}">{{ it.selo }}</span></sc-if>
+                    </span>
+                    <span role="cell"><x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.CategoryChip" category="{{ it.chipKey }}" label="{{ it.categoria }}" size="sm" hint-size="auto,26px"></x-import></span>
+                    <span role="cell" style="{{ it.dataStyle }}">{{ it.dataLabel }}</span>
+                    <span role="cell" class="casa-tab-fraco">{{ it.membroOuTraco }}</span>
+                    <span role="cell" class="dir casa-tab-pct"><span class="casa-tab-trilho"><span style="{{ it.pctBarra }}"></span></span>{{ it.pctTexto }}</span>
+                    <span role="cell" class="dir num casa-tab-fraco">R$ {{ it.acumFormatted }}</span>
+                    <span role="cell" class="dir num casa-tab-valor">R$ {{ it.valorFormatted }}</span>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ !g.vazio }}" hint-placeholder-val="{{ true }}">
+                  <div class="casa-tab-linha casa-tab-total" role="row">
+                    <span role="cell">Total · {{ g.qtdTexto }}</span>
+                    <span role="cell"></span><span role="cell"></span><span role="cell"></span><span role="cell"></span><span role="cell"></span>
+                    <span role="cell" class="dir num">R$ {{ g.somaItensFmt }}</span>
+                  </div>
+                </sc-if>
+              </div>
+              </sc-if>
+              <sc-if value="{{ !isDesktop }}" hint-placeholder-val="{{ false }}">
+              <div>
               <sc-for list="{{ g.itens }}" as="it" hint-placeholder-count="3">
                 <div class="casa-lanc">
                   <div class="casa-lanc-corpo">
@@ -310,14 +347,17 @@
                         <span class="{{ it.seloClasse }}">{{ it.selo }}</span>
                       </sc-if>
                       <sc-if value="{{ it.temMembro }}" hint-placeholder-val="{{ true }}"><span class="ponto">{{ it.membro }}</span></sc-if>
+                      <span class="casa-tab-acum-mob"><span class="casa-tab-trilho"><span style="{{ it.pctBarra }}"></span></span><span>{{ it.pctLongo }}</span><span class="ponto">acumulado R$ {{ it.acumFormatted }}</span></span>
                     </div>
                   </div>
                 </div>
               </sc-for>
               </div>
+              </sc-if>
+              </div>
 
               <sc-if value="{{ g.ehCartao }}" hint-placeholder-val="{{ true }}">
-                <div style="padding:8px 2px 2px;">
+                <div style="padding:0 2px 2px;">
                   <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" full-width="{{ true }}" on-click="{{ g.onAnalise }}" hint-size="auto,36px">{{ g.rotuloAnalise }}</x-import>
                 </div>
               </sc-if>
@@ -730,8 +770,31 @@ class Component extends DCLogic {
       tag: x.parcela_total ? `Parcela ${x.parcela_num}/${x.parcela_total}` : '',
       membro: (x.membros && x.membros.nome) || '',
       temMembro: !!(x.membros && x.membros.nome),
+      membroOuTraco: (x.membros && x.membros.nome) || '—',
+      valorNum: Number(x.valor) || 0,
       rowStyle: linha,
     });
+
+    /* Acumulado até cada linha e peso de cada uma no total do grupo. */
+    const comAcumulado = (lista) => {
+      const soma = lista.reduce((t, it) => t + it.valorNum, 0);
+      let acum = 0;
+      const itens = lista.map((it) => {
+        acum += it.valorNum;
+        const pct = soma > 0 ? it.valorNum / soma * 100 : 0;
+        return Object.assign(it, {
+          acumFormatted: formatBRL(acum),
+          pctTexto: (pct < 1 && pct > 0 ? '<1' : Math.round(pct)) + '%',
+          pctLongo: (pct < 1 && pct > 0 ? '<1' : Math.round(pct)) + '% do total',
+          pctBarra: { display: 'block', height: '100%', width: Math.max(2, pct) + '%', background: 'var(--serie-1)', borderRadius: 2 },
+        });
+      });
+      return {
+        itens,
+        somaItensFmt: formatBRL(soma),
+        qtdTexto: lista.length + ' ' + CasaUI.plural(lista.length, 'lançamento', 'lançamentos'),
+      };
+    };
 
     // Carteira: os cartões como cartões mesmo. Diferente da versão antiga,
     // eles não são a única porta de entrada nem escondem a lista — mostram o
@@ -860,7 +923,9 @@ class Component extends DCLogic {
         ciclos: ciclosVis,
         vazio: g.itens.length === 0,
         vazioTexto: 'Nenhum lançamento nesta fatura.',
-        itens: g.itens.slice().sort((a, b) => String(b.data).localeCompare(String(a.data))).map(itemDeGasto),
+        // ordem cronológica: o acumulado cresce de cima para baixo
+        ...comAcumulado(g.itens.slice().sort((a, b) => String(a.data).localeCompare(String(b.data))).map(itemDeGasto)),
+        colData: 'Data da compra',
 
         onEditar: () => this.editarCartao(c),
         onExcluir: () => this.pedirExclusao(c),
@@ -900,7 +965,8 @@ class Component extends DCLogic {
         ciclos: [],
         vazio: false,
         vazioTexto: '',
-        itens: s.boletos.slice().sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento))).map((b) => {
+        colData: 'Vencimento',
+        ...comAcumulado(s.boletos.slice().sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento))).map((b) => {
           const pagoB = b.status === 'pago';
           const atrasado = !pagoB && b.vencimento < hoje;
           return Object.assign(itemDeGasto(b), {
@@ -910,7 +976,7 @@ class Component extends DCLogic {
             dataLabel: (atrasado ? 'venceu ' : 'vence ') + diaMesCurto(b.vencimento),
             dataStyle: { fontSize: 12, fontWeight: atrasado ? 700 : 500, color: atrasado ? 'var(--color-alert)' : 'var(--text-secondary)' },
           });
-        }),
+        })),
         analiseAberta: false,
         analise: { porCategoria: [], porMembro: [], comprometido: [], historico: [] },
       });
