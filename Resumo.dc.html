@@ -166,59 +166,66 @@
         </x-import>
       </div>
 
-      <div class="casa-grade">
-        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Próximos vencimentos" subtitle="{{ vencSubtitulo }}" hint-size="100%,220px">
-          <sc-if value="{{ temVencimentos }}" hint-placeholder-val="{{ true }}">
-            <div style="display:flex;flex-direction:column;">
-              <sc-for list="{{ vencimentos }}" as="v" hint-placeholder-count="3">
-                <div style="{{ v.linhaStyle }}">
-                  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:42px;flex-shrink:0;padding:4px 0;border-radius:10px;background:var(--surface-sunken);">
-                    <span style="font-family:var(--font-numeric);font-weight:700;font-size:16px;line-height:1;color:var(--text-primary);">{{ v.dia }}</span>
-                    <span style="font-size:10px;font-weight:600;text-transform:uppercase;color:var(--text-secondary);">{{ v.mes }}</span>
+      <!-- Duas colunas independentes em vez de grade por linha: um cartão
+           baixo não deixa buraco até a linha seguinte, e o último de cada
+           coluna estica para as duas terminarem juntas. -->
+      <div class="casa-colunas">
+        <div class="casa-coluna">
+          <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Próximos vencimentos" subtitle="{{ vencSubtitulo }}" hint-size="100%,220px">
+            <sc-if value="{{ temVencimentos }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;flex-direction:column;">
+                <sc-for list="{{ vencimentos }}" as="v" hint-placeholder-count="3">
+                  <div style="{{ v.linhaStyle }}">
+                    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:42px;flex-shrink:0;padding:4px 0;border-radius:10px;background:var(--surface-sunken);">
+                      <span style="font-family:var(--font-numeric);font-weight:700;font-size:16px;line-height:1;color:var(--text-primary);">{{ v.dia }}</span>
+                      <span style="font-size:10px;font-weight:600;text-transform:uppercase;color:var(--text-secondary);">{{ v.mes }}</span>
+                    </div>
+                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;">
+                      <span style="font-size:14px;font-weight:600;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ v.titulo }}</span>
+                      <span style="font-size:12px;color:{{ v.quandoCor }};">{{ v.quando }}</span>
+                    </div>
+                    <span style="font-family:var(--font-numeric);font-weight:700;font-size:14px;color:var(--text-primary);white-space:nowrap;">{{ v.valor }}</span>
                   </div>
-                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;">
-                    <span style="font-size:14px;font-weight:600;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ v.titulo }}</span>
-                    <span style="font-size:12px;color:{{ v.quandoCor }};">{{ v.quando }}</span>
-                  </div>
-                  <span style="font-family:var(--font-numeric);font-weight:700;font-size:14px;color:var(--text-primary);white-space:nowrap;">{{ v.valor }}</span>
-                </div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ !temVencimentos }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size:13px;color:var(--text-secondary);">Nada vencendo nos próximos 30 dias.</span>
+            </sc-if>
+          </x-import>
+
+          <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Dívidas em aberto" subtitle="{{ dividasSubtitulo }}" hint-size="100%,260px">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span style="font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-weight:700;font-size:26px;color:var(--color-alert);letter-spacing:-0.02em;">R$ {{ debtsTotalFormatted }}</span>
+              <span style="font-size:12px;color:var(--text-secondary);">{{ parcelasMesTexto }}</span>
+            </div>
+            <div>
+              <sc-for list="{{ debts }}" as="d" hint-placeholder-count="3">
+                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.ListItem" title="{{ d.title }}" meta="{{ d.meta }}" category="divida" kind="debt" amount="{{ d.amount }}" divider="{{ d.divider }}" hint-size="100%,60px"></x-import>
               </sc-for>
             </div>
-          </sc-if>
-          <sc-if value="{{ !temVencimentos }}" hint-placeholder-val="{{ false }}">
-            <span style="font-size:13px;color:var(--text-secondary);">Nada vencendo nos próximos 30 dias.</span>
-          </sc-if>
-        </x-import>
+          </x-import>
 
-        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Gastos por membro" subtitle="{{ period.label }}" hint-size="100%,220px">
-          <sc-if value="{{ temMembros }}" hint-placeholder-val="{{ true }}">
-            <x-import component-from-global-scope="CasaUI.Barras" itens="{{ porMembro }}" rotulo-item="Membro" hint-size="100%,160px"></x-import>
-          </sc-if>
-          <sc-if value="{{ !temMembros }}" hint-placeholder-val="{{ false }}">
-            <span style="font-size:13px;color:var(--text-secondary);">Ninguém lançou gasto no período.</span>
-          </sc-if>
-        </x-import>
+        </div>
+        <div class="casa-coluna">
+          <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Gastos por membro" subtitle="{{ period.label }}" hint-size="100%,220px">
+            <sc-if value="{{ temMembros }}" hint-placeholder-val="{{ true }}">
+              <x-import component-from-global-scope="CasaUI.Barras" itens="{{ porMembro }}" rotulo-item="Membro" hint-size="100%,160px"></x-import>
+            </sc-if>
+            <sc-if value="{{ !temMembros }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size:13px;color:var(--text-secondary);">Ninguém lançou gasto no período.</span>
+            </sc-if>
+          </x-import>
 
-        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Dívidas em aberto" subtitle="{{ dividasSubtitulo }}" hint-size="100%,260px">
-          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <span style="font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-weight:700;font-size:26px;color:var(--color-alert);letter-spacing:-0.02em;">R$ {{ debtsTotalFormatted }}</span>
-            <span style="font-size:12px;color:var(--text-secondary);">{{ parcelasMesTexto }}</span>
-          </div>
-          <div>
-            <sc-for list="{{ debts }}" as="d" hint-placeholder-count="3">
-              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.ListItem" title="{{ d.title }}" meta="{{ d.meta }}" category="divida" kind="debt" amount="{{ d.amount }}" divider="{{ d.divider }}" hint-size="100%,60px"></x-import>
-            </sc-for>
-          </div>
-        </x-import>
-
-        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Futuro" subtitle="{{ futuroSubtitulo }}" hint-size="100%,260px">
-          <div style="font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-weight:700;font-size:26px;color:var(--gold-700);letter-spacing:-0.02em;">R$ {{ futuroTotalFormatted }}</div>
-          <div style="display:flex;flex-direction:column;gap:14px;">
-            <sc-for list="{{ goals }}" as="g" hint-placeholder-count="3">
-              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.ProgressBar" tone="accent" label="{{ g.label }}" current="{{ g.current }}" target="{{ g.target }}" hint-size="100%,40px"></x-import>
-            </sc-for>
-          </div>
-        </x-import>
+          <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Futuro" subtitle="{{ futuroSubtitulo }}" hint-size="100%,260px">
+            <div style="font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-weight:700;font-size:26px;color:var(--gold-700);letter-spacing:-0.02em;">R$ {{ futuroTotalFormatted }}</div>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <sc-for list="{{ goals }}" as="g" hint-placeholder-count="3">
+                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.ProgressBar" tone="accent" label="{{ g.label }}" current="{{ g.current }}" target="{{ g.target }}" hint-size="100%,40px"></x-import>
+              </sc-for>
+            </div>
+          </x-import>
+        </div>
       </div>
     </div>
 

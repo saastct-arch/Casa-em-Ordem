@@ -140,6 +140,12 @@
       '.casa-dia b{font-family:var(--font-numeric);letter-spacing:0;text-transform:none;font-weight:600}',
 
       /* Grade do painel: cartões de alturas diferentes não deixam buraco */
+      /* Colunas independentes (painel): cada coluna empilha seus cartões e o
+         último estica, então não sobra buraco entre cartões de alturas diferentes. */
+      '.casa-colunas{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}',
+      '.casa-coluna{display:flex;flex-direction:column;gap:18px;min-width:0}',
+      '.casa-coluna > :last-child,.casa-coluna > .sc-host-x:last-child > *{flex:1 1 auto}',
+      '@media (max-width:899px){.casa-colunas{grid-template-columns:minmax(0,1fr)}}',
       '.casa-grade{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:start}',
       '.casa-kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}',
       '.casa-kpi{background:var(--surface-card);border:1px solid var(--border-default);border-radius:var(--radius-card,16px);',
