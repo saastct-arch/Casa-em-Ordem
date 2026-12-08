@@ -75,6 +75,19 @@
 
       <x-import component-from-global-scope="CasaUI.FaixaErro" erro="{{ erro }}" on-tentar="{{ onRecarregar }}"></x-import>
 
+      <!-- ALERTAS: só o que exige uma decisão hoje -->
+      <sc-if value="{{ temAlertas }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <sc-for list="{{ alertas }}" as="a" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--radius-control);background:{{ a.fundo }};color:{{ a.cor }};">
+              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Icon" name="{{ a.icone }}" size="18" hint-size="18px,18px"></x-import>
+              <span style="flex:1;min-width:0;font-size:var(--fs-body);font-weight:600;">{{ a.texto }}</span>
+              <span class="num" style="font-size:var(--fs-body);font-weight:700;">{{ a.valor }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
       <!-- O QUE EXISTE HOJE: caixa, e o que ainda vai entrar e sair -->
       <div style="display:grid;grid-template-columns:{{ colunasKpi }};gap:14px;">
         <x-import component-from-global-scope="CasaUI.Indicador" rotulo="Saldo em caixa" icone="wallet"
@@ -109,18 +122,41 @@
         </div>
       </x-import>
 
-      <!-- ALERTAS: só o que exige uma decisão hoje -->
-      <sc-if value="{{ temAlertas }}" hint-placeholder-val="{{ true }}">
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <sc-for list="{{ alertas }}" as="a" hint-placeholder-count="2">
-            <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--radius-control);background:{{ a.fundo }};color:{{ a.cor }};">
-              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Icon" name="{{ a.icone }}" size="18" hint-size="18px,18px"></x-import>
-              <span style="flex:1;min-width:0;font-size:var(--fs-body);font-weight:600;">{{ a.texto }}</span>
-              <span class="num" style="font-size:var(--fs-body);font-weight:700;">{{ a.valor }}</span>
+      <!-- DRE E TETO: o resultado por competência, separado do caixa -->
+      <div class="casa-grade">
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="DRE simplificada" subtitle="{{ dreSubtitulo }}" hint-size="100%,auto" style="gap:4px;">
+          <div style="display:flex;flex-direction:column;">
+          <sc-for list="{{ dre }}" as="l" hint-placeholder-count="7">
+            <div style="{{ l.estilo }}">
+              <span style="{{ l.rotuloEstilo }}">{{ l.rotulo }}</span>
+              <span style="flex:1;"></span>
+              <span style="font-size:12px;color:var(--text-muted);white-space:nowrap;">{{ l.pct }}</span>
+              <span class="num" style="{{ l.valorEstilo }}">{{ l.valor }}</span>
             </div>
           </sc-for>
-        </div>
-      </sc-if>
+          </div>
+          <span style="font-size:12px;color:var(--text-secondary);padding-top:8px;">{{ dreNota }}</span>
+        </x-import>
+
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Faturamento no ano" subtitle="{{ anoSubtitulo }}" hint-size="100%,auto" style="gap:14px;">
+          <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
+            <span class="num" style="font-size:28px;font-weight:700;color:var(--text-primary);">{{ anoTexto }}</span>
+            <span style="font-size:13px;color:var(--text-secondary);">{{ anoMedia }}</span>
+          </div>
+          <sc-for list="{{ tetos }}" as="t" hint-placeholder-count="2">
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;">
+                <span style="font-weight:600;color:var(--text-primary);">{{ t.nome }}</span>
+                <span style="color:var(--text-secondary);white-space:nowrap;">{{ t.pctTexto }}</span>
+              </div>
+              <div style="height:8px;border-radius:999px;background:var(--surface-sunken);overflow:hidden;"><div style="{{ t.barra }}"></div></div>
+              <span style="font-size:12px;color:{{ t.corDica }};">{{ t.dica }}</span>
+            </div>
+          </sc-for>
+          <span style="font-size:12px;color:var(--text-muted);">Limites anuais de faturamento: MEI R$ 81 mil, Simples Nacional R$ 4,8 milhões. Confirme o enquadramento com a contabilidade.</span>
+        </x-import>
+      </div>
+
 
       <div class="casa-par-grafico" style="display:grid;grid-template-columns:{{ colunasListas }};gap:16px;align-items:stretch;">
         <!-- EVOLUÇÃO: só o que de fato entrou e saiu, mês a mês -->
@@ -233,6 +269,7 @@ class Component extends DCLogic {
     aReceber: [],
     hoje: '',
     historico: [],
+    entradasAno: [],
     erro: '',
   };
 
@@ -278,6 +315,8 @@ class Component extends DCLogic {
       ]);
 
       this.carregarHistorico();
+      Casa.entradas.doPeriodo({ mode: 'ano', year: Number(String(hoje).slice(0, 4)) || new Date().getFullYear() })
+        .then(l => this.setState({ entradasAno: l || [] })).catch(() => {});
       this.setState({
         caixa, entradas, saidas, hoje, erro: '',
         aPagar: (aPagar || []).filter(s =>
@@ -362,8 +401,14 @@ class Component extends DCLogic {
       valor: brl(aRevisar), cor: 'var(--gold-700)', fundo: 'var(--color-accent-soft)',
     });
 
+    const MC = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+    const curta = (iso) => { const [y, m, d] = String(iso).split('-').map(Number);
+      return d + ' ' + MC[m - 1] + (String(y) !== String(s.hoje || '').slice(0, 4) ? ' ' + y : ''); };
     const quando = (venc) => {
       if (!venc) return 'sem vencimento';
+      if (s.hoje && venc < s.hoje) return 'venceu ' + curta(venc);
+      if (venc === s.hoje) return 'vence hoje';
+      return 'vence ' + curta(venc);
       if (!s.hoje) return 'vence em ' + (ui ? ui.data(venc) : venc);
       if (venc < s.hoje) return 'venceu em ' + (ui ? ui.data(venc) : venc);
       if (venc === s.hoje) return 'vence hoje';
@@ -378,7 +423,7 @@ class Component extends DCLogic {
     // escurecer a maior codificaria duas vezes o que o comprimento já diz.
     const porCat = new Map();
     s.saidas.forEach(x => {
-      if (x.cancelado) return;
+      if (x.cancelado || x.vinculo_tipo === 'retirada') return;
       const nome = (x.categorias && x.categorias.nome) || 'Sem categoria';
       porCat.set(nome, (porCat.get(nome) || 0) + num(x.valor));
     });
@@ -400,8 +445,71 @@ class Component extends DCLogic {
       descricao: e.descricao,
       quando: quando(e.vencimento),
       valor: brl(num(e.saldo)),
-      selo: e.status,
+      selo: Casa.vencida(e, s.hoje) ? 'vencida' : e.status,
     }));
+
+    // --- DRE por competência ------------------------------------------
+    // Aporte do sócio é capital, não receita; retirada é do sócio, não
+    // custo da operação. Misturar os dois faz a empresa parecer o que não é.
+    const ehImposto = (x) => /imposto|tribut|\bdas\b|simples|inss|\biss\b|irpj|csll|\bpis\b|cofins|darf/i
+      .test(((x.categorias && x.categorias.nome) || '') + ' ' + (x.descricao || ''));
+    const validasS = s.saidas.filter(x => !x.cancelado && x.status !== 'cancelado');
+    const faturamento = s.entradas.filter(e => !e.cancelado && e.vinculo_tipo !== 'aporte').reduce((t, e) => t + num(e.valor), 0);
+    const impostos = validasS.filter(x => x.vinculo_tipo !== 'retirada' && ehImposto(x)).reduce((t, x) => t + num(x.valor), 0);
+    const custos = validasS.filter(x => x.vinculo_tipo !== 'retirada' && !ehImposto(x)).reduce((t, x) => t + num(x.valor), 0);
+    const retiradas = validasS.filter(x => x.vinculo_tipo === 'retirada').reduce((t, x) => t + num(x.valor), 0);
+    const retiradasPagas = validasS.filter(x => x.vinculo_tipo === 'retirada').reduce((t, x) => t + num(x.valor_pago), 0);
+    const operacional = faturamento - impostos - custos;
+    const sobra = operacional - retiradas;
+    const pctDe = (v) => faturamento > 0 ? String(Math.round((v / faturamento) * 1000) / 10).replace('.', ',') + '%' : '';
+    const sinal = (v) => (v < 0 ? '− ' : '') + brl(Math.abs(v));
+    const linhaDre = (rotulo, valor, tipo) => {
+      const total = tipo === 'total' || tipo === 'final';
+      return {
+        rotulo, valor: tipo === 'menos' ? '− ' + brl(valor) : sinal(valor),
+        pct: tipo === 'base' ? '100%' : pctDe(Math.abs(valor)),
+        estilo: {
+          display: 'flex', alignItems: 'baseline', gap: 10, padding: total ? '10px 0' : '7px 0',
+          borderTop: total ? '1px solid var(--border-strong)' : 'none',
+          background: tipo === 'final' ? 'var(--surface-sunken)' : 'transparent',
+          margin: tipo === 'final' ? '4px -10px 0' : 0, paddingLeft: tipo === 'final' ? 10 : 0, paddingRight: tipo === 'final' ? 10 : 0,
+          borderRadius: tipo === 'final' ? 10 : 0,
+        },
+        rotuloEstilo: { fontSize: 14, fontWeight: total || tipo === 'base' ? 700 : 500, color: tipo === 'menos' ? 'var(--text-secondary)' : 'var(--text-primary)' },
+        valorEstilo: {
+          fontSize: total ? 16 : 14, fontWeight: total || tipo === 'base' ? 700 : 600, whiteSpace: 'nowrap',
+          color: total ? (valor < 0 ? 'var(--color-alert)' : 'var(--money-in)') : 'var(--text-primary)',
+          minWidth: 110, textAlign: 'right',
+        },
+      };
+    };
+    const dre = [
+      linhaDre('Faturamento', faturamento, 'base'),
+      linhaDre('Impostos', impostos, 'menos'),
+      linhaDre('Custos e despesas', custos, 'menos'),
+      linhaDre('Resultado da operação', operacional, 'total'),
+      linhaDre('Retiradas dos sócios', retiradas, 'menos'),
+      linhaDre('Ficou na empresa', sobra, 'final'),
+    ];
+
+    // --- faturamento no ano x tetos ------------------------------------
+    const anoAtual = Number(String(s.hoje || '').slice(0, 4)) || new Date().getFullYear();
+    const fatAno = (s.entradasAno || []).filter(e => !e.cancelado && e.vinculo_tipo !== 'aporte').reduce((t, e) => t + num(e.valor), 0);
+    const mesesAno = Math.max(1, Number(String(s.hoje || '').slice(5, 7)) || (new Date().getMonth() + 1));
+    const projecaoAno = (fatAno / mesesAno) * 12;
+    const teto = (nome, limite) => {
+      const pct = (fatAno / limite) * 100;
+      const pctProj = (projecaoAno / limite) * 100;
+      const cor = pct >= 100 ? 'var(--color-alert)' : pctProj >= 100 ? 'var(--gold-700)' : 'var(--color-primary)';
+      return {
+        nome, pctTexto: (pct < 1 && pct > 0 ? '<1' : Math.round(pct)) + '% de ' + brl(limite),
+        barra: { width: Math.min(100, pct) + '%', height: '100%', borderRadius: 999, background: cor },
+        corDica: pct >= 100 || pctProj >= 100 ? cor : 'var(--text-secondary)',
+        dica: pct >= 100 ? 'Limite já ultrapassado neste ano.'
+          : pctProj >= 100 ? `No ritmo atual, passa do limite até dezembro (projeção ${brl(projecaoAno)}).`
+          : `Folga de ${brl(limite - fatAno)} até o limite.`,
+      };
+    };
 
     const plural = (n, um, muitos) => n === 1 ? `1 ${um}` : `${n} ${muitos}`;
 
@@ -438,11 +546,21 @@ class Component extends DCLogic {
       recebidoDetalhe: lancadoEntradas > recebido
         ? brl(lancadoEntradas - recebido) + ' ainda previsto' : 'tudo recebido',
       pagoTexto: brl(pago),
-      pagoDetalhe: lancadoSaidas > pago
-        ? brl(lancadoSaidas - pago) + ' ainda em aberto' : 'tudo pago',
+      pagoDetalhe: (lancadoSaidas > pago
+        ? brl(lancadoSaidas - pago) + ' ainda em aberto' : 'tudo pago')
+        + (retiradasPagas > 0 ? ' · inclui ' + brl(retiradasPagas) + ' de retiradas' : ''),
       resultadoTexto: (resultado < 0 ? '- ' : '') + brl(Math.abs(resultado)),
       resultadoCor: resultado < 0 ? 'var(--color-alert)' : 'var(--money-in)',
 
+      dre,
+      dreSubtitulo: 'Lançado em ' + (s.period.label || '') + ', pago ou não',
+      dreNota: faturamento > 0
+        ? `Margem da operação: ${pctDe(operacional) || '0%'} · imposto efetivo: ${pctDe(impostos) || '0%'} do faturamento. Impostos são reconhecidos pelo nome da categoria (Impostos, DAS, INSS…).`
+        : 'Sem faturamento lançado no período.',
+      anoSubtitulo: 'Receitas lançadas em ' + anoAtual + ', sem aportes dos sócios',
+      anoTexto: brl(fatAno),
+      anoMedia: `média de ${brl(fatAno / mesesAno)}/mês · projeção ${brl(projecaoAno)}`,
+      tetos: [teto('MEI', 81000), teto('Simples Nacional', 4800000)],
       alertas,
       temAlertas: alertas.length > 0,
 

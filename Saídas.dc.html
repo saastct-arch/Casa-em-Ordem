@@ -967,7 +967,9 @@ class Component extends DCLogic {
             onRevisarAberto: () => this.responderRevisao(e, false),
             onCancelarRevisao: () => this.setState({ revisarId: null }),
             category: Casa.categorias.chipKey(e.categorias),
-            categoryLabel: (e.categorias && e.categorias.nome) || 'Sem categoria',
+            categoryLabel: (e.categorias && e.categorias.nome)
+              || (e.vinculo_tipo === 'retirada' ? ({ pro_labore: 'Pró-labore', lucros: 'Distribuição de lucros', reembolso: 'Reembolso ao sócio' }[e.natureza] || 'Retirada do sócio')
+              : e.vinculo_tipo === 'aporte' ? 'Aporte na empresa' : 'Sem categoria'),
             amountFormatted: formatBRL(Number(e.valor)),
             isParcelado: !!e.parcela_grupo,
             parcelaTag: e.parcela_grupo ? `${e.parcela_num}/${e.parcela_total}` : '',
@@ -1027,7 +1029,11 @@ class Component extends DCLogic {
       titulo: Casa.ambiente.ehPJ() ? 'Despesas' : 'Saídas',
       totalRotulo: rotuloPeriodo(s.period),
       totalMesFmt: CasaUI.brl(totalMes),
-      comparativo: this.textoComparativo(totalMes),
+      comparativo: (() => {
+        const ret = s.entries.filter(e => !e.cancelado && e.vinculo_tipo === 'retirada').reduce((t, e) => t + Number(e.valor), 0);
+        const c = this.textoComparativo(totalMes);
+        return ret > 0 ? CasaUI.brl(ret) + ' são retiradas dos sócios' + (c ? ' · ' + c : '') : c;
+      })(),
       jaPagoFmt: CasaUI.brl(jaPago),
       emAbertoFmt: CasaUI.brl(emAberto),
       emAbertoDica: naFatura > 0 ? CasaUI.brl(naFatura) + ' nas faturas do cartão' : 'contas a pagar',

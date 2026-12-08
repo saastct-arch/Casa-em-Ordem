@@ -307,6 +307,9 @@ class Component extends DCLogic {
     this.carregar();
     // O saldo vem do extrato, então qualquer lançamento mexe nele.
     this.pararEscuta = Casa.aoMudar(['carteiras', 'entradas', 'saidas'], () => this.carregar());
+    if (window.CasaNav && window.CasaNav.acaoPrincipal) {
+      window.CasaNav.acaoPrincipal({ rotulo: 'Registrar crédito', aoTocar: () => this.abrirCredito() });
+    }
   }
   componentWillUnmount() {
     window.removeEventListener('resize', this.onResize);
