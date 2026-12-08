@@ -284,7 +284,7 @@
         key: 'v',
         className: 'num',
         style: {
-          fontSize: props.grande ? 'var(--fs-money-hero)' : 'var(--fs-money-lg)',
+          fontSize: props.grande ? 'clamp(24px, 2.2vw, 30px)' : 'var(--fs-money-lg)',
           lineHeight: 1.1, fontWeight: 600,
           color: props.cor || 'var(--text-primary)',
           letterSpacing: '-0.015em',
@@ -383,7 +383,7 @@
    * que se tocam, e o anel de 2px nos pontos. Contorno em volta da marca
    * seria tinta com peso de dado que não é dado.
    */
-  var ALTURA_BARRA = 22;
+  var ALTURA_BARRA = 8;
   var GAP_BARRA = 10;
 
   function eixoRotulo(texto, props) {
@@ -512,7 +512,7 @@
                 background: i.cor || cor,
                 opacity: ativo == null || destaque ? 1 : 0.55,
                 // ponta arredondada, base quadrada
-                borderRadius: '2px 4px 4px 2px',
+                borderRadius: 4,
                 transition: 'opacity var(--dur-fast) var(--ease-standard)',
               },
             })

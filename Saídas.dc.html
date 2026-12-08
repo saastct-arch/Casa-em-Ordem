@@ -40,7 +40,8 @@
      página (antes só eram descobertos depois do CSS e do primeiro render), e o
      React vem do próprio site — o runtime pula o CDN quando ele já está
      carregado, e são os mesmos arquivos que ele pediria (mesmo hash SRI). -->
-<link rel="preload" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/assets/fonts/SourceSans3-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="app/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./app/tema.css">
 <link rel="preload" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/assets/fonts/Fraunces-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./PeriodFilter.dc.html" as="fetch" crossorigin>
 <script src="./app/vendor/react.production.min.js"></script>
@@ -91,10 +92,10 @@
 
 
       <div class="casa-kpis">
-        <div class="casa-kpi" style="background:var(--color-primary);border-color:transparent;">
-          <span class="casa-kpi-rot" style="color:rgba(255,255,255,.8);">{{ totalRotulo }}</span>
-          <span class="casa-kpi-val" style="color:#fff;font-size:26px;">{{ totalMesFmt }}</span>
-          <span class="casa-kpi-dica" style="color:rgba(255,255,255,.8);">{{ comparativo }}</span>
+        <div class="casa-kpi destaque">
+          <span class="casa-kpi-rot">{{ totalRotulo }}</span>
+          <span class="casa-kpi-val">{{ totalMesFmt }}</span>
+          <span class="casa-kpi-dica">{{ comparativo }}</span>
         </div>
         <div class="casa-kpi">
           <span class="casa-kpi-rot">Já saiu do caixa</span>

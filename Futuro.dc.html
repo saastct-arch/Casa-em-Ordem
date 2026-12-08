@@ -40,7 +40,8 @@
      página (antes só eram descobertos depois do CSS e do primeiro render), e o
      React vem do próprio site — o runtime pula o CDN quando ele já está
      carregado, e são os mesmos arquivos que ele pediria (mesmo hash SRI). -->
-<link rel="preload" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/assets/fonts/SourceSans3-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="app/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./app/tema.css">
 <link rel="preload" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/assets/fonts/Fraunces-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <script src="./app/vendor/react.production.min.js"></script>
 <script src="./app/vendor/react-dom.production.min.js"></script>
@@ -88,10 +89,10 @@
 
 
       <div class="casa-kpis par">
-        <div class="casa-kpi" style="background:var(--gold-700);border-color:transparent;">
-          <span class="casa-kpi-rot" style="color:rgba(255,255,255,.85);">Total guardado</span>
-          <span class="casa-kpi-val" style="color:#fff;font-size:26px;">R$ {{ totalFmt }}</span>
-          <span class="casa-kpi-dica" style="color:rgba(255,255,255,.85);">{{ totalDica }}</span>
+        <div class="casa-kpi destaque ouro">
+          <span class="casa-kpi-rot">Total guardado</span>
+          <span class="casa-kpi-val">R$ {{ totalFmt }}</span>
+          <span class="casa-kpi-dica">{{ totalDica }}</span>
         </div>
         <div class="casa-kpi">
           <span class="casa-kpi-rot">Guardando por mês</span>
@@ -146,7 +147,7 @@
         <sc-for list="{{ goals }}" as="g" hint-placeholder-count="3">
           <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" hint-size="100%,280px" style="gap:16px;">
             <div style="display:flex;align-items:center;gap:12px;">
-              <span style="width:44px;height:44px;flex-shrink:0;border-radius:12px;background:var(--color-accent-soft);color:var(--gold-700);display:flex;align-items:center;justify-content:center;">
+              <span style="width:44px;height:44px;flex-shrink:0;border-radius:8px;background:var(--surface-sunken);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;">
                 <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Icon" name="piggy-bank" size="22" hint-size="22px,22px"></x-import>
               </span>
               <span style="font-family:var(--font-display);font-weight:700;font-size:17px;color:var(--text-primary);flex:1;min-width:0;">{{ g.nome }}</span>
@@ -166,10 +167,10 @@
               </div>
             </sc-if>
 
-            <div style="font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-weight:700;font-size:clamp(26px,6vw,34px);letter-spacing:-0.02em;color:var(--gold-700);">R$ {{ g.saldoFormatted }}</div>
+            <div style="font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-weight:700;font-size:clamp(26px,6vw,34px);letter-spacing:-0.02em;color:var(--text-primary);">R$ {{ g.saldoFormatted }}</div>
 
             <sc-if value="{{ g.hasMeta }}" hint-placeholder-val="{{ false }}">
-              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.ProgressBar" tone="accent" current="{{ g.saldo }}" target="{{ g.meta }}" hint-size="100%,40px"></x-import>
+              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.ProgressBar" tone="primary" current="{{ g.saldo }}" target="{{ g.meta }}" hint-size="100%,40px"></x-import>
             </sc-if>
             <span style="font-size:13px;color:var(--text-secondary);">{{ g.ritmoTexto }}</span>
 

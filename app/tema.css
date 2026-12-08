@@ -1,0 +1,57 @@
+/* Tema "profissional": sobrescreve os tokens do design system sem editar
+ * o pacote _ds. "html:root" vence ":root" independentemente da ordem em
+ * que as folhas são injetadas. Inter: SIL Open Font License (fonts/Inter-LICENSE.txt). */
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;
+  src:url('fonts/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+html:root{
+  --font-display:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-numeric:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --num-features:'tnum' 1,'cv11' 1;
+  --bg-app:#F5F6F8; --surface-card:#FFFFFF; --surface-sunken:#F1F3F5; --surface-hover:#F5F7F9;
+  --cream-100:#F5F6F8; --cream-200:#EDEFF2; --cream-300:#E3E6EA;
+  --border-default:#E5E8EC; --border-strong:#D3D8DE;
+  --text-primary:#111827; --text-secondary:#4B5563; --text-muted:#6B7280;
+  --radius-sm:4px; --radius-control:8px; --radius-md:8px; --radius-card:12px; --radius-pill:6px;
+  --shadow-card:none; --shadow-button:none;
+  --money-debt:var(--text-primary);
+  --gold-700:#8A6A1F; --color-accent-soft:#F6F0E1;
+  --serie-1:#0E6E5B; --serie-2:#94A3B8; --serie-4:#A7B0BB;
+}
+body{font-feature-settings:'cv11' 1;letter-spacing:-0.005em;background:var(--bg-app)}
+h1{font-size:24px!important;font-weight:650!important;letter-spacing:-0.02em!important}
+h2,h3{font-weight:600!important;letter-spacing:-0.01em!important}
+section h2,section h3{font-size:15px!important}
+
+/* Cabeçalho da página: sobretítulo em caixa normal, filtro à direita,
+ * engrenagem fora (Configurações já está no menu lateral e no "Mais") */
+.sc-host-x > header span[style*="uppercase"]{letter-spacing:.02em!important;text-transform:none!important;font-size:12.5px!important;font-weight:500!important;color:var(--text-muted)!important}
+header button[aria-label="Configurações"]{display:none!important}
+.sc-host-x > header{flex:1 1 auto}
+.sc-host[data-sc-name="PeriodFilter"]{margin-left:auto}
+.sc-host[data-sc-name="PeriodFilter"] button{height:36px!important;font-size:13px!important}
+
+/* Indicadores */
+.casa-kpi{box-shadow:none!important;border-radius:var(--radius-card)!important;gap:4px!important}
+.casa-kpi-rot{font-size:12.5px!important;font-weight:500!important;color:var(--text-muted)!important}
+.casa-kpi-val{font-size:22px!important;font-weight:650!important;letter-spacing:-0.02em}
+.casa-kpi-dica{font-size:12px!important;color:var(--text-muted)!important}
+.casa-kpi.destaque{box-shadow:inset 3px 0 0 var(--color-primary)!important}
+.casa-kpi.destaque.alerta{box-shadow:inset 3px 0 0 var(--color-alert)!important}
+.casa-kpi.destaque.ouro{box-shadow:inset 3px 0 0 var(--gold-700)!important}
+.casa-kpi.destaque .casa-kpi-val{font-size:24px!important}
+.casa-selo{border-radius:4px!important;height:20px!important;font-weight:600!important;font-size:11px!important}
+
+/* A marca continua em serifa; o resto é Inter */
+aside span[style*="font-display"]{font-family:'Fraunces',Georgia,serif!important}
+aside{background:#FBFBFC!important}
+
+@media (max-width:899px){
+  /* no celular a navegação é a barra inferior; o ☰ duplicava o "Mais" */
+  button[aria-label="Abrir menu"]{display:none!important}
+  .casa-kpis.par .casa-kpi-val,.casa-kpi.destaque .casa-kpi-val{font-size:17px!important}
+  .casa-kpis:not(.par) > .destaque:first-child .casa-kpi-val{font-size:22px!important}
+  .casa-kpi-dica{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  h1{font-size:21px!important}
+}
