@@ -548,7 +548,15 @@
     el.textContent = [
       '.casa-barra,.casa-fab,.casa-folha-veu{display:none}',
       '@media (max-width:899px){',
+      /* O runtime fixa html, body e a raiz em height:100%: o conteúdo
+       * transborda dessa altura e o padding do body ficava no meio da
+       * página, não no fim, e a barra cobria o final. Altura automática
+       * faz o espaço reservado cair depois do último cartão. */
+      'html,body,#dc-root,#dc-root>.sc-host{height:auto!important;min-height:100%}',
       'body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}',
+      /* com o botão flutuante à vista, mais folga no fim para ele não
+       * ficar em cima do último cartão */
+      'body:has(> .casa-fab:not([hidden])){padding-bottom:calc(140px + env(safe-area-inset-bottom))}',
       '.casa-barra{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;',
       'background:var(--surface-card);border-top:1px solid var(--border-default);',
       'padding:0 4px env(safe-area-inset-bottom);box-shadow:0 -6px 20px rgba(34,38,43,.06)}',
