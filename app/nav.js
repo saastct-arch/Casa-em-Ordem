@@ -557,6 +557,13 @@
       /* com o botão flutuante à vista, mais folga no fim para ele não
        * ficar em cima do último cartão */
       'body:has(> .casa-fab:not([hidden])){padding-bottom:calc(140px + env(safe-area-inset-bottom))}',
+      /* Formulário em janela (as telas abrem com position:fixed;inset:0) ou
+       * campo em edição com o teclado aberto: a barra e o botão + saem da
+       * frente, senão cobrem o fim do formulário e o botão de salvar. */
+      'body:has([style*="position: fixed"][style*="inset: 0"]) .casa-barra,',
+      'body:has([style*="position: fixed"][style*="inset: 0"]) .casa-fab,',
+      'body:has(:is(input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,select):focus) .casa-barra,',
+      'body:has(:is(input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,select):focus) .casa-fab{display:none!important}',
       '.casa-barra{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;',
       'background:var(--surface-card);border-top:1px solid var(--border-default);',
       'padding:0 4px env(safe-area-inset-bottom);box-shadow:0 -6px 20px rgba(34,38,43,.06)}',
