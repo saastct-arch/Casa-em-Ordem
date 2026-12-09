@@ -127,12 +127,35 @@
               <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="x" label="Fechar" size="36" bordered="{{ true }}" on-click="{{ onFecharForm }}" hint-size="36px,36px"></x-import>
             </div>
       <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="{{ formTitle }}" hint-size="100%,560px" style="gap:18px;" data-comment-anchor="9be809db9e-section">
+        <sc-if value="{{ mostraTipo }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label style="font-size:13px;font-weight:600;color:var(--text-primary);">O que é este lançamento?</label>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+              <sc-for list="{{ tiposLanc }}" as="t" hint-placeholder-count="2">
+                <button type="button" onClick="{{ t.onSelect }}" style="{{ t.style }}" aria-pressed="{{ t.ativo }}">{{ t.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
         <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.MoneyInput" label="Valor" value="{{ form.valor }}" on-change="{{ onValorChange }}" size="lg" hint-size="100%,68px"></x-import>
+
+        <sc-if value="{{ ehRetirada }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label style="font-size:13px;font-weight:600;color:var(--text-primary);">Tipo de retirada</label>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+              <sc-for list="{{ naturezas }}" as="n" hint-placeholder-count="4">
+                <button type="button" onClick="{{ n.onSelect }}" style="{{ n.style }}" aria-pressed="{{ n.ativo }}">{{ n.label }}</button>
+              </sc-for>
+            </div>
+            <span style="display:block;padding:10px 14px;border-radius:var(--radius-control);background:var(--color-primary-soft);color:var(--emerald-800);font-size:13px;font-weight:500;">{{ retiradaAviso }}</span>
+          </div>
+        </sc-if>
 
         <div style="display:flex;flex-direction:column;gap:6px;">
           <label for="saida-descricao" style="font-size:13px;font-weight:600;color:var(--text-primary);">Descrição</label>
-          <input id="saida-descricao" type="text" maxlength="80" autocomplete="off" placeholder="Ex.: Aluguel, mercado do mês, conta de luz" value="{{ form.descricao }}" onChange="{{ onDescricaoChange }}" style="height:var(--control-h);padding:0 14px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-body);font-size:15px;color:var(--text-primary);outline:none;"></input>
-          <span style="font-size:12px;color:var(--text-secondary);">Em branco, fica o nome da categoria.</span>
+          <input id="saida-descricao" type="text" maxlength="80" autocomplete="off" placeholder="{{ descPlaceholder }}" value="{{ form.descricao }}" onChange="{{ onDescricaoChange }}" style="height:var(--control-h);padding:0 14px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-body);font-size:15px;color:var(--text-primary);outline:none;"></input>
+          <span style="font-size:12px;color:var(--text-secondary);">{{ descDica }}</span>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:6px;">
@@ -140,6 +163,8 @@
           <input type="date" value="{{ form.data }}" onChange="{{ onDataChange }}" style="height:var(--control-h);padding:0 14px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-body);font-size:15px;color:var(--text-primary);outline:none;"></input>
         </div>
 
+        <sc-if value="{{ !ehRetirada }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:18px;">
         <div style="display:flex;flex-direction:column;gap:8px;">
           <label style="font-size:13px;font-weight:600;color:var(--text-primary);">Categoria</label>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -234,8 +259,11 @@
           </div>
         </sc-if>
 
+        </div>
+        </sc-if>
+
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <label style="font-size:13px;font-weight:600;color:var(--text-primary);">Membro da família</label>
+          <label style="font-size:13px;font-weight:600;color:var(--text-primary);">{{ rotuloMembro }}</label>
           <div style="display:flex;gap:10px;">
             <sc-for list="{{ membros }}" as="m" hint-placeholder-count="2">
               <button type="button" onClick="{{ m.onSelect }}" title="{{ m.label }}" style="{{ m.style }}">{{ m.initial }}</button>
@@ -454,6 +482,15 @@ const FORMAS = [
 ];
 const CORES_CARTAO = ['var(--cat-pessoal)', 'var(--cat-carro)', 'var(--cat-casa)', 'var(--cat-outros)', 'var(--cat-divida)', 'var(--cat-futuro)'];
 
+// Natureza da retirada: pró-labore é só um tipo, e rotular distribuição de
+// lucros como pró-labore muda o tratamento fiscal.
+const NATUREZAS_RETIRADA = [
+  { valor: 'pro_labore', rotulo: 'Pró-labore' },
+  { valor: 'lucros', rotulo: 'Distribuição de lucros' },
+  { valor: 'reembolso', rotulo: 'Reembolso ao sócio' },
+  { valor: 'outra', rotulo: 'Outra retirada' },
+];
+
 class Component extends DCLogic {
   state = {
     isDesktop: typeof window !== 'undefined' ? window.innerWidth >= 900 : true,
@@ -475,7 +512,7 @@ class Component extends DCLogic {
     confirmingEditScope: false,
     casaNome: '',
     erro: '',
-    form: { valor: 0, descricao: '', data: hojeISO(), category: '', forma: 'pix', cartao: '', carteira: '', vencimento: hojeISO(), parcelado: false, parcelas: '2', membro: '', observacao: '' },
+    form: { tipo: 'despesa', natureza: 'pro_labore', valor: 0, descricao: '', data: hojeISO(), category: '', forma: 'pix', cartao: '', carteira: '', vencimento: hojeISO(), parcelado: false, parcelas: '2', membro: '', observacao: '' },
   };
 
   componentDidMount() {
@@ -537,6 +574,7 @@ class Component extends DCLogic {
       formOpen: false,
       editingId: null, editingParcela: null, confirmingEditScope: false,
       form: {
+        tipo: 'despesa', natureza: 'pro_labore',
         valor: 0, descricao: '', data: s.form.data,
         category: s.categorias[0] ? s.categorias[0].id : '',
         forma: 'pix',
@@ -589,7 +627,24 @@ class Component extends DCLogic {
 
     try {
       const par = this.state.editingParcela;
-      if (par && escopo === 'recriar') {
+      if (f.tipo === 'retirada') {
+        // Retirada: o banco cria sozinho a entrada no PF (gatilho da 0025),
+        // então aqui só existe um lado a lançar. Na edição, valor e data
+        // seguem para a contraparte pelo gatilho de sincronia.
+        const rotulo = (NATUREZAS_RETIRADA.find(n => n.valor === f.natureza) || {}).rotulo || 'Retirada';
+        const descricao = (f.descricao || '').trim() || rotulo;
+        if (this.state.editingId) {
+          await Casa.saidas.atualizar(this.state.editingId, {
+            descricao, valor: f.valor, data: f.data,
+            membro_id: f.membro || null, observacao: f.observacao || null,
+          });
+        } else {
+          await Casa.vinculos.retirada({
+            natureza: f.natureza, descricao, valor: f.valor, data: f.data,
+            membroId: f.membro || null, observacao: f.observacao || null,
+          });
+        }
+      } else if (par && escopo === 'recriar') {
         // Troca do número de parcelas: apaga o grupo e gera de novo, a
         // partir da data original da compra, para as parcelas caírem nas
         // faturas certas.
@@ -682,6 +737,8 @@ class Component extends DCLogic {
       editingParcela: parcelada ? entry : null,
       confirmDeleteId: null, confirmingEditScope: false,
       form: {
+        tipo: entry.vinculo_tipo === 'retirada' ? 'retirada' : 'despesa',
+        natureza: entry.natureza || 'pro_labore',
         // numa parcelada o formulário mostra o total da compra, como no protótipo
         valor: parcelada ? Number(entry.valor) * entry.parcela_total : Number(entry.valor),
         descricao: entry.descricao || '',
@@ -852,6 +909,16 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state;
     const f = s.form;
+    // retirada só existe no PJ; uma retirada aberta para edição continua sendo
+    const ehRetirada = f.tipo === 'retirada' && (Casa.ambiente.ehPJ() || !!s.editingId);
+    const estiloOpcao = (ativo) => ({
+      display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 44, padding: '6px 10px',
+      borderRadius: 'var(--radius-control)', border: 'none', cursor: 'pointer',
+      fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, textAlign: 'center',
+      background: ativo ? 'var(--color-primary-soft)' : 'var(--cream-200)',
+      color: ativo ? 'var(--emerald-800)' : 'var(--text-secondary)',
+    });
+    const dataBR = (iso) => { const [y, m, d] = String(iso || '').split('-'); return d ? d + '/' + m + '/' + y : ''; };
 
     const allCategories = s.categorias.map(c => ({
       id: c.id,
@@ -991,7 +1058,9 @@ class Component extends DCLogic {
               forma ? (e.forma_pagamento === 'credito' && e.cartoes ? e.cartoes.nome : (e.forma_pagamento === 'vr' && e.carteiras ? e.carteiras.nome : forma.label)) : '',
               nomeMembro,
             ].filter(Boolean).join(' · '),
-            perguntaExcluir: e.parcela_grupo ? 'Excluir esta parcela?' : 'Excluir "' + (e.descricao || 'este gasto') + '"?',
+            perguntaExcluir: e.vinculo_id
+              ? 'Excluir "' + (e.descricao || 'esta retirada') + '"? A entrada ligada a ela no ' + (e.ambiente === 'pj' ? 'Pessoal' : 'Empresa') + ' também será excluída.'
+              : e.parcela_grupo ? 'Excluir esta parcela?' : 'Excluir "' + (e.descricao || 'este gasto') + '"?',
             confirmingDelete: s.confirmDeleteId === e.id,
             onEdit: () => this.edit(e),
             onDelete: () => this.requestDelete(e),
@@ -1073,7 +1142,32 @@ class Component extends DCLogic {
       onFecharForm: () => this.resetForm(),
       onAbrirForm: () => this.setState({ formOpen: true }),
 
-      saveLabel: s.editingId ? 'Salvar alterações' : 'Salvar saída',
+      saveLabel: s.editingId ? 'Salvar alterações' : (ehRetirada ? 'Lançar retirada' : 'Salvar saída'),
+      // só no PJ, e só ao lançar: virar despesa comum em retirada (ou o
+      // contrário) depois de criada mexeria no lançamento do PF.
+      mostraTipo: Casa.ambiente.ehPJ() && !s.editingId,
+      ehRetirada,
+      tiposLanc: [
+        { valor: 'despesa', label: 'Despesa da empresa' },
+        { valor: 'retirada', label: 'Retirada do sócio' },
+      ].map(t => ({
+        label: t.label, ativo: f.tipo === t.valor,
+        onSelect: () => this.setForm({ tipo: t.valor }),
+        style: estiloOpcao(f.tipo === t.valor),
+      })),
+      naturezas: NATUREZAS_RETIRADA.map(n => ({
+        label: n.rotulo, ativo: f.natureza === n.valor,
+        onSelect: () => this.setForm({ natureza: n.valor }),
+        style: estiloOpcao(f.natureza === n.valor),
+      })),
+      retiradaAviso: s.editingId
+        ? 'Mudar o valor ou a data aqui muda também a entrada no Pessoal.'
+        : (f.valor > 0
+            ? 'Entra sozinho no Pessoal: uma entrada de R$ ' + formatBRL(f.valor) + ' em ' + dataBR(f.data) + ', ligada a esta saída.'
+            : 'Entra sozinho no Pessoal como uma entrada do mesmo valor e data, ligada a esta saída.'),
+      rotuloMembro: ehRetirada ? 'Sócio que recebe' : 'Membro da família',
+      descPlaceholder: ehRetirada ? 'Ex.: Pró-labore de dezembro' : 'Ex.: Aluguel, mercado do mês, conta de luz',
+      descDica: ehRetirada ? 'Em branco, fica o tipo de retirada.' : 'Em branco, fica o nome da categoria.',
       form: f,
       allCategories,
       newCatOpen: s.newCatOpen, newCatName: s.newCatName,
@@ -1105,7 +1199,7 @@ class Component extends DCLogic {
       onParcelasBlur: () => { const n = Number(f.parcelas); this.setForm({ parcelas: n ? String(Math.min(24, Math.max(2, n))) : '' }); },
       parcelaValorFormatted: formatBRL(parcelaValor),
       membros,
-      canSave: f.valor > 0 && !!f.category
+      canSave: ehRetirada ? (f.valor > 0 && !!f.data) : f.valor > 0 && !!f.category
         && (f.forma !== 'credito' || !!f.cartao)
         && (f.forma !== 'boleto' || !!f.vencimento)
         && (f.forma !== 'vr' || !!f.carteira)
