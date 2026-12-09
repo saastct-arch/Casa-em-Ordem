@@ -42,18 +42,27 @@ function iguais(a: string, b: string): boolean {
   return dif === 0;
 }
 
+// Cliente administrativo e chave criados uma vez por instância, não a cada
+// login: o worker fica aquecido entre requisições e reaproveita os dois.
+// O cliente que abre a sessão do usuário continua sendo um por requisição,
+// para a sessão de uma família nunca ficar guardada no mesmo objeto que
+// atende a seguinte.
+const admin = createClient(URL, SERVICE, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+const chaveHmac = crypto.subtle.importKey(
+  "raw",
+  new TextEncoder().encode(SERVICE),
+  { name: "HMAC", hash: "SHA-256" },
+  false,
+  ["sign"],
+);
+
 /** Senha da conta de uma casa, derivada de um segredo que só o servidor tem. */
 async function senhaDaCasa(casaId: string): Promise<string> {
-  const chave = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(SERVICE),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
   const assinatura = await crypto.subtle.sign(
     "HMAC",
-    chave,
+    await chaveHmac,
     new TextEncoder().encode("casa-em-ordem/conta/" + casaId),
   );
   return btoa(String.fromCharCode(...new Uint8Array(assinatura)));
@@ -68,15 +77,29 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST")    return json({ error: "Método não permitido" }, 405);
 
-  const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
+  const t0 = Date.now();
+  const marcas: string[] = [];
+  const marca = (nome: string) => marcas.push(nome + "=" + (Date.now() - t0) + "ms");
   const ip = ipDe(req);
 
-  // --- throttle -----------------------------------------------------------
-  const { data: tentativa } = await admin
-    .from("pin_tentativas")
-    .select("falhas, bloqueado_ate")
-    .eq("ip", ip)
-    .maybeSingle();
+  let pin = "";
+  let senha = "";
+  try {
+    const corpo = await req.json();
+    pin   = String(corpo?.pin ?? "");
+    senha = String(corpo?.senha ?? "");
+  } catch {
+    return json({ error: "Corpo inválido" }, 400);
+  }
+
+  // --- throttle e busca do PIN, em paralelo -------------------------------
+  // Eram duas idas ao banco em fila. Quem está bloqueado continua barrado:
+  // a resposta da busca é descartada antes de qualquer uso.
+  const [{ data: tentativa }, rpc] = await Promise.all([
+    admin.from("pin_tentativas").select("falhas, bloqueado_ate").eq("ip", ip).maybeSingle(),
+    admin.rpc("acesso_por_pin", { p_pin: pin }),
+  ]);
+  marca("pin");
 
   if (tentativa?.bloqueado_ate && new Date(tentativa.bloqueado_ate) > new Date()) {
     const faltam = Math.ceil(
@@ -89,16 +112,6 @@ Deno.serve(async (req) => {
   }
 
   // --- confere o PIN ------------------------------------------------------
-  let pin = "";
-  let senha = "";
-  try {
-    const corpo = await req.json();
-    pin   = String(corpo?.pin ?? "");
-    senha = String(corpo?.senha ?? "");
-  } catch {
-    return json({ error: "Corpo inválido" }, 400);
-  }
-
   // Procura o acesso daquele PIN. O banco responde: o PIN virou hash bcrypt
   // e a comparação acontece lá dentro, então nem o hash nem os PINs das
   // outras casas passam por aqui.
@@ -112,7 +125,7 @@ Deno.serve(async (req) => {
   };
   let casa: Acesso | undefined;
 
-  const { data: achados, error: erroRpc } = await admin.rpc("acesso_por_pin", { p_pin: pin });
+  const { data: achados, error: erroRpc } = rpc;
   if (erroRpc) {
     const { data: casas } = await admin.from("casas").select("id, nome, pin, email, senha_hash");
     casa = (casas ?? []).find((c) => iguais(pin, String(c.pin))) as Acesso | undefined;
@@ -193,7 +206,9 @@ Deno.serve(async (req) => {
   // --- tudo certo: devolve a sessão da conta daquela casa ----------------
   const senhaDaConta = await senhaDaCasa(casa.id);
   const EMAIL = casa.email;
-  const anon = createClient(URL, ANON, { auth: { persistSession: false } });
+  const anon = createClient(URL, ANON, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 
   let { data: sessao, error } = await anon.auth.signInWithPassword({
     email: EMAIL,
@@ -223,23 +238,30 @@ Deno.serve(async (req) => {
     }));
     if (error) return json({ error: "Falha ao autenticar" }, 500);
   }
+  marca("sessao");
 
-  // Liga a conta à casa: é por aqui que a RLS sabe quais dados mostrar.
+  // Três gravações independentes, juntas em vez de em fila:
+  //  - liga a conta à casa (é por aqui que a RLS sabe quais dados mostrar;
+  //    a resposta só sai depois dela, então a sessão já nasce valendo);
+  //  - zera as tentativas do IP, só quando havia alguma falha;
+  //  - carimba o "último acesso" da listagem administrativa, que não pode
+  //    derrubar um login que já deu certo.
   const idDoUsuario = sessao!.user!.id;
-  await admin.from("casa_contas").upsert({ user_id: idDoUsuario, casa_id: casa.id });
-
-  await admin.from("pin_tentativas").upsert({
-    ip,
-    falhas: 0,
-    bloqueado_ate: null,
-    atualizado_em: new Date().toISOString(),
-  });
-
-  // Carimba a entrada: é o "último acesso" da listagem administrativa.
-  // Falhar aqui não pode derrubar um login que já deu certo.
-  // (try/catch e não .catch: o builder do supabase-js é "thenable", não
-  // Promise, então nem sempre tem .catch.)
-  try { await admin.rpc("marcar_acesso", { p_casa: casa.id }); } catch { /* nada */ }
+  const gravacoes: Promise<unknown>[] = [
+    Promise.resolve(admin.from("casa_contas").upsert({ user_id: idDoUsuario, casa_id: casa.id })),
+    Promise.resolve(admin.rpc("marcar_acesso", { p_casa: casa.id })).catch(() => null),
+  ];
+  if ((tentativa?.falhas ?? 0) > 0 || tentativa?.bloqueado_ate) {
+    gravacoes.push(Promise.resolve(admin.from("pin_tentativas").upsert({
+      ip,
+      falhas: 0,
+      bloqueado_ate: null,
+      atualizado_em: new Date().toISOString(),
+    })));
+  }
+  await Promise.all(gravacoes);
+  marca("fim");
+  console.log("pin-login tempos: " + marcas.join(" "));
 
   return json({
     casa: casa.nome,

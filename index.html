@@ -108,12 +108,12 @@
 </sc-if>
 
 <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
-<div style="{{ loadingStyle }}">
+<div style="{{ loadingStyle }}" onClick="{{ onPular }}" title="Toque para continuar">
   <div style="max-width:640px;display:flex;flex-direction:column;align-items:center;gap:36px;text-align:center;">
     <p style="margin:0;font-family:'Lora',serif;font-style:italic;font-weight:500;font-size:clamp(22px,3.4vw,32px);line-height:1.45;color:var(--emerald-800);">
-      "Na casa do sábio há comida e azeite armazenados,<br>mas o tolo devora tudo o que pode."
+      “{{ versiculoTexto }}”
     </p>
-    <p style="margin:0;font-family:var(--font-body);font-size:15px;color:var(--text-secondary);letter-spacing:0.01em;">— Provérbios 21:20</p>
+    <p style="margin:0;font-family:var(--font-body);font-size:15px;color:var(--text-secondary);letter-spacing:0.01em;">— {{ versiculoRef }}</p>
     <div style="display:flex;gap:10px;margin-top:8px;">
       <span style="width:9px;height:9px;border-radius:50%;background:var(--color-accent);display:inline-block;animation:dotPulse 1.2s ease-in-out infinite;animation-delay:0ms;"></span>
       <span style="width:9px;height:9px;border-radius:50%;background:var(--color-accent);display:inline-block;animation:dotPulse 1.2s ease-in-out infinite;animation-delay:160ms;"></span>
@@ -124,6 +124,42 @@
 </sc-if>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
+/* Versículos curtos da tela de entrada, sorteados a cada login: fé,
+ * esperança, Jesus e a mordomia do dinheiro, cada um com uma mensagem
+ * clara. Curtos de propósito: a tela fica pouco tempo no ar. */
+const VERSICULOS = [
+  ['Tudo posso naquele que me fortalece.', 'Filipenses 4:13'],
+  ['Entrega o teu caminho ao Senhor, confia nele, e o mais ele fará.', 'Salmos 37:5'],
+  ['Buscai primeiro o Reino de Deus e a sua justiça, e todas essas coisas vos serão acrescentadas.', 'Mateus 6:33'],
+  ['Eu sou o caminho, a verdade e a vida.', 'João 14:6'],
+  ['Vinde a mim, todos os que estais cansados e sobrecarregados, e eu vos aliviarei.', 'Mateus 11:28'],
+  ['O meu Deus suprirá todas as vossas necessidades, em glória, por Cristo Jesus.', 'Filipenses 4:19'],
+  ['Os planos do diligente tendem à abundância.', 'Provérbios 21:5'],
+  ['Honra ao Senhor com os teus bens e com as primícias de toda a tua renda.', 'Provérbios 3:9'],
+  ['Deus ama a quem dá com alegria.', '2 Coríntios 9:7'],
+  ['A fé é a certeza daquilo que esperamos e a prova das coisas que não vemos.', 'Hebreus 11:1'],
+  ['Eu vim para que tenham vida, e a tenham em abundância.', 'João 10:10'],
+  ['Na casa do sábio há comida e azeite armazenados, mas o tolo devora tudo o que pode.', 'Provérbios 21:20'],
+  ['Confia no Senhor de todo o teu coração e não te estribes no teu próprio entendimento.', 'Provérbios 3:5'],
+  ['Melhor é o pouco com o temor do Senhor do que um grande tesouro onde há inquietação.', 'Provérbios 15:16'],
+  ['Seja a vossa vida sem avareza, contentando-vos com o que tendes.', 'Hebreus 13:5'],
+  ['Jesus Cristo é o mesmo, ontem, hoje e eternamente.', 'Hebreus 13:8'],
+  ['O Senhor é o meu pastor; nada me faltará.', 'Salmos 23:1'],
+  ['Consagre ao Senhor tudo o que você faz, e os seus planos serão bem-sucedidos.', 'Provérbios 16:3'],
+  ['Não temas, porque eu sou contigo.', 'Isaías 41:10'],
+  ['Alegrai-vos na esperança, sede pacientes na tribulação, perseverai na oração.', 'Romanos 12:12'],
+];
+
+/* Sorteia sem repetir o da última entrada neste aparelho. */
+function sortearVersiculo() {
+  let ultimo = -1;
+  try { ultimo = Number(localStorage.getItem('casa-versiculo')); } catch (e) { /* sem armazenamento */ }
+  let i = Math.floor(Math.random() * VERSICULOS.length);
+  if (i === ultimo) i = (i + 1) % VERSICULOS.length;
+  try { localStorage.setItem('casa-versiculo', String(i)); } catch (e) { /* segue sem lembrar */ }
+  return VERSICULOS[i];
+}
+
 class Component extends DCLogic {
   state = {
     view: 'login', pin: ['', '', '', ''], shake: false,
@@ -220,12 +256,28 @@ class Component extends DCLogic {
       return;
     }
 
-    const FADE_MS = 900;
-    const HOLD_MS = 6000;
-    this.setState({ view: 'loading', checking: false, loadingOpacity: 0 });
+    // Tempo de ler um versículo curto, sem segurar quem quer entrar: eram
+    // 7,8 s no total (0,9 + 6 + 0,9); agora ~3,5 s, e um toque pula.
+    const FADE_MS = 350;
+    const HOLD_MS = 2800;
+    const [texto, ref] = sortearVersiculo();
+    this.setState({ view: 'loading', checking: false, loadingOpacity: 0, versiculoTexto: texto, versiculoRef: ref });
+    // Enquanto o versículo está na tela, o navegador já baixa o Resumo e
+    // os scripts dele: a página seguinte abre do cache, não da rede.
+    ['Resumo.dc.html', 'PeriodFilter.dc.html', 'app/guard.js', 'app/ui.js', 'app/nav.js'].forEach((href) => {
+      const l = document.createElement('link');
+      l.rel = 'prefetch'; l.href = href;
+      document.head.appendChild(l);
+    });
+    let foi = false;
+    this.irParaResumo = () => {
+      if (foi) return;
+      foi = true;
+      window.location.replace('Resumo.dc.html');
+    };
     setTimeout(() => this.setState({ loadingOpacity: 1 }), 20);
     setTimeout(() => this.setState({ loadingOpacity: 0 }), FADE_MS + HOLD_MS);
-    setTimeout(() => { window.location.replace('Resumo.dc.html'); }, FADE_MS + HOLD_MS + FADE_MS);
+    setTimeout(() => this.irParaResumo(), FADE_MS + HOLD_MS + FADE_MS);
   }
 
   renderVals() {
@@ -260,9 +312,12 @@ class Component extends DCLogic {
         display: 'flex', gap: 12,
         animation: this.state.shake ? 'shakeX 320ms ease' : 'none',
       },
+      versiculoTexto: this.state.versiculoTexto || '',
+      versiculoRef: this.state.versiculoRef || '',
+      onPular: () => this.irParaResumo && this.irParaResumo(),
       loadingStyle: {
         opacity: this.state.loadingOpacity,
-        transition: 'opacity 900ms cubic-bezier(.2,0,0,1)',
+        transition: 'opacity 350ms cubic-bezier(.2,0,0,1)', cursor: 'pointer',
         minHeight: '100vh', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
         background: 'linear-gradient(160deg,#F7F5F1 0%,#EAF3EF 100%)', padding: 40, boxSizing: 'border-box',
       },
