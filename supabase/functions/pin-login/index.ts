@@ -24,7 +24,10 @@ const BLOQUEIO_MIN = 15;
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  // x-region: o site pede para esta função rodar na região do banco
+  // (us-west-2). Sem isso ela roda perto do usuário e cada consulta
+  // atravessa o continente.
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-region",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 

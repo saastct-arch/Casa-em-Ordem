@@ -52,7 +52,9 @@
       if (senha) envio.senha = String(senha);
       var resp = await fetch(SUPABASE_URL + '/functions/v1/pin-login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
+        // Roda a função ao lado do banco (Oregon), não perto do usuário:
+        // ela faz várias consultas, e cada uma cruzava o continente.
+        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, 'x-region': 'us-west-2' },
         body: JSON.stringify(envio),
       });
       var corpo = await resp.json().catch(function () { return {}; });
