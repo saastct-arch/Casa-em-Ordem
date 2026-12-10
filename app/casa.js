@@ -159,6 +159,7 @@
   var TEM_AMBIENTE = {
     categorias: 1, entradas: 1, saidas: 1, cartoes: 1, dividas: 1, faturas: 1,
     contas: 1, contas_saldo: 1, transferencias: 1, movimentos_caixa: 1,
+    contatos: 1, contatos_resumo: 1,
   };
   var CHAVE_AMBIENTE = 'casa-em-ordem-ambiente';
   var ambienteAtual = 'pf';
@@ -511,7 +512,7 @@
     async doPeriodo(p) {
       var r = periodoRange(p);
       return ok(await de('entradas')
-        .select('*, categorias(nome, slug), membros(nome), cofrinhos(nome), carteiras(nome)')
+        .select('*, categorias(nome, slug), membros(nome), cofrinhos(nome), carteiras(nome), contatos(nome)')
         .gte('data', r.de).lte('data', r.ate)
         .order('data', { ascending: false }));
     },
@@ -574,7 +575,7 @@
     async doPeriodo(p) {
       var r = periodoRange(p);
       return ok(await de('saidas')
-        .select('*, categorias(nome, slug, divida_id, cofrinho_id), membros(nome), cartoes(nome), carteiras(nome)')
+        .select('*, categorias(nome, slug, divida_id, cofrinho_id), membros(nome), cartoes(nome), carteiras(nome), contatos(nome)')
         .gte('data', r.de).lte('data', r.ate)
         .order('data', { ascending: false }));
     },
@@ -585,7 +586,7 @@
      * partir da data informada. Devolve o id do grupo.
      */
     async criarParcelado(o) {
-      return ok(await sb.rpc('criar_parcelado', {
+      var grupo = ok(await sb.rpc('criar_parcelado', {
         p_descricao: o.descricao,
         p_valor_total: o.valorTotal,
         p_num_parcelas: o.numParcelas,
@@ -600,11 +601,22 @@
         // confere a permissão de PJ por conta própria com este ambiente
         p_ambiente: ambienteAtual,
       }));
+      // O fornecedor vai num update à parte, pela RLS normal: a RPC é
+      // anterior ao cadastro de contatos e não precisa saber dele.
+      if (o.contatoId && grupo) {
+        ok(await de('saidas').update({ contato_id: o.contatoId }).eq('parcela_grupo', grupo));
+      }
+      return grupo;
     },
 
     /** escopo: 'atual' só esta parcela, 'futuras' esta e as seguintes. */
     async editarParcelas(grupo, parcelaNum, escopo, campos) {
       campos = campos || {};
+      if (campos.contatoId !== undefined) {
+        var q = de('saidas').update({ contato_id: campos.contatoId || null }).eq('parcela_grupo', grupo);
+        q = escopo === 'atual' ? q.eq('parcela_num', parcelaNum) : q.gte('parcela_num', parcelaNum);
+        ok(await q);
+      }
       return ok(await sb.rpc('editar_parcelas', {
         p_grupo: grupo,
         p_parcela_num: parcelaNum,
@@ -831,6 +843,205 @@
     },
   });
 
+  // ------------------------------------------- fornecedores e clientes
+  /* Fornecedor é para quem se paga (saídas); cliente, de quem se recebe
+   * (entradas). O banco confere que o contato ligado ao lançamento é da
+   * mesma casa, do mesmo ambiente e do tipo certo, e recusa apagar quem
+   * tem lançamento: some da lista arquivando.
+   */
+  function tabelaDoTipo(tipo) { return tipo === 'cliente' ? 'entradas' : 'saidas'; }
+  function escaparLike(t) { return String(t).replace(/[\\%_]/g, function (c) { return '\\' + c; }); }
+
+  function erroDeContato(r) {
+    if (r.error && r.error.code === '23505') throw new Error('Já existe um cadastro com esse nome.');
+    if (r.error && r.error.code === '23503') throw new Error('Tem lançamentos ligados a este cadastro: arquive em vez de excluir.');
+    return ok(r);
+  }
+
+  var contatos = Object.assign(tabela('contatos', { coluna: 'nome', crescente: true }), {
+    async criar(dados) {
+      return erroDeContato(await de('contatos').insert(dados).select().single());
+    },
+    async atualizar(id, dados) {
+      return erroDeContato(await de('contatos').update(dados).eq('id', id).select().single());
+    },
+    async excluir(id) {
+      return erroDeContato(await de('contatos').delete().eq('id', id).select());
+    },
+    /** Com o que está em aberto com cada um (mesmas regras do "A pagar"). */
+    async resumo(tipo, o) {
+      o = o || {};
+      var q = de('contatos_resumo').select('*').eq('tipo', tipo);
+      if (!o.comArquivados) q = q.eq('arquivado', false);
+      return ok(await q.order('aberto', { ascending: false }).order('nome'));
+    },
+
+    async arquivar(id, arquivado) {
+      return ok(await de('contatos').update({ arquivado: arquivado !== false })
+        .eq('id', id).select().single());
+    },
+
+    /** Quantos lançamentos tem: com algum, só dá para arquivar. */
+    async contarLancamentos(id, tipo) {
+      var r = await de(tabelaDoTipo(tipo))
+        .select('id', { count: 'exact', head: true }).eq('contato_id', id);
+      if (r.error) throw new Error(r.error.message);
+      return r.count || 0;
+    },
+
+    /** Categoria do último lançamento com esse contato — a sugestão do formulário. */
+    async ultimaCategoria(id, tipo) {
+      var r = await de(tabelaDoTipo(tipo)).select('categoria_id')
+        .eq('contato_id', id).not('categoria_id', 'is', null)
+        .order('data', { ascending: false }).limit(1);
+      if (r.error) return null;
+      return (r.data && r.data[0] && r.data[0].categoria_id) || null;
+    },
+
+    /** Tudo o que houve com o contato, do mais novo ao mais antigo. */
+    async extrato(id, tipo) {
+      return ok(await de(tabelaDoTipo(tipo))
+        .select('*, categorias(nome, slug)')
+        .eq('contato_id', id)
+        .order('data', { ascending: false }));
+    },
+
+    /**
+     * Lançamentos antigos, ainda sem contato, cuja descrição contém o nome.
+     * Só sugere: quem liga é a pessoa, marcando um a um.
+     */
+    async sugerirVinculos(id, tipo, nome) {
+      var termo = String(nome || '').trim();
+      if (termo.length < 3) return [];
+      var buscar = async function (t) {
+        return ok(await de(tabelaDoTipo(tipo))
+          .select('id, descricao, valor, data, status')
+          .is('contato_id', null)
+          .ilike('descricao', '%' + escaparLike(t) + '%')
+          .order('data', { ascending: false })
+          .limit(60));
+      };
+      var achados = await buscar(termo);
+      // "Energia Sul" cadastrado, "Energia" nos lançamentos: sem nada pelo
+      // nome inteiro, tenta a primeira palavra — se não for genérica.
+      var primeira = termo.split(/\s+/)[0];
+      var GENERICAS = /^(cliente|fornecedor|loja|empresa|casa|escola|clinica|clínica|banco|posto|mercado|super|farmacia|farmácia|dona|seu|tia|tio|dr|dra)$/i;
+      if (!achados.length && primeira !== termo && primeira.length >= 4 && !GENERICAS.test(primeira)) {
+        achados = await buscar(primeira);
+      }
+      return achados;
+    },
+
+    async vincular(ids, id, tipo) {
+      if (!ids || !ids.length) return [];
+      return ok(await de(tabelaDoTipo(tipo)).update({ contato_id: id })
+        .in('id', ids).is('contato_id', null).select('id'));
+    },
+
+    /**
+     * Quanto foi para cada fornecedor (ou veio de cada cliente) no período,
+     * pela data de competência do lançamento. Cancelados ficam de fora.
+     */
+    async ranking(tipo, p) {
+      var r = periodoRange(p);
+      var linhas = ok(await de(tabelaDoTipo(tipo))
+        .select('valor, contato_id, cancelado, contatos(nome)')
+        .gte('data', r.de).lte('data', r.ate));
+      var mapa = {}, total = 0;
+      (linhas || []).forEach(function (l) {
+        if (l.cancelado) return;
+        var v = Number(l.valor || 0);
+        total += v;
+        var chave = l.contato_id || '';
+        if (!mapa[chave]) mapa[chave] = { contatoId: l.contato_id, nome: l.contatos ? l.contatos.nome : null, total: 0, qtd: 0 };
+        mapa[chave].total += v;
+        mapa[chave].qtd += 1;
+      });
+      var lista = Object.keys(mapa).map(function (k) { return mapa[k]; })
+        .sort(function (a, b) { return b.total - a.total; });
+      return { total: total, lista: lista };
+    },
+  });
+
+  /* Chave Pix: descobre o tipo e diz se o formato está certo. Não consulta
+   * banco nenhum — só evita copiar um número com um dígito trocado. */
+  function digitosCpfOk(d) {
+    if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
+    for (var t = 9; t < 11; t++) {
+      var soma = 0;
+      for (var i = 0; i < t; i++) soma += Number(d[i]) * (t + 1 - i);
+      if (((soma * 10) % 11) % 10 !== Number(d[t])) return false;
+    }
+    return true;
+  }
+  function digitosCnpjOk(d) {
+    if (d.length !== 14 || /^(\d)\1+$/.test(d)) return false;
+    var pesos = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    for (var t = 12; t < 14; t++) {
+      var soma = 0;
+      for (var i = 0; i < t; i++) soma += Number(d[i]) * pesos[i + 13 - t];
+      var dv = soma % 11 < 2 ? 0 : 11 - (soma % 11);
+      if (dv !== Number(d[t])) return false;
+    }
+    return true;
+  }
+  var pix = {
+    /** { tipo, rotulo, valida, normal, aviso } — `normal` é o que se copia. */
+    analisar: function (bruta) {
+      var c = String(bruta || '').trim();
+      if (!c) return { tipo: '', rotulo: '', valida: true, normal: '', aviso: '' };
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) {
+        return { tipo: 'email', rotulo: 'E-mail', valida: true, normal: c.toLowerCase(), aviso: '' };
+      }
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c)) {
+        return { tipo: 'aleatoria', rotulo: 'Chave aleatória', valida: true, normal: c.toLowerCase(), aviso: '' };
+      }
+      var d = c.replace(/\D/g, '');
+      var soNumeros = /^[\d\s.\-\/()+]+$/.test(c);
+      if (soNumeros && d.length === 14) {
+        var cnpj = digitosCnpjOk(d);
+        return { tipo: 'cnpj', rotulo: 'CNPJ', valida: cnpj, normal: d, aviso: cnpj ? '' : 'Os dígitos do CNPJ não conferem.' };
+      }
+      if (soNumeros && d.length === 11) {
+        if (digitosCpfOk(d) && !/^\+/.test(c)) {
+          return { tipo: 'cpf', rotulo: 'CPF', valida: true, normal: d, aviso: '' };
+        }
+        // 11 dígitos que não fecham como CPF: celular com DDD.
+        if (/^\d{2}9\d{8}$/.test(d)) {
+          return { tipo: 'telefone', rotulo: 'Telefone', valida: true, normal: '+55' + d, aviso: '' };
+        }
+        return { tipo: 'cpf', rotulo: 'CPF', valida: false, normal: d, aviso: 'Os dígitos do CPF não conferem.' };
+      }
+      if (soNumeros && (d.length === 13 && d.indexOf('55') === 0)) {
+        return { tipo: 'telefone', rotulo: 'Telefone', valida: true, normal: '+' + d, aviso: '' };
+      }
+      if (soNumeros && d.length === 10) {
+        return { tipo: 'telefone', rotulo: 'Telefone', valida: true, normal: '+55' + d, aviso: '' };
+      }
+      return { tipo: 'desconhecida', rotulo: 'Chave', valida: false, normal: c,
+               aviso: 'Não parece CPF, CNPJ, e-mail, telefone nem chave aleatória.' };
+    },
+
+    async copiar(texto) {
+      try {
+        await navigator.clipboard.writeText(texto);
+        return true;
+      } catch (e) {
+        // Sem permissão de área de transferência (iOS antigo, http): o
+        // jeito velho ainda funciona dentro do toque do usuário.
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = texto; ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          var deu = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return deu;
+        } catch (e2) { return false; }
+      }
+    },
+  };
+
   /**
    * Os números do painel, calculados no banco para a tela não inventar a
    * própria conta e divergir do relatório.
@@ -947,6 +1158,8 @@
     contas: contas,
     caixaResumo: caixaResumo,
     vinculos: vinculos,
+    contatos: contatos,
+    pix: pix,
     acessos: acessos,
     aoMudar: aoMudar,
   };

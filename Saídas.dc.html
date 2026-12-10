@@ -158,6 +158,10 @@
           <span style="font-size:12px;color:var(--text-secondary);">{{ descDica }}</span>
         </div>
 
+        <sc-if value="{{ !ehRetirada }}" hint-placeholder-val="{{ true }}">
+          <x-import component-from-global-scope="CasaUI.SeletorContato" tipo="fornecedor" valor="{{ form.contato }}" ao-mudar="{{ onContatoChange }}" dica="{{ contatoDica }}" hint-size="100%,68px"></x-import>
+        </sc-if>
+
         <div style="display:flex;flex-direction:column;gap:6px;">
           <label style="font-size:13px;font-weight:600;color:var(--text-primary);">Data</label>
           <input type="date" value="{{ form.data }}" onChange="{{ onDataChange }}" style="height:var(--control-h);padding:0 14px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-body);font-size:15px;color:var(--text-primary);outline:none;"></input>
@@ -512,7 +516,8 @@ class Component extends DCLogic {
     confirmingEditScope: false,
     casaNome: '',
     erro: '',
-    form: { tipo: 'despesa', natureza: 'pro_labore', valor: 0, descricao: '', data: hojeISO(), category: '', forma: 'pix', cartao: '', carteira: '', vencimento: hojeISO(), parcelado: false, parcelas: '2', membro: '', observacao: '' },
+    form: { tipo: 'despesa', natureza: 'pro_labore', valor: 0, descricao: '', data: hojeISO(), category: '', forma: 'pix', cartao: '', carteira: '', vencimento: hojeISO(), parcelado: false, parcelas: '2', membro: '', observacao: '', contato: '' },
+    catTocada: false, contatoDica: '',
   };
 
   componentDidMount() {
@@ -584,14 +589,27 @@ class Component extends DCLogic {
         parcelado: false, parcelas: '2',
         membro: s.membros[0] ? s.membros[0].id : '',
         observacao: '',
+        contato: '',
       },
+      catTocada: false, contatoDica: '', contatoNome: '',
     });
   }
 
   /** O que a família digitou; em branco, o nome da categoria (como antes). */
   descricaoFinal(padrao) {
     const d = (this.state.form.descricao || '').trim();
-    return d || (this.catSelecionada() || {}).nome || padrao;
+    return d || this.state.contatoNome || (this.catSelecionada() || {}).nome || padrao;
+  }
+
+  /** Escolheu o fornecedor: sugere a categoria da última vez com ele. */
+  async escolherContato(id, contato) {
+    this.setState({ form: { ...this.state.form, contato: id || '' }, contatoNome: contato ? contato.nome : '', contatoDica: '' });
+    if (!id || this.state.catTocada) return;
+    const cat = await Casa.contatos.ultimaCategoria(id, 'fornecedor');
+    if (!cat || this.state.form.contato !== id || this.state.catTocada) return;
+    if (!this.state.categorias.some((c) => c.id === cat)) return;
+    const nome = (this.state.categorias.find((c) => c.id === cat) || {}).nome;
+    this.setState({ form: { ...this.state.form, category: cat }, contatoDica: 'Categoria ' + nome + ' sugerida pela última vez com ' + contato.nome + '.' });
   }
 
   catSelecionada() {
@@ -664,6 +682,7 @@ class Component extends DCLogic {
           categoriaId: f.category || null,
           membroId: f.membro || null,
           observacao: f.observacao || null,
+          contatoId: f.contato || null,
         });
       } else if (par && escopo) {
         // Edição de parcela: o valor do formulário é o total da compra,
@@ -674,6 +693,7 @@ class Component extends DCLogic {
           descricao: (f.descricao || '').trim() || null,
           categoriaId: f.category || null,
           membroId: f.membro || null,
+          contatoId: f.contato || null,
         });
       } else if (!this.state.editingId && this.podeParcelar() && f.parcelado) {
         if (f.forma === 'credito' && !f.cartao) throw new Error('Escolha um cartão.');
@@ -689,6 +709,7 @@ class Component extends DCLogic {
           categoriaId: f.category || null,
           membroId: f.membro || null,
           observacao: f.observacao || null,
+          contatoId: f.contato || null,
         });
       } else {
         if (f.forma === 'boleto' && !f.vencimento) throw new Error('Informe o vencimento do boleto.');
@@ -718,6 +739,7 @@ class Component extends DCLogic {
           carteira_id: f.forma === 'vr' ? f.carteira : null,
           vencimento: f.forma === 'boleto' ? f.vencimento : null,
           observacao: f.observacao || null,
+          contato_id: f.contato || null,
         };
         if (this.state.editingId) await Casa.saidas.atualizar(this.state.editingId, dados);
         else await Casa.saidas.criar(dados);
@@ -752,7 +774,9 @@ class Component extends DCLogic {
         parcelas: String(entry.parcela_total || 2),
         membro: entry.membro_id || '',
         observacao: entry.observacao || '',
+        contato: entry.contato_id || '',
       },
+      catTocada: true, contatoDica: '', contatoNome: entry.contatos ? entry.contatos.nome : '',
     });
   }
 
@@ -847,7 +871,7 @@ class Component extends DCLogic {
       const cat = await Casa.categorias.garantir(nome, 'saida');
       this.setState({ newCatOpen: false, newCatName: '' });
       await this.carregar();
-      this.setForm({ category: cat.id });
+      this.setState({ form: { ...this.state.form, category: cat.id }, catTocada: true, contatoDica: '' });
     } catch (e) {
       this.setState({ erro: e.message });
     }
@@ -868,7 +892,7 @@ class Component extends DCLogic {
     }
     return CasaUI.casaBusca(s.busca, [
       e.descricao, e.categorias && e.categorias.nome, e.membros && e.membros.nome,
-      e.cartoes && e.cartoes.nome, e.observacao, formatBRL(Number(e.valor)), String(e.valor),
+      e.cartoes && e.cartoes.nome, e.contatos && e.contatos.nome, e.observacao, formatBRL(Number(e.valor)), String(e.valor),
     ]);
   }
 
@@ -925,7 +949,7 @@ class Component extends DCLogic {
       chipKey: Casa.categorias.chipKey(c),
       label: c.nome,
       isSelected: f.category === c.id,
-      onSelect: () => this.setForm({ category: c.id }),
+      onSelect: () => this.setState({ form: { ...this.state.form, category: c.id }, catTocada: true, contatoDica: '' }),
     }));
 
     const selectedCat = this.catSelecionada();
@@ -1055,6 +1079,7 @@ class Component extends DCLogic {
             observacao: e.observacao || '',
             descricao: e.descricao || (e.categorias && e.categorias.nome) || 'Gasto',
             detalhe: [
+              e.contatos && e.contatos.nome && e.contatos.nome !== e.descricao ? e.contatos.nome : '',
               forma ? (e.forma_pagamento === 'credito' && e.cartoes ? e.cartoes.nome : (e.forma_pagamento === 'vr' && e.carteiras ? e.carteiras.nome : forma.label)) : '',
               nomeMembro,
             ].filter(Boolean).join(' · '),
@@ -1167,7 +1192,9 @@ class Component extends DCLogic {
             : 'Entra sozinho no Pessoal como uma entrada do mesmo valor e data, ligada a esta saída.'),
       rotuloMembro: ehRetirada ? 'Sócio que recebe' : 'Membro da família',
       descPlaceholder: ehRetirada ? 'Ex.: Pró-labore de dezembro' : 'Ex.: Aluguel, mercado do mês, conta de luz',
-      descDica: ehRetirada ? 'Em branco, fica o tipo de retirada.' : 'Em branco, fica o nome da categoria.',
+      descDica: ehRetirada ? 'Em branco, fica o tipo de retirada.' : 'Em branco, fica o nome do fornecedor ou da categoria.',
+      contatoDica: s.contatoDica,
+      onContatoChange: (id, c) => this.escolherContato(id, c),
       form: f,
       allCategories,
       newCatOpen: s.newCatOpen, newCatName: s.newCatName,

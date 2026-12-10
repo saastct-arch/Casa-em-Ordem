@@ -152,6 +152,10 @@
           </div>
 
           <sc-if value="{{ isNormal }}" hint-placeholder-val="{{ true }}">
+            <x-import component-from-global-scope="CasaUI.SeletorContato" tipo="cliente" rotulo="{{ rotuloCliente }}" valor="{{ form.contato }}" ao-mudar="{{ onContatoChange }}" dica="{{ contatoDica }}" hint-size="100%,68px"></x-import>
+          </sc-if>
+
+          <sc-if value="{{ isNormal }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;flex-direction:column;gap:8px;">
               <label style="font-size:13px;font-weight:600;color:var(--text-primary);">Categoria</label>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -289,6 +293,9 @@
                         <sc-if value="{{ item.statusTexto }}" hint-placeholder-val="{{ false }}">
                           <span>{{ item.statusTexto }}</span>
                         </sc-if>
+                        <sc-if value="{{ item.contatoLabel }}" hint-placeholder-val="{{ false }}">
+                          <span>{{ item.contatoLabel }}</span>
+                        </sc-if>
                         <sc-if value="{{ item.membroLabel }}" hint-placeholder-val="{{ false }}">
                           <span>{{ item.membroLabel }}</span>
                         </sc-if>
@@ -394,7 +401,8 @@ class Component extends DCLogic {
     // Receber é o espelho de pagar: a obrigação existe antes do dinheiro.
     baixaId: null, baixaValor: '', baixaData: '',
     hoje: hojeISO(),
-    form: { valor: 0, descricao: '', data: hojeISO(), tipo: 'normal', categoria: '', membro: '', cofrinho: '', carteira: '', aReceber: false, vencimento: hojeISO() },
+    form: { valor: 0, descricao: '', data: hojeISO(), tipo: 'normal', categoria: '', membro: '', cofrinho: '', carteira: '', aReceber: false, vencimento: hojeISO(), contato: '' },
+    catTocada: false, contatoDica: '', contatoNome: '',
   };
 
   componentDidMount() {
@@ -458,7 +466,7 @@ class Component extends DCLogic {
       const c = await Casa.categorias.garantir(nome, 'entrada');
       const categorias = this.state.categorias.some(x => x.id === c.id)
         ? this.state.categorias : this.state.categorias.concat([c]);
-      this.setState({ categorias, novaCatAberta: false, novaCatNome: '', form: { ...this.state.form, categoria: c.id } });
+      this.setState({ categorias, novaCatAberta: false, novaCatNome: '', catTocada: true, contatoDica: '', form: { ...this.state.form, categoria: c.id } });
     } catch (e) { this.setState({ erro: e.message }); }
   }
 
@@ -481,7 +489,7 @@ class Component extends DCLogic {
         : e.categoria_id !== s.filtroCategoria) return false;
     }
     return CasaUI.casaBusca(s.busca, [
-      e.descricao, e.categorias && e.categorias.nome, e.membros && e.membros.nome,
+      e.descricao, e.categorias && e.categorias.nome, e.membros && e.membros.nome, e.contatos && e.contatos.nome,
       e.carteiras && e.carteiras.nome, e.cofrinhos && e.cofrinhos.nome, e.observacao,
       formatBRL(Number(e.valor)), String(e.valor),
     ]);
@@ -516,6 +524,17 @@ class Component extends DCLogic {
     this.setState({ formOpen: false, editingId: null });
   }
   setForm(patch) { this.setState({ form: { ...this.state.form, ...patch } }); }
+
+  /** Escolheu o cliente: sugere a categoria da última vez com ele. */
+  async escolherContato(id, contato) {
+    this.setState({ form: { ...this.state.form, contato: id || '' }, contatoNome: contato ? contato.nome : '', contatoDica: '' });
+    if (!id || this.state.catTocada) return;
+    const cat = await Casa.contatos.ultimaCategoria(id, 'cliente');
+    if (!cat || this.state.form.contato !== id || this.state.catTocada) return;
+    const c = this.state.categorias.find((x) => x.id === cat);
+    if (!c) return;
+    this.setState({ form: { ...this.state.form, categoria: cat }, contatoDica: 'Categoria ' + c.nome + ' sugerida pela última vez com ' + contato.nome + '.' });
+  }
 
   async save() {
     const f = this.state.form;
@@ -552,12 +571,13 @@ class Component extends DCLogic {
            entra no caixa quando alguém der baixa. Quem faz essa distinção
            é o `vencimento`, igual ao lado das saídas. */
         const dados = {
-          descricao: (f.descricao || '').trim() || this.nomeCategoria(f.categoria) || 'Entrada',
+          descricao: (f.descricao || '').trim() || (f.contato && this.state.contatoNome) || this.nomeCategoria(f.categoria) || 'Entrada',
           valor: f.valor, data: f.data,
           vencimento: f.aReceber ? (f.vencimento || f.data) : null,
           categoria_id: f.categoria || null,
           membro_id: f.membro || null,
           tipo: 'normal', cofrinho_id: null, carteira_id: null,
+          contato_id: f.contato || null,
         };
         if (this.state.editingId) await Casa.entradas.atualizar(this.state.editingId, dados);
         else await Casa.entradas.criar(dados);
@@ -565,7 +585,8 @@ class Component extends DCLogic {
 
       this.setState({
         formOpen: false, editingId: null, erro: '',
-        form: { valor: 0, descricao: '', data: f.data, tipo: 'normal', categoria: f.categoria, membro: f.membro, cofrinho: f.cofrinho, carteira: f.carteira, aReceber: false, vencimento: f.vencimento || hojeISO() },
+        form: { valor: 0, descricao: '', data: f.data, tipo: 'normal', categoria: f.categoria, membro: f.membro, cofrinho: f.cofrinho, carteira: f.carteira, aReceber: false, vencimento: f.vencimento || hojeISO(), contato: '' },
+        catTocada: false, contatoDica: '', contatoNome: '',
       });
       await this.carregar();
     } catch (e) {
@@ -630,7 +651,9 @@ class Component extends DCLogic {
         carteira: entry.carteira_id || (this.state.carteiras[0] ? this.state.carteiras[0].id : ''),
         aReceber: !!entry.vencimento,
         vencimento: entry.vencimento || entry.data,
+        contato: entry.contato_id || '',
       },
+      catTocada: true, contatoDica: '', contatoNome: entry.contatos ? entry.contatos.nome : '',
     });
   }
 
@@ -716,6 +739,7 @@ class Component extends DCLogic {
           onCancelarBaixa: () => this.fecharBaixa(),
           onDesfazer: () => this.desfazerBaixa(e),
           membroLabel: (e.membros && e.membros.nome) || '',
+          contatoLabel: e.contatos && e.contatos.nome && e.contatos.nome !== e.descricao ? e.contatos.nome : '',
           observacao: e.observacao || '',
           isResgate,
           amountFormatted: formatBRL(Number(e.valor)),
@@ -747,7 +771,7 @@ class Component extends DCLogic {
       const active = form.categoria === c.id;
       return {
         label: c.nome,
-        onSelect: () => this.setForm({ categoria: c.id }),
+        onSelect: () => this.setState({ form: { ...this.state.form, categoria: c.id }, catTocada: true, contatoDica: '' }),
         pillStyle: {
           height: 36, padding: '0 16px', borderRadius: 'var(--radius-pill)', cursor: 'pointer',
           border: active ? '1px solid var(--color-primary)' : '1px solid transparent',
@@ -840,6 +864,9 @@ class Component extends DCLogic {
       onNovaCatNome: (ev) => this.setState({ novaCatNome: ev.target.value }),
       onCriarNovaCat: () => this.criarCategoria(),
       descricaoDica: ehPJ ? 'Ex.: Projeto cliente Alfa, nota 123' : 'Ex.: Salário da Ana, freela, reembolso',
+      rotuloCliente: ehPJ ? 'Cliente (opcional)' : 'De quem veio (opcional)',
+      contatoDica: st.contatoDica,
+      onContatoChange: (id, c) => this.escolherContato(id, c),
       onDescricaoChange: (ev) => this.setForm({ descricao: ev.target.value }),
       busca: st.busca,
       onBusca: (ev) => this.setState({ busca: ev.target.value }),

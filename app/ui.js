@@ -775,7 +775,248 @@
     if (Math.abs(pct) < 1) return 'igual a ' + nome;
     return Math.round(Math.abs(pct)) + '% a ' + (pct > 0 ? 'mais' : 'menos') + ' que ' + nome;
   }
+  // ================================================ seletor de contato
+  /* Fornecedor (nas saídas) ou cliente (nas entradas). Digita, escolhe da
+   * lista; se o nome não existe, cadastra ali mesmo, sem sair do
+   * lançamento. Opcional: em branco, o lançamento fica sem contato.
+   *   tipo: 'fornecedor' | 'cliente'
+   *   valor: id escolhido ('' ou null para nenhum)
+   *   aoMudar(id, contato)
+   */
+  function SeletorContato(props) {
+    var React = R();
+    var tipo = props.tipo === 'cliente' ? 'cliente' : 'fornecedor';
+    var pLista = React.useState([]); var lista = pLista[0], setLista = pLista[1];
+    var pTexto = React.useState(''); var texto = pTexto[0], setTexto = pTexto[1];
+    var pAberto = React.useState(false); var aberto = pAberto[0], setAberto = pAberto[1];
+    var pCriando = React.useState(false); var criando = pCriando[0], setCriando = pCriando[1];
+    var pErro = React.useState(''); var erro = pErro[0], setErro = pErro[1];
+    var pAtivo = React.useState(0); var ativo = pAtivo[0], setAtivo = pAtivo[1];
+
+    React.useEffect(function () {
+      var vivo = true;
+      function carregar() {
+        if (!window.Casa || !window.Casa.contatos) return;
+        window.Casa.contatos.listar({ tipo: tipo }).then(function (l) { if (vivo) setLista(l || []); }).catch(function () {});
+      }
+      carregar();
+      var parar = window.Casa && window.Casa.aoMudar ? window.Casa.aoMudar(['contatos'], carregar) : null;
+      return function () { vivo = false; if (parar) parar(); };
+    }, [tipo]);
+
+    var escolhido = props.valor ? lista.find(function (c) { return c.id === props.valor; }) : null;
+    var termo = normalizar(texto.trim());
+    var ativos = lista.filter(function (c) { return !c.arquivado; });
+    var opcoes = (termo ? ativos.filter(function (c) { return normalizar(c.nome).indexOf(termo) >= 0; }) : ativos).slice(0, 8);
+    var exato = termo && ativos.some(function (c) { return normalizar(c.nome) === termo; });
+    var podeCriar = !!termo && !exato;
+    var total = opcoes.length + (podeCriar ? 1 : 0);
+    var nomeTipo = tipo === 'cliente' ? 'cliente' : 'fornecedor';
+
+    function escolher(c) {
+      setTexto(''); setAberto(false); setErro('');
+      if (props.aoMudar) props.aoMudar(c ? c.id : '', c || null);
+    }
+    function criar() {
+      var nome = texto.trim().replace(/\s+/g, ' ');
+      if (!nome || criando) return;
+      setCriando(true); setErro('');
+      window.Casa.contatos.criar({ tipo: tipo, nome: nome }).then(function (c) {
+        setLista(function (l) { return l.concat([c]).sort(function (a, b) { return a.nome.localeCompare(b.nome); }); });
+        setCriando(false);
+        escolher(c);
+      }).catch(function (e) { setCriando(false); setErro(e.message); });
+    }
+    function aoTeclar(e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setAberto(true); setAtivo(Math.min(total - 1, ativo + 1)); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setAtivo(Math.max(0, ativo - 1)); }
+      else if (e.key === 'Enter') {
+        if (!aberto || !total) return;
+        e.preventDefault();
+        if (ativo < opcoes.length) escolher(opcoes[ativo]); else criar();
+      } else if (e.key === 'Escape') { setAberto(false); }
+    }
+
+    var estiloCampo = {
+      width: '100%', boxSizing: 'border-box', height: 'var(--control-h)', padding: '0 14px',
+      border: '1px solid var(--border-strong)', borderRadius: 'var(--radius-control)',
+      background: 'var(--surface-card)', fontFamily: 'var(--font-body)', fontSize: 15,
+      color: 'var(--text-primary)', outline: 'none',
+    };
+    var rotulo = h('label', { key: 'r', style: { fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' } },
+      props.rotulo || (tipo === 'cliente' ? 'Cliente (opcional)' : 'Fornecedor (opcional)'));
+
+    if (escolhido) {
+      var pix = escolhido.chave_pix && window.Casa.pix ? window.Casa.pix.analisar(escolhido.chave_pix) : null;
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+        rotulo,
+        h('div', { key: 'c', style: Object.assign({}, estiloCampo, { display: 'flex', alignItems: 'center', gap: 10, padding: '0 6px 0 14px' }) },
+          h('span', { key: 'n', style: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 600 } }, escolhido.nome),
+          pix ? h('span', { key: 'p', style: { fontSize: 12, color: 'var(--text-secondary)', whiteSpace: 'nowrap' } }, 'Pix ' + pix.rotulo) : null,
+          h('button', {
+            key: 'x', type: 'button', onClick: function () { escolher(null); },
+            style: { height: 32, padding: '0 10px', border: 'none', borderRadius: 'var(--radius-control)', background: 'var(--surface-sunken)', color: 'var(--text-secondary)', fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, cursor: 'pointer' },
+          }, 'Trocar')
+        ),
+        props.dica ? h('span', { key: 'd', style: { fontSize: 12, color: 'var(--text-secondary)' } }, props.dica) : null
+      );
+    }
+
+    var itemEstilo = function (i) {
+      return {
+        display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left',
+        padding: '10px 14px', border: 'none', cursor: 'pointer',
+        background: i === ativo ? 'var(--surface-sunken)' : 'transparent',
+        fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--text-primary)',
+      };
+    };
+    var menu = aberto && total ? h('div', {
+      key: 'm', role: 'listbox',
+      style: {
+        position: 'absolute', left: 0, right: 0, top: '100%', marginTop: 4, zIndex: 5,
+        background: 'var(--surface-card)', border: '1px solid var(--border-strong)',
+        borderRadius: 'var(--radius-control)', boxShadow: '0 8px 24px rgba(0,0,0,.12)',
+        maxHeight: 280, overflowY: 'auto', padding: '4px 0',
+      },
+    },
+      opcoes.map(function (c, i) {
+        return h('button', {
+          key: c.id, type: 'button', role: 'option', 'aria-selected': i === ativo,
+          onMouseDown: function (e) { e.preventDefault(); escolher(c); },
+          onMouseEnter: function () { setAtivo(i); },
+          style: itemEstilo(i),
+        }, c.nome);
+      }),
+      podeCriar ? h('button', {
+        key: 'novo', type: 'button',
+        onMouseDown: function (e) { e.preventDefault(); criar(); },
+        onMouseEnter: function () { setAtivo(opcoes.length); },
+        style: Object.assign(itemEstilo(opcoes.length), { color: 'var(--color-primary)', fontWeight: 600, borderTop: opcoes.length ? '1px solid var(--border-default)' : 'none' }),
+      }, criando ? 'Cadastrando…' : '+ Cadastrar "' + texto.trim() + '" como ' + nomeTipo) : null
+    ) : null;
+
+    return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+      rotulo,
+      h('div', { key: 'w', style: { position: 'relative' } },
+        h('input', {
+          key: 'i', type: 'text', value: texto, autoComplete: 'off', maxLength: 120,
+          placeholder: tipo === 'cliente' ? 'Quem pagou? Digite para buscar ou cadastrar' : 'Para quem? Digite para buscar ou cadastrar',
+          onChange: function (e) { setTexto(e.target.value); setAberto(true); setAtivo(0); setErro(''); },
+          onFocus: function () { setAberto(true); },
+          onBlur: function () { setTimeout(function () { setAberto(false); }, 120); },
+          onKeyDown: aoTeclar,
+          style: estiloCampo,
+        }),
+        menu
+      ),
+      erro ? h('span', { key: 'e', style: { fontSize: 12, fontWeight: 600, color: 'var(--color-alert)' } }, erro) : null
+    );
+  }
+
+  // =================================== a pagar / a receber por contato
+  /* O card do Resumo: quanto está em aberto com cada fornecedor (ou cada
+   * cliente), o vencido em destaque, e a chave Pix a um toque. Busca os
+   * próprios dados — os números vêm da view `contatos_resumo`, com as
+   * mesmas regras do total "A pagar" do painel. */
+  function ContasPorContato(props) {
+    var React = R();
+    var tipo = props.tipo === 'cliente' ? 'cliente' : 'fornecedor';
+    var limite = Number(props.limite) || 5;
+    var p1 = React.useState(null); var lista = p1[0], setLista = p1[1];
+    var p2 = React.useState(null); var copiado = p2[0], setCopiado = p2[1];
+    garantirCss();
+
+    React.useEffect(function () {
+      var vivo = true;
+      function carregar() {
+        if (!window.Casa || !window.Casa.contatos) return;
+        window.Casa.contatos.resumo(tipo).then(function (l) { if (vivo) setLista(l || []); })
+          .catch(function () { if (vivo) setLista([]); });
+      }
+      carregar();
+      var parar = window.Casa && window.Casa.aoMudar ? window.Casa.aoMudar(['contatos', 'saidas', 'entradas'], carregar) : null;
+      return function () { vivo = false; if (parar) parar(); };
+    }, [tipo]);
+
+    function ir(id) { window.location.href = encodeURI('Contatos.dc.html') + '?tipo=' + tipo + (id ? '&id=' + encodeURIComponent(id) : ''); }
+    var link = function (texto) {
+      return h('button', {
+        key: 'lk', type: 'button', onClick: function () { ir(null); },
+        style: { alignSelf: 'flex-start', marginTop: 8, border: 'none', background: 'none', padding: 0, color: 'var(--emerald-800)', fontWeight: 600, fontSize: 13, cursor: 'pointer', fontFamily: 'var(--font-body)' },
+      }, texto);
+    };
+    var txt = function (t) { return h('span', { key: 't', style: { fontSize: 'var(--fs-small)', color: 'var(--text-secondary)' } }, t); };
+
+    if (lista === null) return h(Carregando, { linhas: 3 });
+    // Quem está atrasado vem primeiro; depois, o maior valor.
+    var abertos = lista.filter(function (c) { return Number(c.aberto) > 0; }).sort(function (a, b) {
+      var va = Number(a.vencido) > 0 ? 1 : 0, vb = Number(b.vencido) > 0 ? 1 : 0;
+      return vb - va || Number(b.aberto) - Number(a.aberto);
+    });
+    var ehCli = tipo === 'cliente';
+    if (!lista.length) {
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+        txt(ehCli ? 'Cadastre seus clientes para ver aqui quanto cada um deve.' : 'Cadastre seus fornecedores para ver aqui quanto você deve a cada um.'),
+        link(ehCli ? 'Cadastrar clientes' : 'Cadastrar fornecedores'));
+    }
+    if (!abertos.length) {
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+        txt(ehCli ? 'Nenhum cliente com valor a receber.' : 'Nada em aberto com seus fornecedores.'),
+        link('Ver ' + (ehCli ? 'clientes' : 'fornecedores')));
+    }
+    var total = abertos.reduce(function (t, c) { return t + Number(c.aberto); }, 0);
+    var mostrados = abertos.slice(0, limite);
+    var resto = abertos.length - mostrados.length;
+
+    function copiar(c, e) {
+      e.stopPropagation();
+      var chave = window.Casa.pix.analisar(c.chave_pix).normal;
+      window.Casa.pix.copiar(chave).then(function (deu) {
+        if (!deu) return;
+        setCopiado(c.id);
+        setTimeout(function () { setCopiado(function (x) { return x === c.id ? null : x; }); }, 2000);
+      });
+    }
+
+    var agora = new Date();
+    var hojeIso = agora.getFullYear() + '-' + String(agora.getMonth() + 1).padStart(2, '0') + '-' + String(agora.getDate()).padStart(2, '0');
+    var linhas = mostrados.map(function (c, i) {
+      var vencido = Number(c.vencido) || 0;
+      var sub = vencido > 0 ? brl(vencido) + ' vencido'
+        : (c.proximo_vencimento ? (c.proximo_vencimento === hojeIso ? 'vence hoje' : 'vence ' + dataCurta(c.proximo_vencimento)) : c.qtd_aberto + ' ' + plural(c.qtd_aberto, 'conta', 'contas'));
+      if (vencido > 0 && c.qtd_aberto > 1) sub += ' · ' + c.qtd_aberto + ' contas';
+      return h('div', {
+        key: c.id, role: 'button', tabIndex: 0,
+        onClick: function () { ir(c.id); },
+        onKeyDown: function (e) { if (e.key === 'Enter') ir(c.id); },
+        style: { display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderTop: i ? '1px solid var(--border-default)' : 'none', cursor: 'pointer' },
+      },
+        h('div', { key: 'a', style: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 } },
+          h('span', { key: 'n', style: { fontWeight: 600, fontSize: 14, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, c.nome),
+          h('span', { key: 's', style: { fontSize: 12, color: vencido > 0 ? 'var(--color-alert)' : 'var(--text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, sub)
+        ),
+        c.chave_pix && !ehCli ? h('button', {
+          key: 'p', type: 'button', onClick: function (e) { copiar(c, e); },
+          style: { height: 28, padding: '0 10px', borderRadius: 'var(--radius-pill)', border: '1px solid ' + (copiado === c.id ? 'var(--color-success)' : 'var(--border-strong)'), background: 'var(--surface-card)', color: copiado === c.id ? 'var(--color-success)' : 'var(--text-primary)', fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 },
+        }, copiado === c.id ? 'Copiado!' : 'Copiar Pix') : null,
+        h('span', { key: 'v', className: 'num', style: { fontWeight: 600, fontSize: 14, whiteSpace: 'nowrap', color: vencido > 0 ? 'var(--color-alert)' : 'var(--text-primary)', minWidth: 88, textAlign: 'right' } }, brl(c.aberto))
+      );
+    });
+
+    return h('div', { style: { display: 'flex', flexDirection: 'column' } },
+      linhas,
+      h('div', { key: 'tot', style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', paddingTop: 10, marginTop: 2, borderTop: '1px solid var(--border-strong)' } },
+        h('span', { key: 'r', style: { fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)' } },
+          'Total' + (resto > 0 ? ' (mais ' + resto + ' ' + plural(resto, ehCli ? 'cliente' : 'fornecedor', ehCli ? 'clientes' : 'fornecedores') + ')' : '')),
+        h('span', { key: 'v', className: 'num', style: { fontWeight: 700, fontSize: 15 } }, brl(total))
+      ),
+      link(ehCli ? 'Ver todos os clientes' : 'Ver todos os fornecedores')
+    );
+  }
+
   window.CasaUI = {
+    ContasPorContato: ContasPorContato,
+    SeletorContato: SeletorContato,
     CATEGORICA: CATEGORICA,
     SEQUENCIAL: SEQUENCIAL,
     DIVERGENTE: DIVERGENTE,

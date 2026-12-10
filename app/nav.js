@@ -60,6 +60,7 @@
       { id: 'futuro',     label: 'Futuro',     icon: 'piggy-bank',       pagina: 'Futuro.dc.html' },
       { id: 'faturas',    label: 'Faturas',    icon: 'receipt-text',     pagina: 'Faturas.dc.html' },
       { id: 'beneficios', label: 'Benefícios', icon: 'wallet',           pagina: 'Benefícios.dc.html' },
+      { id: 'contatos',   label: 'Contatos',   icon: 'user-round',       pagina: 'Contatos.dc.html' },
     ],
     pj: [
       { id: 'painel',     label: 'Painel',      icon: 'layout-dashboard', pagina: 'Empresa.dc.html' },
@@ -67,6 +68,7 @@
       { id: 'saidas',     label: 'Despesas',    icon: 'arrow-up-right',   pagina: 'Saídas.dc.html' },
       { id: 'faturas',    label: 'Cartões',     icon: 'receipt-text',     pagina: 'Faturas.dc.html' },
       { id: 'dividas',    label: 'Empréstimos', icon: 'hand-coins',       pagina: 'Dívidas.dc.html' },
+      { id: 'contatos',   label: 'Contatos',    icon: 'user-round',       pagina: 'Contatos.dc.html' },
     ],
   };
 
@@ -534,6 +536,7 @@
     'sair': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
     'mais': '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
     'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    'user-round': '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
     'troca': '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
   };
   function svg(nome, tam) {
@@ -606,7 +609,7 @@
     return x === y;
   }
 
-  var barraEl = null, folhaEl = null, fabEl = null, acao = null;
+  var barraEl = null, folhaEl = null, fabEl = null;
 
   function montarBarra() {
     var pag = paginaAtual();
@@ -619,6 +622,12 @@
     var resto = itens.slice(4);
 
     if (barraEl) barraEl.remove();
+    /* O runtime pode carregar este arquivo duas vezes (cabeçalho e
+       helmet). Cada cópia montava a própria barra e o próprio botão +, e
+       a tela que trocava a ação depois do carregamento ficava com dois
+       botões empilhados. Agora há uma barra só, e o botão + e a ação dele
+       são compartilhados entre as cópias (window.__casaAcao). */
+    Array.prototype.forEach.call(document.querySelectorAll('body > .casa-barra'), function (el) { el.remove(); });
     barraEl = document.createElement('nav');
     barraEl.className = 'casa-barra';
     barraEl.setAttribute('aria-label', 'Navegação principal');
@@ -632,12 +641,13 @@
     barraEl.querySelector('[data-mais]').addEventListener('click', function () { abrirFolha(resto); });
     document.body.appendChild(barraEl);
 
+    if (!fabEl) fabEl = document.querySelector('body > .casa-fab');
     if (!fabEl) {
       fabEl = document.createElement('button');
       fabEl.type = 'button';
       fabEl.className = 'casa-fab casa-foco';
       fabEl.hidden = true;
-      fabEl.addEventListener('click', function () { if (acao && acao.aoTocar) acao.aoTocar(); });
+      fabEl.addEventListener('click', function () { var a = window.__casaAcao; if (a && a.aoTocar) a.aoTocar(); });
       document.body.appendChild(fabEl);
     }
     desenharFab();
@@ -680,7 +690,9 @@
   }
 
   function desenharFab() {
+    if (!fabEl) fabEl = document.querySelector('body > .casa-fab');
     if (!fabEl) return;
+    var acao = window.__casaAcao || null;
     if (!acao) { fabEl.hidden = true; return; }
     fabEl.hidden = false;
     fabEl.setAttribute('aria-label', acao.rotulo);
@@ -690,7 +702,7 @@
   /** A tela diz qual é a ação principal dela ("Novo gasto"); no celular
    *  ela vira o botão flutuante, sempre ao alcance. `null` remove. */
   function acaoPrincipal(o) {
-    acao = o && o.aoTocar ? { rotulo: o.rotulo || 'Novo', aoTocar: o.aoTocar } : null;
+    window.__casaAcao = o && o.aoTocar ? { rotulo: o.rotulo || 'Novo', aoTocar: o.aoTocar } : null;
     desenharFab();
   }
 

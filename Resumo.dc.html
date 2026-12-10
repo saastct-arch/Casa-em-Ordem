@@ -167,6 +167,15 @@
         </x-import>
       </div>
 
+      <div style="display:grid;grid-template-columns:{{ colunasPar }};gap:16px;align-items:start;">
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="A pagar por fornecedor" subtitle="O que está em aberto com cada um" hint-size="100%,auto">
+          <x-import component-from-global-scope="CasaUI.ContasPorContato" tipo="fornecedor" hint-size="100%,200px"></x-import>
+        </x-import>
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="A receber por cliente" subtitle="Quanto cada um ainda deve" hint-size="100%,auto">
+          <x-import component-from-global-scope="CasaUI.ContasPorContato" tipo="cliente" hint-size="100%,200px"></x-import>
+        </x-import>
+      </div>
+
       <!-- Duas colunas independentes em vez de grade por linha: um cartão
            baixo não deixa buraco até a linha seguinte, e o último de cada
            coluna estica para as duas terminarem juntas. -->

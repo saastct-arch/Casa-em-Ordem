@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contatos · Casa em Ordem</title>
+<meta name="description" content="O controle financeiro da família, em um lugar só.">
+<meta name="theme-color" content="#0E6E5B">
+<link rel="canonical" href="https://casa-em-ordem-psi.vercel.app/Contatos.dc.html">
+
+<!-- marca e compartilhamento -->
+<link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48">
+<link rel="shortcut icon" href="/favicon.ico?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Casa em Ordem">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Casa em Ordem">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Contatos · Casa em Ordem">
+<meta property="og:description" content="O controle financeiro da família, em um lugar só.">
+<meta property="og:url" content="https://casa-em-ordem-psi.vercel.app/Contatos.dc.html">
+<meta property="og:image" content="https://casa-em-ordem-psi.vercel.app/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Casa em Ordem — o controle financeiro da família, em um lugar só">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Contatos · Casa em Ordem">
+<meta name="twitter:description" content="O controle financeiro da família, em um lugar só.">
+<meta name="twitter:image" content="https://casa-em-ordem-psi.vercel.app/og-image.png">
+
+<script src="./app/guard.js"></script>
+<!-- desempenho: fontes e o filtro de período começam a baixar junto com a
+     página (antes só eram descobertos depois do CSS e do primeiro render), e o
+     React vem do próprio site — o runtime pula o CDN quando ele já está
+     carregado, e são os mesmos arquivos que ele pediria (mesmo hash SRI). -->
+<link rel="preload" href="app/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./app/tema.css">
+<link rel="preload" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/assets/fonts/Fraunces-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<script src="./app/vendor/react.production.min.js"></script>
+<script src="./app/vendor/react-dom.production.min.js"></script>
+<script src="./support.js"></script>
+<script src="./app/vendor/supabase.umd.js"></script>
+<script src="./app/casa.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/tokens/effects.css">
+  <link rel="stylesheet" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/tokens/base.css">
+  <link rel="stylesheet" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/styles.css">
+  <script src="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/_ds_bundle.js"></script>
+  <script src="./app/nav.js"></script>
+  <script src="./app/ui.js"></script>
+  <style>
+  <style>
+    body{margin:0;}
+    a{color:var(--color-primary);} a:hover{color:var(--color-primary-hover);}
+    .ct-abas{display:inline-flex;gap:4px;padding:4px;border-radius:var(--radius-control);background:var(--surface-sunken);align-self:flex-start;}
+    .ct-aba{height:36px;padding:0 16px;border:none;border-radius:calc(var(--radius-control) - 2px);background:transparent;font-family:var(--font-body);font-size:14px;font-weight:600;color:var(--text-secondary);cursor:pointer;}
+    .ct-aba[aria-pressed="true"]{background:var(--surface-card);color:var(--text-primary);box-shadow:0 1px 2px rgba(0,0,0,.08);}
+    .ct-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+    @media (max-width:640px){.ct-kpis{grid-template-columns:1fr 1fr;}.ct-kpi-cheio{grid-column:1/-1;}}
+    @media (max-width:640px){.ct-valor-col{min-width:0 !important;}}
+    .ct-linha{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--border-default);cursor:pointer;}
+    .ct-linha:last-child{border-bottom:none;}
+    .ct-linha:hover{background:var(--surface-sunken);}
+    .ct-nome{font-weight:600;font-size:15px;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .ct-sub{font-size:12px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .ct-valor{font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-weight:600;font-size:15px;text-align:right;white-space:nowrap;}
+    .ct-pix{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--surface-card);font-family:var(--font-body);font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;white-space:nowrap;flex-shrink:0;}
+    .ct-pix:hover{border-color:var(--color-primary);color:var(--color-primary);}
+    .ct-pix[data-ok="1"]{border-color:var(--color-success);color:var(--color-success);}
+    .ct-chips{display:flex;gap:6px;flex-wrap:wrap;}
+    .ct-chip{height:30px;padding:0 12px;border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--surface-card);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-secondary);cursor:pointer;}
+    .ct-chip[aria-pressed="true"]{background:var(--color-primary);border-color:var(--color-primary);color:#fff;}
+    .ct-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+    .ct-stat{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:var(--radius-control);background:var(--surface-sunken);min-width:0;}
+    .ct-stat-r,.ct-stat-n{font-size:12px;color:var(--text-secondary);}
+    .ct-stat-v{font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-size:18px !important;line-height:1.3;font-weight:600;color:var(--text-primary);}
+    .ct-mini{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-default);font-size:14px;}
+    .ct-mini:last-child{border-bottom:none;}
+    .ct-sec{font-size:13px;font-weight:700;color:var(--text-primary);margin-top:6px;}
+    .ct-aviso{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--radius-control);font-size:13px;line-height:1.4;}
+    .ct-busca{height:40px;padding:0 14px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-body);font-size:15px;color:var(--text-primary);outline:none;width:100%;box-sizing:border-box;}
+  </style>
+</helmet>
+
+<div style="display:flex;min-height:100vh;background:var(--bg-app);font-family:var(--font-body);">
+  <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Sidebar" active="contatos" on-select="{{ onNavigate }}" hint-size="248px,100%" style="position:sticky;top:0;height:100vh;"></x-import>
+  </sc-if>
+
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+    <div style="flex:1;width:100%;max-width:var(--content-max);margin:0 auto;box-sizing:border-box;padding:{{ contentPadding }};display:flex;flex-direction:column;gap:18px;">
+
+      <div style="display:flex;align-items:center;gap:10px;">
+        <sc-if value="{{ !isDesktop }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.MenuButton" on-click="{{ onAbrirMenu }}" hint-size="40px,40px"></x-import></sc-if>
+        <x-import style="flex:1;" component-from-global-scope="CasaEmOrdemDesignSystem_c16053.AppHeader" eyebrow="{{ casaNome }}" title="Fornecedores e clientes" show-period="{{ false }}" on-settings="{{ onSettings }}" compact="{{ !isDesktop }}" hint-size="100%,60px"></x-import>
+      </div>
+
+      <sc-if value="{{ erro }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--radius-control);background:var(--color-alert-soft);color:var(--color-alert);font-size:14px;font-weight:600;">
+          <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Icon" name="triangle-alert" size="18" hint-size="18px,18px"></x-import>
+          {{ erro }}
+        </div>
+      </sc-if>
+
+      <div class="ct-abas" role="group" aria-label="Tipo de cadastro">
+        <button type="button" class="ct-aba" aria-pressed="{{ abaFornecedor }}" onClick="{{ onAbaFornecedor }}">Fornecedores</button>
+        <button type="button" class="ct-aba" aria-pressed="{{ abaCliente }}" onClick="{{ onAbaCliente }}">Clientes</button>
+      </div>
+
+      <div class="ct-kpis">
+        <div class="ct-kpi-cheio" style="display:flex;flex-direction:column;min-width:0;">
+          <x-import component-from-global-scope="CasaUI.Indicador" rotulo="{{ rotuloAberto }}" icone="{{ iconeAberto }}" valor="{{ totalAbertoFmt }}" detalhe="{{ detalheAberto }}" grande="{{ true }}" hint-size="100%,110px"></x-import>
+        </div>
+        <x-import component-from-global-scope="CasaUI.Indicador" rotulo="Vencido" icone="triangle-alert" valor="{{ totalVencidoFmt }}" cor="{{ corVencido }}" detalhe="{{ detalheVencido }}" hint-size="100%,110px"></x-import>
+        <x-import component-from-global-scope="CasaUI.Indicador" rotulo="Cadastrados" icone="user-round" valor="{{ qtdCadastrados }}" detalhe="{{ detalheCadastrados }}" hint-size="100%,110px"></x-import>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="lg" icon="plus" on-click="{{ onNovo }}" hint-size="auto,52px" style="flex:1;min-width:200px;">{{ rotuloNovo }}</x-import>
+      </div>
+
+      <div style="display:grid;grid-template-columns:{{ gradeColunas }};gap:16px;align-items:start;">
+
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="{{ tituloLista }}" subtitle="{{ subtituloLista }}" hint-size="100%,420px" style="gap:10px;">
+          <sc-if value="{{ mostraBusca }}" hint-placeholder-val="{{ true }}">
+            <input class="ct-busca" type="search" value="{{ busca }}" onChange="{{ onBusca }}" placeholder="Buscar pelo nome"></input>
+          </sc-if>
+          <sc-if value="{{ listaVazia }}" hint-placeholder-val="{{ false }}">
+            <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.EmptyState" icon="user-round" title="{{ vazioTitulo }}" description="{{ vazioTexto }}" hint-size="100%,200px"></x-import>
+          </sc-if>
+          <div style="display:flex;flex-direction:column;">
+            <sc-for list="{{ lista }}" as="c" hint-placeholder-count="4">
+              <div class="ct-linha" onClick="{{ c.onAbrir }}">
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;">
+                  <span class="ct-nome">{{ c.nome }}</span>
+                  <span class="ct-sub">{{ c.sub }}</span>
+                </div>
+                <sc-if value="{{ c.temPix }}" hint-placeholder-val="{{ true }}">
+                  <button type="button" class="ct-pix" data-ok="{{ c.copiado }}" title="{{ c.pixTitulo }}" onClick="{{ c.onCopiar }}">{{ c.pixRotulo }}</button>
+                </sc-if>
+                <div class="ct-valor-col" style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:118px;">
+                  <span class="ct-valor" style="color:{{ c.corValor }};">{{ c.abertoFmt }}</span>
+                  <span class="ct-sub" style="color:{{ c.corDetalhe }};">{{ c.detalhe }}</span>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ onAlternarArquivados }}" hint-size="auto,36px">{{ rotuloArquivados }}</x-import>
+        </x-import>
+
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="{{ tituloRanking }}" subtitle="{{ subtituloRanking }}" hint-size="100%,360px" style="gap:12px;">
+          <div class="ct-chips" role="group" aria-label="Período do ranking">
+            <sc-for list="{{ periodos }}" as="p" hint-placeholder-count="3">
+              <button type="button" class="ct-chip" aria-pressed="{{ p.ativo }}" onClick="{{ p.onClick }}">{{ p.rotulo }}</button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ alertaConcentracao }}" hint-placeholder-val="{{ false }}">
+            <div class="ct-aviso" style="background:var(--color-accent-soft);color:var(--gold-700);">
+              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Icon" name="triangle-alert" size="17" hint-size="17px,17px"></x-import>
+              <span>{{ alertaConcentracao }}</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ temRanking }}" hint-placeholder-val="{{ true }}">
+            <x-import component-from-global-scope="CasaUI.Barras" itens="{{ ranking }}" rotulo-item="{{ rotuloItemRanking }}" hint-size="100%,220px"></x-import>
+          </sc-if>
+          <sc-if value="{{ !temRanking }}" hint-placeholder-val="{{ false }}">
+            <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.EmptyState" icon="inbox" title="Nada no período" description="{{ rankingVazio }}" hint-size="100%,160px"></x-import>
+          </sc-if>
+          <sc-if value="{{ notaSemContato }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size:12px;color:var(--text-secondary);">{{ notaSemContato }}</span>
+          </sc-if>
+        </x-import>
+      </div>
+
+      <!-- cadastro / edição -->
+      <sc-if value="{{ modalForm }}" hint-placeholder-val="{{ false }}">
+        <div style="{{ overlayStyle }}" onClick="{{ onFecharModal }}">
+          <div style="{{ modalStyle }}" onClick="{{ onModalClick }}">
+            <div style="position:absolute;top:14px;right:14px;z-index:1;">
+              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="x" label="Fechar" size="36" bordered="{{ true }}" on-click="{{ onFecharModal }}" hint-size="36px,36px"></x-import>
+            </div>
+            <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="{{ tituloForm }}" subtitle="Só o nome é obrigatório." hint-size="100%,360px" style="gap:16px;">
+              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.TextInput" label="Nome" value="{{ form.nome }}" on-change="{{ onNomeChange }}" placeholder="{{ placeholderNome }}" hint-size="100%,68px"></x-import>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.TextInput" label="Chave Pix (opcional)" value="{{ form.pix }}" on-change="{{ onPixChange }}" placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória" hint-size="100%,68px"></x-import>
+                <sc-if value="{{ pixDica }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size:12px;font-weight:600;color:{{ pixDicaCor }};">{{ pixDica }}</span>
+                </sc-if>
+              </div>
+              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="lg" full-width="{{ true }}" disabled="{{ !podeSalvar }}" on-click="{{ onSalvar }}" hint-size="100%,52px">{{ rotuloSalvar }}</x-import>
+              <sc-if value="{{ editando }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--border-default);padding-top:12px;">
+                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ onArquivar }}" hint-size="auto,36px">{{ rotuloArquivar }}</x-import>
+                  <sc-if value="{{ !confirmandoExcluir }}" hint-placeholder-val="{{ true }}">
+                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ onPedirExcluir }}" hint-size="auto,36px">Excluir</x-import>
+                  </sc-if>
+                  <sc-if value="{{ confirmandoExcluir }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size:13px;color:var(--text-secondary);flex:1;min-width:160px;">{{ msgExcluir }}</span>
+                    <sc-if value="{{ podeExcluir }}" hint-placeholder-val="{{ true }}">
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="danger" size="sm" on-click="{{ onConfirmarExcluir }}" hint-size="auto,32px">Excluir</x-import>
+                    </sc-if>
+                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ onCancelarExcluir }}" hint-size="auto,32px">Cancelar</x-import>
+                  </sc-if>
+                </div>
+              </sc-if>
+            </x-import>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- detalhe do contato -->
+      <sc-if value="{{ modalDetalhe }}" hint-placeholder-val="{{ false }}">
+        <div style="{{ overlayStyle }}" onClick="{{ onFecharModal }}">
+          <div style="{{ modalStyleLargo }}" onClick="{{ onModalClick }}">
+            <div style="position:absolute;top:14px;right:14px;z-index:1;display:flex;gap:6px;">
+              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="pencil" label="Editar" size="36" bordered="{{ true }}" on-click="{{ onEditarDetalhe }}" hint-size="36px,36px"></x-import>
+              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="x" label="Fechar" size="36" bordered="{{ true }}" on-click="{{ onFecharModal }}" hint-size="36px,36px"></x-import>
+            </div>
+            <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="{{ det.nome }}" subtitle="{{ det.subtitulo }}" hint-size="100%,520px" style="gap:12px;">
+              <sc-if value="{{ det.temPix }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <span style="font-size:13px;color:var(--text-secondary);">{{ det.pixTipo }}</span>
+                  <span style="font-family:var(--font-numeric);font-size:14px;color:var(--text-primary);word-break:break-all;">{{ det.pix }}</span>
+                  <button type="button" class="ct-pix" data-ok="{{ det.copiado }}" onClick="{{ det.onCopiar }}">{{ det.rotuloCopiar }}</button>
+                </div>
+                <sc-if value="{{ det.pixAviso }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size:12px;font-weight:600;color:var(--color-alert);">{{ det.pixAviso }}</span>
+                </sc-if>
+              </sc-if>
+
+              <div class="ct-stats">
+                <div class="ct-stat"><span class="ct-stat-r">Em aberto</span><span class="ct-stat-v" style="color:{{ det.corAberto }};">{{ det.abertoFmt }}</span><span class="ct-stat-n">{{ det.abertoNota }}</span></div>
+                <div class="ct-stat"><span class="ct-stat-r">{{ det.rotuloAno }}</span><span class="ct-stat-v">{{ det.anoFmt }}</span><span class="ct-stat-n">{{ det.anoNota }}</span></div>
+                <div class="ct-stat"><span class="ct-stat-r">Média por mês</span><span class="ct-stat-v">{{ det.mediaFmt }}</span><span class="ct-stat-n">{{ det.mediaNota }}</span></div>
+                <div class="ct-stat"><span class="ct-stat-r">{{ det.rotuloUltimo }}</span><span class="ct-stat-v">{{ det.ultimoFmt }}</span><span class="ct-stat-n">{{ det.ultimoNota }}</span></div>
+              </div>
+
+              <sc-if value="{{ det.carregando }}" hint-placeholder-val="{{ false }}">
+                <x-import component-from-global-scope="CasaUI.Carregando" linhas="{{ 3 }}" hint-size="100%,120px"></x-import>
+              </sc-if>
+
+              <sc-if value="{{ det.temAbertos }}" hint-placeholder-val="{{ false }}">
+                <span class="ct-sec">Em aberto</span>
+                <div style="display:flex;flex-direction:column;">
+                  <sc-for list="{{ det.abertos }}" as="l" hint-placeholder-count="2">
+                    <div class="ct-mini">
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+                        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-primary);">{{ l.descricao }}</span>
+                        <span class="ct-sub">{{ l.meta }}</span>
+                      </div>
+                      <x-import component-from-global-scope="CasaUI.Selo" status="{{ l.status }}" hint-size="auto,24px"></x-import>
+                      <span class="ct-valor">{{ l.valorFmt }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ det.temSugestoes }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:8px;padding:12px;border:1px dashed var(--border-strong);border-radius:var(--radius-control);">
+                  <span class="ct-sec" style="margin:0;">{{ det.tituloSugestoes }}</span>
+                  <span style="font-size:12px;color:var(--text-secondary);">Marque os que são mesmo deste cadastro. Nada é ligado sem a sua confirmação.</span>
+                  <div style="display:flex;flex-direction:column;max-height:260px;overflow-y:auto;">
+                    <sc-for list="{{ det.sugestoes }}" as="g" hint-placeholder-count="3">
+                      <label class="ct-mini" style="cursor:pointer;">
+                        <input type="checkbox" checked="{{ g.marcado }}" onChange="{{ g.onMarcar }}" style="width:18px;height:18px;accent-color:var(--color-primary);flex-shrink:0;"></input>
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+                          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-primary);">{{ g.descricao }}</span>
+                          <span class="ct-sub">{{ g.meta }}</span>
+                        </div>
+                        <span class="ct-valor">{{ g.valorFmt }}</span>
+                      </label>
+                    </sc-for>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="sm" disabled="{{ !det.podeLigar }}" on-click="{{ det.onLigar }}" hint-size="auto,36px">{{ det.rotuloLigar }}</x-import>
+                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ det.onMarcarTodos }}" hint-size="auto,36px">{{ det.rotuloMarcarTodos }}</x-import>
+                  </div>
+                </div>
+              </sc-if>
+
+              <span class="ct-sec">Histórico</span>
+              <sc-if value="{{ det.historicoVazio }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:13px;color:var(--text-secondary);">{{ det.historicoVazioTexto }}</span>
+              </sc-if>
+              <div style="display:flex;flex-direction:column;">
+                <sc-for list="{{ det.historico }}" as="l" hint-placeholder-count="4">
+                  <div class="ct-mini">
+                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+                      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-primary);">{{ l.descricao }}</span>
+                      <span class="ct-sub">{{ l.meta }}</span>
+                    </div>
+                    <x-import component-from-global-scope="CasaUI.Selo" status="{{ l.status }}" hint-size="auto,24px"></x-import>
+                    <span class="ct-valor">{{ l.valorFmt }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <sc-if value="{{ det.temMaisHistorico }}" hint-placeholder-val="{{ false }}">
+                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ det.onMaisHistorico }}" hint-size="auto,36px">Ver mais</x-import>
+              </sc-if>
+            </x-import>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+    <sc-if value="{{ !isDesktop }}" hint-placeholder-val="{{ false }}">
+      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.NavDrawer" open="{{ menuAberto }}" active="contatos" on-select="{{ onNavigate }}" on-settings="{{ onSettings }}" on-close="{{ onFecharMenu }}"></x-import>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const brl = (n) => CasaUI.brl(n);
+const dataBR = (iso) => CasaUI.data(iso);
+const dataCurta = (iso) => CasaUI.dataCurta(iso);
+const plural = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
+function isoLocal(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function lerParametros() {
+  try {
+    const p = new URLSearchParams(window.location.search);
+    return { tipo: p.get('tipo') === 'cliente' ? 'cliente' : 'fornecedor', id: p.get('id') || null };
+  } catch (e) { return { tipo: 'fornecedor', id: null }; }
+}
+function periodoDe(chave) {
+  const hoje = new Date();
+  if (chave === 'ano') return { mode: 'ano', year: hoje.getFullYear() };
+  if (chave === 'tri') {
+    return { mode: 'periodo', startDate: isoLocal(new Date(hoje.getFullYear(), hoje.getMonth() - 2, 1)), endDate: isoLocal(hoje) };
+  }
+  return { mode: 'mes', month: hoje.getMonth(), year: hoje.getFullYear() };
+}
+const PERIODOS = [
+  { chave: 'mes', rotulo: 'Este mês' },
+  { chave: 'tri', rotulo: 'Últimos 3 meses' },
+  { chave: 'ano', rotulo: 'Este ano' },
+];
+// O que foi efetivamente pago/recebido e quando, nos dois lados.
+function pagoDe(l, tipo) { return Number(tipo === 'cliente' ? l.valor_recebido : l.valor_pago) || 0; }
+function dataPagoDe(l, tipo) { return (tipo === 'cliente' ? l.data_recebimento : l.data_pagamento) || l.data; }
+function situacao(l) {
+  if (l.cancelado) return 'cancelado';
+  if (l.revisar) return 'revisar';
+  if (Casa.vencida(l)) return 'vencida';
+  return l.status || 'pendente';
+}
+function emAberto(l) {
+  return !l.cancelado && (l.status === 'pendente' || l.status === 'parcial' || l.status === 'previsto');
+}
+
+class Component extends DCLogic {
+  state = (() => {
+    const p = lerParametros();
+    return {
+      isDesktop: typeof window !== 'undefined' ? window.innerWidth >= 900 : true,
+      menuAberto: false,
+      casaNome: '',
+      erro: '',
+      aba: p.tipo,
+      abrirId: p.id,
+      contatos: { fornecedor: [], cliente: [] },
+      carregou: false,
+      arquivados: false,
+      busca: '',
+      periodo: 'mes',
+      ranking: { total: 0, lista: [] },
+      modal: null,               // 'form' | 'detalhe'
+      form: { id: null, nome: '', pix: '', arquivado: false },
+      salvando: false,
+      confirmandoExcluir: false,
+      qtdLanc: null,
+      copiadoId: null,
+      detId: null,
+      det: null,                 // { extrato, sugestoes, marcados, carregando }
+      histLimite: 15,
+    };
+  })();
+
+  componentDidMount() {
+    this.onResize = () => this.setState({ isDesktop: window.innerWidth >= 900 });
+    window.addEventListener('resize', this.onResize);
+    this.carregar();
+    this.pararEscuta = Casa.aoMudar(['contatos', 'saidas', 'entradas'], () => {
+      this.carregar();
+      if (this.state.modal === 'detalhe' && this.state.detId) this.carregarDetalhe(this.state.detId, true);
+    });
+    this.definirFab();
+  }
+  componentWillUnmount() {
+    window.removeEventListener('resize', this.onResize);
+    this.pararEscuta && this.pararEscuta();
+    clearTimeout(this.timerCopia);
+  }
+
+  definirFab() {
+    if (window.CasaNav && window.CasaNav.acaoPrincipal) {
+      window.CasaNav.acaoPrincipal({
+        rotulo: this.state.aba === 'cliente' ? 'Novo cliente' : 'Novo fornecedor',
+        aoTocar: () => this.novo(),
+      });
+    }
+  }
+
+  async carregar() {
+    if (!(await Casa.auth.exigirSessao())) return;
+    try {
+      if (!this.state.casaNome) {
+        const casa = await Casa.casaAtual();
+        this.setState({ casaNome: casa.nome });
+      }
+      const [forn, cli, ranking] = await Promise.all([
+        Casa.contatos.resumo('fornecedor', { comArquivados: true }),
+        Casa.contatos.resumo('cliente', { comArquivados: true }),
+        Casa.contatos.ranking(this.state.aba, periodoDe(this.state.periodo)),
+      ]);
+      this.setState({ contatos: { fornecedor: forn, cliente: cli }, ranking, carregou: true, erro: '' });
+      if (this.state.abrirId) {
+        const id = this.state.abrirId;
+        this.setState({ abrirId: null });
+        if ((this.state.aba === 'cliente' ? cli : forn).some((c) => c.id === id)) this.abrirDetalhe(id);
+      }
+    } catch (e) {
+      this.setState({ erro: e.message });
+    }
+  }
+
+  async carregarRanking(aba, periodo) {
+    try {
+      const ranking = await Casa.contatos.ranking(aba, periodoDe(periodo));
+      this.setState({ ranking });
+    } catch (e) { this.setState({ erro: e.message }); }
+  }
+
+  trocarAba(aba) {
+    if (aba === this.state.aba) return;
+    this.setState({ aba, busca: '', ranking: { total: 0, lista: [] } }, () => this.definirFab());
+    this.carregarRanking(aba, this.state.periodo);
+  }
+  trocarPeriodo(chave) {
+    this.setState({ periodo: chave });
+    this.carregarRanking(this.state.aba, chave);
+  }
+
+  contatoPorId(id) {
+    return this.state.contatos[this.state.aba].find((c) => c.id === id) || null;
+  }
+
+  // ---------------------------------------------------------- Pix
+  async copiarPix(c, e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    if (!c || !c.chave_pix) return;
+    const chave = Casa.pix.analisar(c.chave_pix).normal;
+    const deu = await Casa.pix.copiar(chave);
+    if (!deu) { this.setState({ erro: 'Não consegui copiar. A chave é: ' + chave }); return; }
+    clearTimeout(this.timerCopia);
+    this.setState({ copiadoId: c.id });
+    this.timerCopia = setTimeout(() => this.setState({ copiadoId: null }), 2000);
+  }
+
+  // ------------------------------------------------- cadastro
+  novo() {
+    this.setState({ modal: 'form', form: { id: null, nome: '', pix: '', arquivado: false }, confirmandoExcluir: false, erro: '' });
+  }
+  editar(c) {
+    this.setState({
+      modal: 'form', confirmandoExcluir: false, erro: '',
+      form: { id: c.id, nome: c.nome, pix: c.chave_pix || '', arquivado: !!c.arquivado },
+    });
+  }
+  async salvar() {
+    const f = this.state.form;
+    if (this.state.salvando || !f.nome.trim()) return;
+    this.setState({ salvando: true });
+    try {
+      const dados = { nome: f.nome.trim().replace(/\s+/g, ' '), chave_pix: f.pix.trim() || null };
+      if (f.id) await Casa.contatos.atualizar(f.id, dados);
+      else await Casa.contatos.criar({ ...dados, tipo: this.state.aba });
+      const voltarAoDetalhe = f.id && this.state.detId === f.id;
+      this.setState({ modal: voltarAoDetalhe ? 'detalhe' : null, salvando: false, erro: '' });
+      this.carregar();
+    } catch (e) {
+      this.setState({ erro: e.message, salvando: false });
+    }
+  }
+  async arquivar() {
+    const f = this.state.form;
+    try {
+      await Casa.contatos.arquivar(f.id, !f.arquivado);
+      this.setState({ modal: null, detId: null, det: null });
+      this.carregar();
+    } catch (e) { this.setState({ erro: e.message }); }
+  }
+  async pedirExcluir() {
+    try {
+      const qtd = await Casa.contatos.contarLancamentos(this.state.form.id, this.state.aba);
+      this.setState({ confirmandoExcluir: true, qtdLanc: qtd });
+    } catch (e) { this.setState({ erro: e.message }); }
+  }
+  async excluir() {
+    try {
+      await Casa.contatos.excluir(this.state.form.id);
+      this.setState({ modal: null, detId: null, det: null, confirmandoExcluir: false });
+      this.carregar();
+    } catch (e) { this.setState({ erro: e.message, confirmandoExcluir: false }); }
+  }
+
+  // ------------------------------------------------- detalhe
+  abrirDetalhe(id) {
+    this.setState({ modal: 'detalhe', detId: id, histLimite: 15, det: { extrato: [], sugestoes: [], marcados: {}, carregando: true } });
+    this.carregarDetalhe(id);
+  }
+  async carregarDetalhe(id, silencioso) {
+    const c = this.contatoPorId(id);
+    if (!c) return;
+    try {
+      const [extrato, sugestoes] = await Promise.all([
+        Casa.contatos.extrato(id, c.tipo),
+        Casa.contatos.sugerirVinculos(id, c.tipo, c.nome),
+      ]);
+      if (this.state.detId !== id) return;
+      const marcados = silencioso && this.state.det ? this.state.det.marcados : {};
+      this.setState({ det: { extrato, sugestoes, marcados, carregando: false } });
+    } catch (e) {
+      this.setState({ erro: e.message, det: { extrato: [], sugestoes: [], marcados: {}, carregando: false } });
+    }
+  }
+  marcar(id) {
+    const d = this.state.det;
+    const marcados = { ...d.marcados, [id]: !d.marcados[id] };
+    this.setState({ det: { ...d, marcados } });
+  }
+  marcarTodos() {
+    const d = this.state.det;
+    const todos = d.sugestoes.every((g) => d.marcados[g.id]);
+    const marcados = {};
+    if (!todos) d.sugestoes.forEach((g) => { marcados[g.id] = true; });
+    this.setState({ det: { ...d, marcados } });
+  }
+  async ligar() {
+    const d = this.state.det;
+    const c = this.contatoPorId(this.state.detId);
+    const ids = d.sugestoes.filter((g) => d.marcados[g.id]).map((g) => g.id);
+    if (!c || !ids.length) return;
+    try {
+      await Casa.contatos.vincular(ids, c.id, c.tipo);
+      this.carregar();
+      this.carregarDetalhe(c.id);
+    } catch (e) { this.setState({ erro: e.message }); }
+  }
+
+  montarDetalhe(s) {
+    const c = this.contatoPorId(s.detId);
+    if (!c) return { nome: '', subtitulo: '', abertos: [], historico: [], sugestoes: [] };
+    const tipo = c.tipo;
+    const d = s.det || { extrato: [], sugestoes: [], marcados: {}, carregando: true };
+    const ehCli = tipo === 'cliente';
+    const pix = Casa.pix.analisar(c.chave_pix);
+    const hoje = new Date();
+    const ano = hoje.getFullYear();
+    const validos = d.extrato.filter((l) => !l.cancelado);
+
+    const doAno = validos.filter((l) => String(l.data).slice(0, 4) === String(ano));
+    const totalAno = doAno.reduce((t, l) => t + Number(l.valor || 0), 0);
+
+    // Média dos últimos 12 meses, contando só desde o primeiro lançamento:
+    // um fornecedor de dois meses não pode ter a média dividida por doze.
+    const inicioJanela = new Date(ano, hoje.getMonth() - 11, 1);
+    const naJanela = validos.filter((l) => l.data >= isoLocal(inicioJanela));
+    let media = 0, meses = 0;
+    if (naJanela.length) {
+      const primeiro = naJanela.reduce((m, l) => (l.data < m ? l.data : m), naJanela[0].data);
+      const [py, pm] = primeiro.split('-').map(Number);
+      meses = Math.max(1, (ano - py) * 12 + (hoje.getMonth() + 1 - pm) + 1);
+      media = naJanela.reduce((t, l) => t + Number(l.valor || 0), 0) / meses;
+    }
+
+    const pagos = validos.filter((l) => pagoDe(l, tipo) > 0)
+      .sort((a, b) => (dataPagoDe(b, tipo) > dataPagoDe(a, tipo) ? 1 : -1));
+    const ultimo = pagos[0];
+
+    const abertos = d.extrato.filter(emAberto)
+      .sort((a, b) => ((a.vencimento || a.data) > (b.vencimento || b.data) ? 1 : -1))
+      .map((l) => ({
+        descricao: l.descricao,
+        meta: (l.vencimento ? 'vence ' + dataBR(l.vencimento) : 'lançado ' + dataBR(l.data))
+          + (l.status === 'parcial' ? ' · falta ' + brl(l.saldo) : ''),
+        status: situacao(l),
+        valorFmt: brl(l.status === 'parcial' ? l.saldo : l.valor),
+      }));
+
+    const historico = d.extrato.slice(0, s.histLimite).map((l) => ({
+      descricao: l.descricao,
+      meta: dataBR(l.data) + (l.categorias && l.categorias.nome ? ' · ' + l.categorias.nome : ''),
+      status: situacao(l),
+      valorFmt: brl(l.valor),
+    }));
+
+    const qtdMarcados = d.sugestoes.filter((g) => d.marcados[g.id]).length;
+    const todosMarcados = d.sugestoes.length > 0 && qtdMarcados === d.sugestoes.length;
+
+    return {
+      nome: c.nome,
+      subtitulo: (ehCli ? 'Cliente' : 'Fornecedor') + (c.arquivado ? ' · arquivado' : ''),
+      temPix: !!c.chave_pix,
+      pix: c.chave_pix || '',
+      pixTipo: pix.rotulo,
+      pixAviso: pix.valida ? '' : pix.aviso,
+      copiado: s.copiadoId === c.id ? '1' : '0',
+      rotuloCopiar: s.copiadoId === c.id ? 'Copiado!' : 'Copiar Pix',
+      onCopiar: (e) => this.copiarPix(c, e),
+
+      abertoFmt: brl(c.aberto),
+      corAberto: Number(c.vencido) > 0 ? 'var(--color-alert)' : 'var(--text-primary)',
+      abertoNota: Number(c.vencido) > 0 ? brl(c.vencido) + ' vencido'
+        : (c.qtd_aberto ? plural(c.qtd_aberto, 'conta', 'contas') : 'nada pendente'),
+      rotuloAno: 'Total em ' + ano,
+      anoFmt: brl(totalAno),
+      anoNota: plural(doAno.length, 'lançamento', 'lançamentos'),
+      mediaFmt: brl(media),
+      mediaNota: meses ? 'últimos ' + plural(meses, 'mês', 'meses') : 'sem lançamentos no ano',
+      rotuloUltimo: ehCli ? 'Último recebimento' : 'Último pagamento',
+      ultimoFmt: ultimo ? brl(pagoDe(ultimo, tipo)) : '—',
+      ultimoNota: ultimo ? dataBR(dataPagoDe(ultimo, tipo)) : (ehCli ? 'nada recebido ainda' : 'nada pago ainda'),
+
+      carregando: d.carregando,
+      temAbertos: abertos.length > 0,
+      abertos,
+      historico,
+      historicoVazio: !d.carregando && d.extrato.length === 0,
+      historicoVazioTexto: ehCli
+        ? 'Nenhuma entrada ligada a este cliente. Escolha o cliente ao lançar uma entrada.'
+        : 'Nenhuma saída ligada a este fornecedor. Escolha o fornecedor ao lançar uma saída.',
+      temMaisHistorico: d.extrato.length > s.histLimite,
+      onMaisHistorico: () => this.setState({ histLimite: s.histLimite + 30 }),
+
+      temSugestoes: d.sugestoes.length > 0,
+      tituloSugestoes: plural(d.sugestoes.length, 'lançamento antigo parece', 'lançamentos antigos parecem') + ' ser de ' + c.nome,
+      sugestoes: d.sugestoes.map((g) => ({
+        descricao: g.descricao,
+        meta: dataBR(g.data),
+        valorFmt: brl(g.valor),
+        marcado: !!d.marcados[g.id],
+        onMarcar: () => this.marcar(g.id),
+      })),
+      podeLigar: qtdMarcados > 0,
+      rotuloLigar: qtdMarcados ? 'Ligar ' + plural(qtdMarcados, 'selecionado', 'selecionados') : 'Ligar selecionados',
+      rotuloMarcarTodos: todosMarcados ? 'Desmarcar todos' : 'Marcar todos',
+      onMarcarTodos: () => this.marcarTodos(),
+      onLigar: () => this.ligar(),
+    };
+  }
+
+  renderVals() {
+    const s = this.state;
+    const ehCli = s.aba === 'cliente';
+    const todos = s.contatos[s.aba];
+    const ativos = todos.filter((c) => !c.arquivado);
+    const visiveis = s.arquivados ? todos : ativos;
+    const termo = CasaUI.normalizar(s.busca || '');
+    const filtrados = termo ? visiveis.filter((c) => CasaUI.normalizar(c.nome).includes(termo)) : visiveis;
+    const totalAberto = ativos.reduce((t, c) => t + Number(c.aberto || 0), 0);
+    const totalVencido = ativos.reduce((t, c) => t + Number(c.vencido || 0), 0);
+    const comAberto = ativos.filter((c) => Number(c.aberto) > 0).length;
+    const qtdVencidos = ativos.filter((c) => Number(c.vencido) > 0).length;
+    const qtdArquivados = todos.length - ativos.length;
+
+    const lista = filtrados.map((c) => {
+      const aberto = Number(c.aberto || 0);
+      const vencido = Number(c.vencido || 0);
+      const pix = Casa.pix.analisar(c.chave_pix);
+      let detalhe, corDetalhe = 'var(--text-secondary)';
+      if (vencido > 0) { detalhe = brl(vencido) + ' vencido'; corDetalhe = 'var(--color-alert)'; }
+      else if (aberto > 0) detalhe = c.proximo_vencimento ? 'vence ' + dataCurta(c.proximo_vencimento) : plural(c.qtd_aberto, 'conta', 'contas');
+      else detalhe = 'em dia';
+      const copiado = s.copiadoId === c.id;
+      return {
+        nome: c.nome,
+        sub: (c.arquivado ? 'Arquivado · ' : '') + (aberto > 0 ? plural(c.qtd_aberto, s.isDesktop ? 'conta em aberto' : 'conta', s.isDesktop ? 'contas em aberto' : 'contas') : (c.chave_pix ? 'Pix ' + pix.rotulo : 'Sem chave Pix')),
+        temPix: !!c.chave_pix,
+        pixRotulo: copiado ? (s.isDesktop ? 'Copiado!' : 'Ok!') : (s.isDesktop ? 'Copiar Pix' : 'Pix'),
+        pixTitulo: pix.rotulo + ': ' + c.chave_pix,
+        copiado: copiado ? '1' : '0',
+        abertoFmt: aberto > 0 ? brl(aberto) : '—',
+        corValor: vencido > 0 ? 'var(--color-alert)' : 'var(--text-primary)',
+        detalhe, corDetalhe,
+        onAbrir: () => this.abrirDetalhe(c.id),
+        onCopiar: (e) => this.copiarPix(c, e),
+      };
+    });
+
+    // ranking
+    const r = s.ranking;
+    const nomeados = r.lista.filter((i) => i.contatoId);
+    const semCadastro = r.lista.find((i) => !i.contatoId);
+    const ranking = nomeados.slice(0, 8).map((i) => ({ nome: i.nome, valor: Math.round(i.total * 100) / 100 }));
+    let alertaConcentracao = '';
+    if (ehCli && Casa.ambiente.ehPJ() && r.total > 0 && nomeados.length) {
+      const fatia = nomeados[0].total / r.total;
+      if (fatia > 0.5) {
+        alertaConcentracao = nomeados[0].nome + ' responde por ' + Math.round(fatia * 100)
+          + '% da receita no período. Depender de um só cliente deixa a empresa exposta se ele atrasar ou sair.';
+      }
+    }
+    let notaSemContato = '';
+    if (semCadastro && semCadastro.total > 0) {
+      notaSemContato = brl(semCadastro.total) + ' em ' + plural(semCadastro.qtd, 'lançamento', 'lançamentos')
+        + ' sem ' + (ehCli ? 'cliente' : 'fornecedor') + ' ligado ficaram fora do ranking. Abra um cadastro para ligar os antigos.';
+    }
+
+    const f = s.form;
+    const pixForm = Casa.pix.analisar(f.pix);
+    const qtd = s.qtdLanc || 0;
+
+    return {
+      isDesktop: s.isDesktop,
+      menuAberto: s.menuAberto,
+      contentPadding: s.isDesktop ? '28px 32px 40px' : '20px 16px 24px',
+      casaNome: s.casaNome,
+      erro: s.erro,
+      onAbrirMenu: () => this.setState({ menuAberto: true }),
+      onFecharMenu: () => this.setState({ menuAberto: false }),
+      onNavigate: (id) => window.CasaNav.irPara(id),
+      onSettings: () => { window.location.href = 'Configurações.dc.html'; },
+
+      abaFornecedor: !ehCli ? 'true' : 'false',
+      abaCliente: ehCli ? 'true' : 'false',
+      onAbaFornecedor: () => this.trocarAba('fornecedor'),
+      onAbaCliente: () => this.trocarAba('cliente'),
+
+      rotuloAberto: ehCli ? 'A receber' : 'A pagar',
+      iconeAberto: ehCli ? 'arrow-down-left' : 'arrow-up-right',
+      totalAbertoFmt: brl(totalAberto),
+      detalheAberto: comAberto ? 'com ' + plural(comAberto, ehCli ? 'cliente' : 'fornecedor', ehCli ? 'clientes' : 'fornecedores') : 'nada em aberto',
+      totalVencidoFmt: brl(totalVencido),
+      corVencido: totalVencido > 0 ? 'var(--color-alert)' : 'var(--text-primary)',
+      detalheVencido: qtdVencidos ? plural(qtdVencidos, ehCli ? 'cliente atrasado' : 'fornecedor atrasado', ehCli ? 'clientes atrasados' : 'fornecedores atrasados') : 'nada atrasado',
+      qtdCadastrados: String(ativos.length),
+      detalheCadastrados: qtdArquivados ? plural(qtdArquivados, 'arquivado', 'arquivados') : (ehCli ? 'clientes ativos' : 'fornecedores ativos'),
+
+      rotuloNovo: ehCli ? 'Novo cliente' : 'Novo fornecedor',
+      onNovo: () => this.novo(),
+      gradeColunas: s.isDesktop && window.innerWidth >= 1180 ? 'minmax(0,1.35fr) minmax(0,1fr)' : 'minmax(0,1fr)',
+
+      tituloLista: ehCli ? 'Clientes' : 'Fornecedores',
+      subtituloLista: ehCli ? 'Toque para ver o que cada um deve e já pagou.' : 'Toque para ver o que você deve e já pagou a cada um.',
+      mostraBusca: visiveis.length > 6,
+      busca: s.busca,
+      onBusca: (e) => this.setState({ busca: e.target.value }),
+      listaVazia: s.carregou && filtrados.length === 0,
+      vazioTitulo: termo ? 'Nada com esse nome' : (ehCli ? 'Nenhum cliente ainda' : 'Nenhum fornecedor ainda'),
+      vazioTexto: termo ? 'Confira a grafia ou limpe a busca.' : (ehCli
+        ? 'Cadastre quem te paga para acompanhar quanto cada um deve.'
+        : 'Cadastre para quem você paga (luz, escola, fornecedores) e veja quanto deve a cada um.'),
+      lista,
+      rotuloArquivados: s.arquivados ? 'Esconder arquivados' : (qtdArquivados ? 'Mostrar arquivados (' + qtdArquivados + ')' : 'Mostrar arquivados'),
+      onAlternarArquivados: () => this.setState({ arquivados: !s.arquivados }),
+
+      tituloRanking: ehCli ? 'De quem mais veio dinheiro' : 'Para quem mais foi o dinheiro',
+      subtituloRanking: 'Total ' + (ehCli ? 'recebido ou a receber' : 'gasto') + ' no período: ' + brl(r.total),
+      periodos: PERIODOS.map((p) => ({ rotulo: p.rotulo, ativo: s.periodo === p.chave ? 'true' : 'false', onClick: () => this.trocarPeriodo(p.chave) })),
+      temRanking: ranking.length > 0,
+      ranking,
+      rotuloItemRanking: ehCli ? 'Cliente' : 'Fornecedor',
+      rankingVazio: ehCli ? 'Nenhuma entrada com cliente ligado neste período.' : 'Nenhuma saída com fornecedor ligado neste período.',
+      alertaConcentracao,
+      notaSemContato,
+
+      overlayStyle: {
+        position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(34,38,43,0.45)',
+        display: 'flex', justifyContent: 'center',
+        alignItems: s.isDesktop ? 'center' : 'flex-end',
+        padding: s.isDesktop ? 24 : 12, boxSizing: 'border-box', overflowY: 'auto',
+      },
+      modalStyle: { position: 'relative', width: '100%', maxWidth: 520, maxHeight: s.isDesktop ? '88vh' : '92vh', overflowY: 'auto' },
+      modalStyleLargo: { position: 'relative', width: '100%', maxWidth: 680, maxHeight: s.isDesktop ? '90vh' : '92vh', overflowY: 'auto' },
+      onModalClick: (e) => e.stopPropagation(),
+      onFecharModal: () => this.setState({ modal: null, detId: null, det: null, confirmandoExcluir: false }),
+
+      modalForm: s.modal === 'form',
+      tituloForm: f.id ? 'Editar cadastro' : (ehCli ? 'Novo cliente' : 'Novo fornecedor'),
+      placeholderNome: ehCli ? 'Ex.: Construtora Alfa' : 'Ex.: Enel, Escola Aprender',
+      form: f,
+      onNomeChange: (v) => this.setState({ form: { ...s.form, nome: v } }),
+      onPixChange: (v) => this.setState({ form: { ...s.form, pix: v } }),
+      pixDica: f.pix.trim() ? (pixForm.valida ? 'Reconhecida como ' + pixForm.rotulo + '.' : pixForm.aviso + ' Dá para salvar mesmo assim.') : '',
+      pixDicaCor: pixForm.valida ? 'var(--color-success)' : 'var(--gold-700)',
+      podeSalvar: f.nome.trim().length > 0 && !s.salvando,
+      rotuloSalvar: f.id ? 'Salvar alterações' : 'Cadastrar',
+      onSalvar: () => this.salvar(),
+      editando: !!f.id,
+      rotuloArquivar: f.arquivado ? 'Desarquivar' : 'Arquivar',
+      onArquivar: () => this.arquivar(),
+      confirmandoExcluir: s.confirmandoExcluir,
+      podeExcluir: qtd === 0,
+      msgExcluir: qtd === 0 ? 'Excluir "' + f.nome + '"?'
+        : 'Tem ' + plural(qtd, 'lançamento ligado', 'lançamentos ligados') + '. Arquive para tirar da lista sem perder o histórico.',
+      onPedirExcluir: () => this.pedirExcluir(),
+      onConfirmarExcluir: () => this.excluir(),
+      onCancelarExcluir: () => this.setState({ confirmandoExcluir: false }),
+
+      modalDetalhe: s.modal === 'detalhe',
+      det: s.modal === 'detalhe' ? this.montarDetalhe(s) : { abertos: [], historico: [], sugestoes: [] },
+      onEditarDetalhe: () => { const c = this.contatoPorId(s.detId); if (c) this.editar(c); },
+    };
+  }
+}
+</script>
+</body>
+</html>
