@@ -20,6 +20,9 @@ html:root{
   --serie-1:#0E6E5B; --serie-2:#94A3B8; --serie-4:#A7B0BB;
 }
 body{font-feature-settings:'cv11' 1;letter-spacing:-0.005em;background:var(--bg-app)}
+/* Empresa: fundo cinza mais escuro, para não confundir com o pessoal à
+ * primeira vista. Os cartões continuam brancos e ganham contraste. */
+html:root[data-ambiente="pj"]{--bg-app:#DCE0E6}
 h1{font-size:24px!important;font-weight:650!important;letter-spacing:-0.02em!important}
 h2,h3{font-weight:600!important;letter-spacing:-0.01em!important}
 section h2,section h3{font-size:15px!important}

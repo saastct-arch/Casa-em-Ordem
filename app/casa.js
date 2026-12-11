@@ -170,6 +170,14 @@
     if (guardado === 'pf' || guardado === 'pj') ambienteAtual = guardado;
   } catch (e) { /* navegação privada: fica no padrão */ }
 
+  /* O ambiente vai para o <html> para o tema mudar o fundo da empresa
+   * (app/tema.css). Feito aqui, antes do React montar, a tela já nasce
+   * com a cor certa, sem piscar. */
+  function marcarAmbienteNoHtml(a) {
+    try { document.documentElement.setAttribute('data-ambiente', a); } catch (e) {}
+  }
+  marcarAmbienteNoHtml(ambienteAtual);
+
   var ambiente = {
     atual: function () { return ambienteAtual; },
     ehPJ: function () { return ambienteAtual === 'pj'; },
@@ -182,6 +190,7 @@
       if (novo === ambienteAtual) return ambienteAtual;
       ambienteAtual = novo;
       try { window.sessionStorage.setItem(CHAVE_AMBIENTE, novo); } catch (e) {}
+      marcarAmbienteNoHtml(novo);
       ouvintesDeAmbiente.slice().forEach(function (f) {
         try { f(novo); } catch (e) {}
       });
