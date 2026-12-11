@@ -89,6 +89,16 @@
           {{ erro }}
         </div>
       </sc-if>
+      <sc-if value="{{ aviso }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 6px 12px 14px;border-radius:var(--radius-control);background:var(--color-success-soft);color:var(--color-success);font-size:14px;font-weight:600;">
+          <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Icon" name="circle-check" size="18" style="margin-top:2px;flex:none;" hint-size="18px,18px"></x-import>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;">
+            <span>{{ aviso.texto }}</span>
+            <button type="button" onClick="{{ onVerAviso }}" style="height:32px;padding:0 12px;border:1px solid currentColor;border-radius:var(--radius-control);background:transparent;color:inherit;font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;">{{ aviso.botao }}</button>
+          </div>
+          <button type="button" onClick="{{ onFecharAviso }}" aria-label="Fechar aviso" style="flex:none;width:32px;height:32px;margin-top:-6px;border:0;background:transparent;color:inherit;font-size:20px;cursor:pointer;">×</button>
+        </div>
+      </sc-if>
 
 
       <div class="casa-kpis">
@@ -395,6 +405,8 @@ class Component extends DCLogic {
     editingId: null,
     casaNome: '',
     erro: '',
+    // "Salvo, mas em outro mês": sem isso a entrada some da lista e parece perdida.
+    aviso: null,
     filtroStatus: 'todos', filtroCategoria: 'todas', busca: '',
     confirmarExcluirId: null,
     novaCatAberta: false, novaCatNome: '',
@@ -589,9 +601,24 @@ class Component extends DCLogic {
         catTocada: false, contatoDica: '', contatoNome: '',
       });
       await this.carregar();
+      this.avisarSeForaDoPeriodo(f.data);
     } catch (e) {
       this.setState({ erro: e.message });
     }
+  }
+
+  avisarSeForaDoPeriodo(iso) {
+    if (!iso) return;
+    const r = Casa.periodoRange(this.state.period);
+    if (iso >= r.de && iso <= r.ate) return this.setState({ aviso: null });
+    const [ano, mes] = iso.split('-').map(Number);
+    this.setState({
+      aviso: {
+        texto: 'Salvo com data de ' + dataCurta(iso) + ' ' + ano + '. Ele aparece na lista de ' + MESES_LONGO[mes - 1] + ' de ' + ano + '.',
+        botao: 'Ver ' + MESES_LONGO[mes - 1],
+        period: { mode: 'mes', month: mes - 1, year: ano, label: MESES[mes - 1] + ' ' + ano },
+      },
+    });
   }
 
   /* ------------------------------------------------- baixa de recebimento
@@ -798,9 +825,16 @@ class Component extends DCLogic {
       casaNome: this.state.casaNome,
       contentPadding: this.state.isDesktop ? '28px 32px 40px' : '20px 16px 24px',
       period: this.state.period,
-      onPeriodChange: (next) => this.setState({ period: next, totalAnterior: null }, () => { this.carregar(); this.carregarAnterior(); }),
+      onPeriodChange: (next) => this.setState({ period: next, totalAnterior: null, aviso: null }, () => { this.carregar(); this.carregarAnterior(); }),
       menuAberto: this.state.menuAberto,
       erro: this.state.erro,
+      aviso: this.state.aviso,
+      onVerAviso: () => {
+        const a = this.state.aviso;
+        if (!a) return;
+        this.setState({ period: a.period, totalAnterior: null, aviso: null }, () => { this.carregar(); this.carregarAnterior(); });
+      },
+      onFecharAviso: () => this.setState({ aviso: null }),
       onAbrirMenu: () => this.setState({ menuAberto: true }),
       onFecharMenu: () => this.setState({ menuAberto: false }),
       // o mapa de destinos mora no app/nav.js: com dois ambientes, uma

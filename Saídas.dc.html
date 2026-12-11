@@ -89,6 +89,16 @@
           {{ erro }}
         </div>
       </sc-if>
+      <sc-if value="{{ aviso }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 6px 12px 14px;border-radius:var(--radius-control);background:var(--color-success-soft);color:var(--color-success);font-size:14px;font-weight:600;">
+          <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Icon" name="circle-check" size="18" style="margin-top:2px;flex:none;" hint-size="18px,18px"></x-import>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;">
+            <span>{{ aviso.texto }}</span>
+            <button type="button" onClick="{{ onVerAviso }}" style="height:32px;padding:0 12px;border:1px solid currentColor;border-radius:var(--radius-control);background:transparent;color:inherit;font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;">{{ aviso.botao }}</button>
+          </div>
+          <button type="button" onClick="{{ onFecharAviso }}" aria-label="Fechar aviso" style="flex:none;width:32px;height:32px;margin-top:-6px;border:0;background:transparent;color:inherit;font-size:20px;cursor:pointer;">×</button>
+        </div>
+      </sc-if>
 
 
       <div class="casa-kpis">
@@ -516,6 +526,9 @@ class Component extends DCLogic {
     confirmingEditScope: false,
     casaNome: '',
     erro: '',
+    // Aviso de "salvo, mas em outro mês": o boleto entra no mês do
+    // vencimento, e sem isso o lançamento some da lista e parece perdido.
+    aviso: null,
     form: { tipo: 'despesa', natureza: 'pro_labore', valor: 0, descricao: '', data: hojeISO(), category: '', forma: 'pix', cartao: '', carteira: '', vencimento: hojeISO(), parcelado: false, parcelas: '2', membro: '', observacao: '', contato: '' },
     catTocada: false, contatoDica: '',
   };
@@ -642,6 +655,9 @@ class Component extends DCLogic {
     const f = this.state.form;
     if (!f.valor || f.valor <= 0) return;
     const parcelasNum = Number(f.parcelas) || 0;
+    // Mês em que o lançamento vai aparecer: boleto (avulso ou carnê) cai no
+    // do vencimento; o resto, na data informada.
+    const dataLancada = f.tipo !== 'retirada' && f.forma === 'boleto' && f.vencimento ? f.vencimento : f.data;
 
     try {
       const par = this.state.editingParcela;
@@ -747,9 +763,24 @@ class Component extends DCLogic {
 
       this.resetForm();
       await this.carregar();
+      this.avisarSeForaDoPeriodo(dataLancada);
     } catch (e) {
       this.setState({ erro: e.message, confirmingEditScope: false });
     }
+  }
+
+  avisarSeForaDoPeriodo(iso) {
+    if (!iso) return;
+    const r = Casa.periodoRange(this.state.period);
+    if (iso >= r.de && iso <= r.ate) return this.setState({ aviso: null });
+    const [ano, mes] = iso.split('-').map(Number);
+    this.setState({
+      aviso: {
+        texto: 'Salvo com data de ' + dataCurta(iso) + ' ' + ano + '. Ele aparece na lista de ' + MESES_LONGO[mes - 1] + ' de ' + ano + '.',
+        botao: 'Ver ' + MESES_LONGO[mes - 1],
+        period: { mode: 'mes', month: mes - 1, year: ano, label: MESES[mes - 1] + ' ' + ano },
+      },
+    });
   }
 
   edit(entry) {
@@ -1120,9 +1151,16 @@ class Component extends DCLogic {
       casaNome: s.casaNome,
       contentPadding: s.isDesktop ? '28px 32px 40px' : '20px 16px 24px',
       period: s.period,
-      onPeriodChange: (next) => this.setState({ period: next, totalAnterior: null }, () => { this.carregar(); this.carregarAnterior(); }),
+      onPeriodChange: (next) => this.setState({ period: next, totalAnterior: null, aviso: null }, () => { this.carregar(); this.carregarAnterior(); }),
       menuAberto: this.state.menuAberto,
       erro: this.state.erro,
+      aviso: this.state.aviso,
+      onVerAviso: () => {
+        const a = this.state.aviso;
+        if (!a) return;
+        this.setState({ period: a.period, totalAnterior: null, aviso: null }, () => { this.carregar(); this.carregarAnterior(); });
+      },
+      onFecharAviso: () => this.setState({ aviso: null }),
       onAbrirMenu: () => this.setState({ menuAberto: true }),
       onFecharMenu: () => this.setState({ menuAberto: false }),
       // o mapa de destinos mora no app/nav.js: com dois ambientes, uma
