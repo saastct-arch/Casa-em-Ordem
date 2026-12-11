@@ -165,6 +165,14 @@
             <x-import component-from-global-scope="CasaUI.SeletorContato" tipo="cliente" rotulo="{{ rotuloCliente }}" valor="{{ form.contato }}" ao-mudar="{{ onContatoChange }}" dica="{{ contatoDica }}" hint-size="100%,68px"></x-import>
           </sc-if>
 
+          <sc-if value="{{ mostraDocumento }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label for="entrada-documento" style="font-size:13px;font-weight:600;color:var(--text-primary);">Nº da nota ou cupom (opcional)</label>
+              <input id="entrada-documento" type="text" maxlength="40" autocomplete="off" placeholder="Ex.: NF 1234 ou cupom 000567" value="{{ form.documento }}" onChange="{{ onDocumentoChange }}" style="height:var(--control-h);padding:0 14px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-body);font-size:15px;color:var(--text-primary);outline:none;"></input>
+              <span style="font-size:12px;color:var(--text-secondary);">Para achar o lançamento depois pela nota que você emitiu.</span>
+            </div>
+          </sc-if>
+
           <sc-if value="{{ isNormal }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;flex-direction:column;gap:8px;">
               <label style="font-size:13px;font-weight:600;color:var(--text-primary);">Categoria</label>
@@ -303,6 +311,9 @@
                         <sc-if value="{{ item.statusTexto }}" hint-placeholder-val="{{ false }}">
                           <span>{{ item.statusTexto }}</span>
                         </sc-if>
+                        <sc-if value="{{ item.documentoLabel }}" hint-placeholder-val="{{ false }}">
+                          <span>{{ item.documentoLabel }}</span>
+                        </sc-if>
                         <sc-if value="{{ item.contatoLabel }}" hint-placeholder-val="{{ false }}">
                           <span>{{ item.contatoLabel }}</span>
                         </sc-if>
@@ -413,7 +424,7 @@ class Component extends DCLogic {
     // Receber é o espelho de pagar: a obrigação existe antes do dinheiro.
     baixaId: null, baixaValor: '', baixaData: '',
     hoje: hojeISO(),
-    form: { valor: 0, descricao: '', data: hojeISO(), tipo: 'normal', categoria: '', membro: '', cofrinho: '', carteira: '', aReceber: false, vencimento: hojeISO(), contato: '' },
+    form: { valor: 0, descricao: '', data: hojeISO(), tipo: 'normal', categoria: '', membro: '', cofrinho: '', carteira: '', aReceber: false, vencimento: hojeISO(), contato: '', documento: '' },
     catTocada: false, contatoDica: '', contatoNome: '',
   };
 
@@ -502,7 +513,7 @@ class Component extends DCLogic {
     }
     return CasaUI.casaBusca(s.busca, [
       e.descricao, e.categorias && e.categorias.nome, e.membros && e.membros.nome, e.contatos && e.contatos.nome,
-      e.carteiras && e.carteiras.nome, e.cofrinhos && e.cofrinhos.nome, e.observacao,
+      e.carteiras && e.carteiras.nome, e.cofrinhos && e.cofrinhos.nome, e.observacao, e.documento,
       formatBRL(Number(e.valor)), String(e.valor),
     ]);
   }
@@ -512,11 +523,11 @@ class Component extends DCLogic {
     const linhas = s.entries.filter(e => this.passaFiltros(e)).map(e => [
       e.data, e.descricao || '', this.rotuloCategoria(e), (e.membros && e.membros.nome) || '',
       e.vencimento || '', (CasaUI.ROTULOS[e.status] || {}).texto || e.status || '',
-      Number(e.valor), Number(e.valor_recebido || 0), e.observacao || '',
+      Number(e.valor), Number(e.valor_recebido || 0), e.documento || '', e.observacao || '',
     ]);
     const r = Casa.periodoRange(s.period);
     CasaUI.baixarCsv('entradas_' + r.de + '_a_' + r.ate + '.csv',
-      ['Data', 'Descrição', 'Categoria', 'Membro', 'Previsão', 'Situação', 'Valor', 'Recebido', 'Observação'], linhas);
+      ['Data', 'Descrição', 'Categoria', 'Membro', 'Previsão', 'Situação', 'Valor', 'Recebido', 'Nº nota/cupom', 'Observação'], linhas);
   }
 
   rotuloCategoria(e) {
@@ -590,6 +601,7 @@ class Component extends DCLogic {
           membro_id: f.membro || null,
           tipo: 'normal', cofrinho_id: null, carteira_id: null,
           contato_id: f.contato || null,
+          documento: (f.documento || '').trim() || null,
         };
         if (this.state.editingId) await Casa.entradas.atualizar(this.state.editingId, dados);
         else await Casa.entradas.criar(dados);
@@ -597,7 +609,7 @@ class Component extends DCLogic {
 
       this.setState({
         formOpen: false, editingId: null, erro: '',
-        form: { valor: 0, descricao: '', data: f.data, tipo: 'normal', categoria: f.categoria, membro: f.membro, cofrinho: f.cofrinho, carteira: f.carteira, aReceber: false, vencimento: f.vencimento || hojeISO(), contato: '' },
+        form: { valor: 0, descricao: '', data: f.data, tipo: 'normal', categoria: f.categoria, membro: f.membro, cofrinho: f.cofrinho, carteira: f.carteira, aReceber: false, vencimento: f.vencimento || hojeISO(), contato: '', documento: '' },
         catTocada: false, contatoDica: '', contatoNome: '',
       });
       await this.carregar();
@@ -679,6 +691,7 @@ class Component extends DCLogic {
         aReceber: !!entry.vencimento,
         vencimento: entry.vencimento || entry.data,
         contato: entry.contato_id || '',
+        documento: entry.documento || '',
       },
       catTocada: true, contatoDica: '', contatoNome: entry.contatos ? entry.contatos.nome : '',
     });
@@ -767,6 +780,7 @@ class Component extends DCLogic {
           onDesfazer: () => this.desfazerBaixa(e),
           membroLabel: (e.membros && e.membros.nome) || '',
           contatoLabel: e.contatos && e.contatos.nome && e.contatos.nome !== e.descricao ? e.contatos.nome : '',
+          documentoLabel: e.documento ? 'Nº ' + e.documento : '',
           observacao: e.observacao || '',
           isResgate,
           amountFormatted: formatBRL(Number(e.valor)),
@@ -897,11 +911,14 @@ class Component extends DCLogic {
       onAbrirNovaCat: () => this.setState({ novaCatAberta: true }),
       onNovaCatNome: (ev) => this.setState({ novaCatNome: ev.target.value }),
       onCriarNovaCat: () => this.criarCategoria(),
-      descricaoDica: ehPJ ? 'Ex.: Projeto cliente Alfa, nota 123' : 'Ex.: Salário da Ana, freela, reembolso',
+      descricaoDica: ehPJ ? 'Ex.: Projeto cliente Alfa, frete de areia' : 'Ex.: Salário da Ana, freela, reembolso',
       rotuloCliente: ehPJ ? 'Cliente (opcional)' : 'De quem veio (opcional)',
       contatoDica: st.contatoDica,
       onContatoChange: (id, c) => this.escolherContato(id, c),
       onDescricaoChange: (ev) => this.setForm({ descricao: ev.target.value }),
+      onDocumentoChange: (ev) => this.setForm({ documento: ev.target.value }),
+      // Nº da nota: controle da empresa (resgate e benefício são do pessoal).
+      mostraDocumento: ehPJ && form.tipo === 'normal',
       busca: st.busca,
       onBusca: (ev) => this.setState({ busca: ev.target.value }),
       filtroCategoria: st.filtroCategoria,

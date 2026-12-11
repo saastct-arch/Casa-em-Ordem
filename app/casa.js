@@ -610,10 +610,14 @@
         // confere a permissão de PJ por conta própria com este ambiente
         p_ambiente: ambienteAtual,
       }));
-      // O fornecedor vai num update à parte, pela RLS normal: a RPC é
-      // anterior ao cadastro de contatos e não precisa saber dele.
-      if (o.contatoId && grupo) {
-        ok(await de('saidas').update({ contato_id: o.contatoId }).eq('parcela_grupo', grupo));
+      // Fornecedor e nº da nota vão num update à parte, pela RLS normal: a
+      // RPC é anterior a esses campos e não precisa saber deles. Num carnê,
+      // todas as parcelas são da mesma nota.
+      var extra = {};
+      if (o.contatoId) extra.contato_id = o.contatoId;
+      if (o.documento) extra.documento = o.documento;
+      if (grupo && Object.keys(extra).length) {
+        ok(await de('saidas').update(extra).eq('parcela_grupo', grupo));
       }
       return grupo;
     },
@@ -621,8 +625,11 @@
     /** escopo: 'atual' só esta parcela, 'futuras' esta e as seguintes. */
     async editarParcelas(grupo, parcelaNum, escopo, campos) {
       campos = campos || {};
-      if (campos.contatoId !== undefined) {
-        var q = de('saidas').update({ contato_id: campos.contatoId || null }).eq('parcela_grupo', grupo);
+      var extra = {};
+      if (campos.contatoId !== undefined) extra.contato_id = campos.contatoId || null;
+      if (campos.documento !== undefined) extra.documento = campos.documento || null;
+      if (Object.keys(extra).length) {
+        var q = de('saidas').update(extra).eq('parcela_grupo', grupo);
         q = escopo === 'atual' ? q.eq('parcela_num', parcelaNum) : q.gte('parcela_num', parcelaNum);
         ok(await q);
       }

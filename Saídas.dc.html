@@ -172,6 +172,14 @@
           <x-import component-from-global-scope="CasaUI.SeletorContato" tipo="fornecedor" valor="{{ form.contato }}" ao-mudar="{{ onContatoChange }}" dica="{{ contatoDica }}" hint-size="100%,68px"></x-import>
         </sc-if>
 
+        <sc-if value="{{ mostraDocumento }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <label for="saida-documento" style="font-size:13px;font-weight:600;color:var(--text-primary);">Nº da nota ou cupom (opcional)</label>
+            <input id="saida-documento" type="text" maxlength="40" autocomplete="off" placeholder="Ex.: NF 1234 ou cupom 000567" value="{{ form.documento }}" onChange="{{ onDocumentoChange }}" style="height:var(--control-h);padding:0 14px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-body);font-size:15px;color:var(--text-primary);outline:none;"></input>
+            <span style="font-size:12px;color:var(--text-secondary);">Para achar o lançamento depois pela nota que você recebeu.</span>
+          </div>
+        </sc-if>
+
         <div style="display:flex;flex-direction:column;gap:6px;">
           <label style="font-size:13px;font-weight:600;color:var(--text-primary);">Data</label>
           <input type="date" value="{{ form.data }}" onChange="{{ onDataChange }}" style="height:var(--control-h);padding:0 14px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-body);font-size:15px;color:var(--text-primary);outline:none;"></input>
@@ -529,7 +537,7 @@ class Component extends DCLogic {
     // Aviso de "salvo, mas em outro mês": o boleto entra no mês do
     // vencimento, e sem isso o lançamento some da lista e parece perdido.
     aviso: null,
-    form: { tipo: 'despesa', natureza: 'pro_labore', valor: 0, descricao: '', data: hojeISO(), category: '', forma: 'pix', cartao: '', carteira: '', vencimento: hojeISO(), parcelado: false, parcelas: '2', membro: '', observacao: '', contato: '' },
+    form: { tipo: 'despesa', natureza: 'pro_labore', valor: 0, descricao: '', data: hojeISO(), category: '', forma: 'pix', cartao: '', carteira: '', vencimento: hojeISO(), parcelado: false, parcelas: '2', membro: '', observacao: '', contato: '', documento: '' },
     catTocada: false, contatoDica: '',
   };
 
@@ -603,6 +611,7 @@ class Component extends DCLogic {
         membro: s.membros[0] ? s.membros[0].id : '',
         observacao: '',
         contato: '',
+        documento: '',
       },
       catTocada: false, contatoDica: '', contatoNome: '',
     });
@@ -657,6 +666,7 @@ class Component extends DCLogic {
     const parcelasNum = Number(f.parcelas) || 0;
     // Mês em que o lançamento vai aparecer: boleto (avulso ou carnê) cai no
     // do vencimento; o resto, na data informada.
+    const documento = (f.documento || '').trim() || null;
     const dataLancada = f.tipo !== 'retirada' && f.forma === 'boleto' && f.vencimento ? f.vencimento : f.data;
 
     try {
@@ -699,6 +709,7 @@ class Component extends DCLogic {
           membroId: f.membro || null,
           observacao: f.observacao || null,
           contatoId: f.contato || null,
+          documento,
         });
       } else if (par && escopo) {
         // Edição de parcela: o valor do formulário é o total da compra,
@@ -710,6 +721,7 @@ class Component extends DCLogic {
           categoriaId: f.category || null,
           membroId: f.membro || null,
           contatoId: f.contato || null,
+          documento,
         });
       } else if (!this.state.editingId && this.podeParcelar() && f.parcelado) {
         if (f.forma === 'credito' && !f.cartao) throw new Error('Escolha um cartão.');
@@ -726,6 +738,7 @@ class Component extends DCLogic {
           membroId: f.membro || null,
           observacao: f.observacao || null,
           contatoId: f.contato || null,
+          documento,
         });
       } else {
         if (f.forma === 'boleto' && !f.vencimento) throw new Error('Informe o vencimento do boleto.');
@@ -756,6 +769,7 @@ class Component extends DCLogic {
           vencimento: f.forma === 'boleto' ? f.vencimento : null,
           observacao: f.observacao || null,
           contato_id: f.contato || null,
+          documento,
         };
         if (this.state.editingId) await Casa.saidas.atualizar(this.state.editingId, dados);
         else await Casa.saidas.criar(dados);
@@ -806,6 +820,7 @@ class Component extends DCLogic {
         membro: entry.membro_id || '',
         observacao: entry.observacao || '',
         contato: entry.contato_id || '',
+        documento: entry.documento || '',
       },
       catTocada: true, contatoDica: '', contatoNome: entry.contatos ? entry.contatos.nome : '',
     });
@@ -923,7 +938,7 @@ class Component extends DCLogic {
     }
     return CasaUI.casaBusca(s.busca, [
       e.descricao, e.categorias && e.categorias.nome, e.membros && e.membros.nome,
-      e.cartoes && e.cartoes.nome, e.contatos && e.contatos.nome, e.observacao, formatBRL(Number(e.valor)), String(e.valor),
+      e.cartoes && e.cartoes.nome, e.contatos && e.contatos.nome, e.observacao, e.documento, formatBRL(Number(e.valor)), String(e.valor),
     ]);
   }
 
@@ -937,12 +952,12 @@ class Component extends DCLogic {
         (e.membros && e.membros.nome) || '', e.vencimento || '',
         e.parcela_grupo ? e.parcela_num + '/' + e.parcela_total : '',
         (CasaUI.ROTULOS[e.status] || {}).texto || e.status || '',
-        Number(e.valor), Number(e.valor_pago || 0), e.observacao || '',
+        Number(e.valor), Number(e.valor_pago || 0), e.documento || '', e.observacao || '',
       ];
     });
     const r = Casa.periodoRange(s.period);
     CasaUI.baixarCsv('saidas_' + r.de + '_a_' + r.ate + '.csv',
-      ['Data', 'Descrição', 'Categoria', 'Forma', 'Cartão', 'Membro', 'Vencimento', 'Parcela', 'Situação', 'Valor', 'Pago', 'Observação'],
+      ['Data', 'Descrição', 'Categoria', 'Forma', 'Cartão', 'Membro', 'Vencimento', 'Parcela', 'Situação', 'Valor', 'Pago', 'Nº nota/cupom', 'Observação'],
       linhas);
   }
 
@@ -1110,6 +1125,7 @@ class Component extends DCLogic {
             observacao: e.observacao || '',
             descricao: e.descricao || (e.categorias && e.categorias.nome) || 'Gasto',
             detalhe: [
+              e.documento ? 'Nº ' + e.documento : '',
               e.contatos && e.contatos.nome && e.contatos.nome !== e.descricao ? e.contatos.nome : '',
               forma ? (e.forma_pagamento === 'credito' && e.cartoes ? e.cartoes.nome : (e.forma_pagamento === 'vr' && e.carteiras ? e.carteiras.nome : forma.label)) : '',
               nomeMembro,
@@ -1272,6 +1288,9 @@ class Component extends DCLogic {
       onValorChange: (v) => this.setForm({ valor: v }),
       onDataChange: (e) => this.setForm({ data: e.target.value }),
       onObservacaoChange: (e) => this.setForm({ observacao: e.target.value }),
+      onDocumentoChange: (e) => this.setForm({ documento: e.target.value }),
+      // Nº da nota: controle da empresa. Retirada é dinheiro do sócio, sem nota.
+      mostraDocumento: Casa.ambiente.ehPJ() && !ehRetirada,
       onSave: () => this.onSave(),
       confirmingEditScope: s.confirmingEditScope,
       onSaveOnlyThis: () => this.gravar('atual'),
