@@ -735,6 +735,32 @@
     },
   };
 
+  /**
+   * Quanto de uma saída já saiu do caixa. Compra no cartão nunca tem
+   * pagamento próprio (quem é paga é a fatura), então ela conta como paga
+   * na mesma proporção em que a fatura do ciclo dela foi paga.
+   * `listaFaturas` é o resultado de faturas.listar().
+   */
+  var _mapasFatura = new WeakMap();
+  function pagoDaSaida(linha, listaFaturas) {
+    var valor = Number(linha.valor) || 0;
+    if (linha.status === 'fatura' && linha.cartao_id) {
+      if (!listaFaturas || !listaFaturas.length) return 0;
+      var mapa = _mapasFatura.get(listaFaturas);
+      if (!mapa) {
+        mapa = {};
+        listaFaturas.forEach(function (f) { mapa[f.cartao_id + '|' + f.fechamento] = f; });
+        _mapasFatura.set(listaFaturas, mapa);
+      }
+      var f = mapa[linha.cartao_id + '|' + linha.competencia];
+      if (!f) return 0;
+      var pago = Number(f.valor_pago) || 0, saldo = Number(f.saldo) || 0;
+      if (pago <= 0) return 0;
+      return valor * Math.min(1, pago / (pago + Math.max(0, saldo)));
+    }
+    return Math.min(valor, Math.max(0, Number(linha.valor_pago) || 0));
+  }
+
   // ------------------------------------------------ retirada e aporte
   /* O dinheiro que atravessa a fronteira entre a empresa e a pessoa.
    *
@@ -1171,6 +1197,7 @@
     entradas: entradas,
     saidas: saidas,
     faturas: faturas,
+    pagoDaSaida: pagoDaSaida,
     contas: contas,
     caixaResumo: caixaResumo,
     vinculos: vinculos,

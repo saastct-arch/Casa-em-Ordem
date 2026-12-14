@@ -155,17 +155,26 @@
       <div class="casa-par-grafico" style="display:grid;grid-template-columns:{{ colunasPar }};gap:16px;align-items:stretch;">
         <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Saídas por categoria" subtitle="{{ period.label }}" hint-size="100%,260px">
           <sc-if value="{{ temCategorias }}" hint-placeholder-val="{{ true }}">
-            <x-import component-from-global-scope="CasaUI.Barras" itens="{{ porCategoria }}" rotulo-item="Categoria" preencher="{{ true }}" hint-size="100%,220px"></x-import>
+            <x-import component-from-global-scope="CasaUI.Barras" itens="{{ porCategoria }}" rotulo-item="Categoria" rotulo-pago="Pago" rotulo-aberto="A pagar" preencher="{{ true }}" hint-size="100%,220px"></x-import>
           </sc-if>
           <sc-if value="{{ !temCategorias }}" hint-placeholder-val="{{ false }}">
             <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.EmptyState" icon="inbox" title="Nada gasto no período" description="Lance um gasto para ver em que ele foi." hint-size="100%,160px"></x-import>
           </sc-if>
         </x-import>
 
-        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Entradas e saídas" subtitle="{{ evolucaoSubtitulo }}" hint-size="100%,260px">
-          <x-import component-from-global-scope="CasaUI.Colunas" pontos="{{ evolucao }}" series="{{ seriesEvolucao }}" descricao="Entradas e saídas realizadas, mês a mês" hint-size="100%,190px"></x-import>
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Entradas por categoria" subtitle="{{ period.label }}" hint-size="100%,260px">
+          <sc-if value="{{ temEntradasCat }}" hint-placeholder-val="{{ true }}">
+            <x-import component-from-global-scope="CasaUI.Barras" itens="{{ entradasPorCategoria }}" rotulo-item="Categoria" rotulo-pago="Recebido" rotulo-aberto="A receber" preencher="{{ true }}" hint-size="100%,220px"></x-import>
+          </sc-if>
+          <sc-if value="{{ !temEntradasCat }}" hint-placeholder-val="{{ false }}">
+            <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.EmptyState" icon="inbox" title="Nada recebido no período" description="Lance uma entrada para ver de onde ela veio." hint-size="100%,160px"></x-import>
+          </sc-if>
         </x-import>
       </div>
+
+      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Entradas e saídas" subtitle="{{ evolucaoSubtitulo }}" hint-size="100%,260px">
+        <x-import component-from-global-scope="CasaUI.Colunas" pontos="{{ evolucao }}" series="{{ seriesEvolucao }}" descricao="Entradas e saídas realizadas, mês a mês" hint-size="100%,190px"></x-import>
+      </x-import>
 
       <div style="display:grid;grid-template-columns:{{ colunasPar }};gap:16px;align-items:start;">
         <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="A pagar por fornecedor" subtitle="O que está em aberto com cada um" hint-size="100%,auto">
@@ -457,8 +466,9 @@ class Component extends DCLogic {
     saidasConta.forEach(e => {
       const nome = (e.categorias && e.categorias.nome) || 'Sem categoria';
       const slug = (e.categorias && e.categorias.slug) || null;
-      if (!porCat[nome]) porCat[nome] = { label: nome, slug: slug, value: 0 };
+      if (!porCat[nome]) porCat[nome] = { label: nome, slug: slug, value: 0, pago: 0 };
       porCat[nome].value += Number(e.valor);
+      porCat[nome].pago += Casa.pagoDaSaida(e, s.faturas);
     });
     const catList = Object.keys(porCat).map(k => porCat[k]).sort((a, b) => b.value - a.value);
 
@@ -467,7 +477,19 @@ class Component extends DCLogic {
        comparar fatias de ângulo parecido é justamente o que ela faz pior.
        Uma cor só para todas: o comprimento já diz quem é maior, e
        escurecer a maior codificaria o mesmo dado duas vezes. */
-    const porCategoria = catList.slice(0, 7).map(c => ({ nome: c.label, valor: c.value }));
+    const porCategoria = catList.slice(0, 7).map(c => ({ nome: c.label, valor: c.value, pago: c.pago }));
+
+    // entradas por categoria, com o que já caiu e o que ainda vai cair
+    const porCatEnt = {};
+    entradasConta.forEach(e => {
+      if (e.cancelado || e.status === 'cancelado') return;
+      const nome = (e.categorias && e.categorias.nome)
+        || (e.tipo === 'resgate' ? 'Resgate de cofrinho' : 'Sem categoria');
+      if (!porCatEnt[nome]) porCatEnt[nome] = { nome, valor: 0, pago: 0 };
+      porCatEnt[nome].valor += Number(e.valor);
+      porCatEnt[nome].pago += Math.min(Number(e.valor), Number(e.valor_recebido || 0));
+    });
+    const entradasPorCategoria = Object.values(porCatEnt).sort((a, b) => b.valor - a.valor).slice(0, 7);
 
     const evolucao = s.historico.map(m => ({
       rotulo: m.label, entradas: m.inVal, saidas: m.outVal,
@@ -678,6 +700,8 @@ class Component extends DCLogic {
       futuroSubtitulo: s.cofrinhos.length === 1 ? '1 cofrinho' : s.cofrinhos.length + ' cofrinhos',
       porCategoria,
       temCategorias: porCategoria.length > 0,
+      entradasPorCategoria,
+      temEntradasCat: entradasPorCategoria.length > 0,
       evolucao,
       seriesEvolucao: [
         { chave: 'entradas', nome: 'Entradas', cor: 'var(--serie-1)' },

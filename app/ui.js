@@ -453,6 +453,12 @@
     var maior = itens.reduce(function (m, i) { return Math.max(m, Number(i.valor)); }, 0) || 1;
     var total = itens.reduce(function (t, i) { return t + Number(i.valor); }, 0);
     var cor = props.cor || CATEGORICA[0];
+    /* Com `pago` em cada item, a barra se divide: a parte cheia já saiu
+       (ou entrou) do caixa, a clara ainda está em aberto. */
+    var detalhado = itens.some(function (i) { return i.pago != null; });
+    var rotPago = props.rotuloPago || 'Pago';
+    var rotAberto = props.rotuloAberto || 'Em aberto';
+    var pagoDe = function (i) { return Math.min(Number(i.valor), Math.max(0, Number(i.pago) || 0)); };
     // `preencher` ocupa a altura do cartão: dois gráficos lado a lado ficam
     // com a mesma altura, e o mais baixo deixaria um vazio sem função.
     var raiz = props.preencher
@@ -468,12 +474,16 @@
           h('thead', { key: 'h' }, h('tr', null,
             h('th', { style: { textAlign: 'left', padding: '6px 0', color: 'var(--text-secondary)', fontWeight: 600 } }, props.rotuloItem || 'Categoria'),
             h('th', { style: { textAlign: 'right', padding: '6px 0', color: 'var(--text-secondary)', fontWeight: 600 } }, 'Valor'),
+            detalhado ? h('th', { style: { textAlign: 'right', padding: '6px 0 6px 8px', color: 'var(--text-secondary)', fontWeight: 600 } }, rotPago) : null,
+            detalhado ? h('th', { style: { textAlign: 'right', padding: '6px 0 6px 8px', color: 'var(--text-secondary)', fontWeight: 600 } }, rotAberto) : null,
             h('th', { style: { textAlign: 'right', padding: '6px 0', color: 'var(--text-secondary)', fontWeight: 600 } }, 'Participação')
           )),
           h('tbody', { key: 'b' }, itens.map(function (i, n) {
             return h('tr', { key: n, style: { borderTop: '1px solid var(--border-default)' } },
               h('td', { style: { padding: '6px 0' } }, i.nome),
               h('td', { className: 'num', style: { padding: '6px 0', textAlign: 'right' } }, brl(i.valor)),
+              detalhado ? h('td', { className: 'num', style: { padding: '6px 0 6px 8px', textAlign: 'right' } }, brl(pagoDe(i))) : null,
+              detalhado ? h('td', { className: 'num', style: { padding: '6px 0 6px 8px', textAlign: 'right' } }, brl(Number(i.valor) - pagoDe(i))) : null,
               h('td', { className: 'num', style: { padding: '6px 0', textAlign: 'right', color: 'var(--text-secondary)' } },
                 (total ? (Number(i.valor) / total * 100).toFixed(0) : '0') + '%')
             );
@@ -509,7 +519,8 @@
           className: 'casa-foco',
           style: { display: 'flex', flexDirection: 'column', gap: 4,
                    borderRadius: 'var(--radius-sm)', outline: 'none' },
-          title: i.nome + ': ' + brl(v),
+          title: i.nome + ': ' + brl(v) + (detalhado
+            ? ' (' + rotPago.toLowerCase() + ' ' + brl(pagoDe(i)) + ', ' + rotAberto.toLowerCase() + ' ' + brl(v - pagoDe(i)) + ')' : ''),
         },
           h('div', {
             key: 'r',
@@ -534,7 +545,19 @@
             style: { height: ALTURA_BARRA, background: 'var(--surface-sunken)',
                      borderRadius: 'var(--radius-sm)', overflow: 'hidden' },
           },
-            h('div', {
+            detalhado
+              ? h('div', {
+                  style: {
+                    width: pct + '%', height: '100%', display: 'flex',
+                    opacity: ativo == null || destaque ? 1 : 0.55,
+                    borderRadius: 4, overflow: 'hidden',
+                    transition: 'opacity var(--dur-fast) var(--ease-standard)',
+                  },
+                },
+                  h('div', { key: 'p', style: { width: (v ? pagoDe(i) / v * 100 : 0) + '%', height: '100%', background: i.cor || cor } }),
+                  // em aberto: a mesma cor, clara, para não virar outra série
+                  h('div', { key: 'a', style: { flex: 1, height: '100%', background: i.cor || cor, opacity: 0.3 } }))
+              : h('div', {
               style: {
                 width: pct + '%', height: '100%',
                 background: i.cor || cor,
@@ -544,7 +567,11 @@
                 transition: 'opacity var(--dur-fast) var(--ease-standard)',
               },
             })
-          )
+          ),
+          detalhado ? h('span', {
+            key: 'd', className: 'num',
+            style: { fontSize: 'var(--fs-caption)', color: 'var(--text-muted)' },
+          }, rotPago.toLowerCase() + ' ' + brl(pagoDe(i)) + ' · ' + rotAberto.toLowerCase() + ' ' + brl(v - pagoDe(i))) : null
         );
       })),
       h('button', {

@@ -138,7 +138,12 @@
           <div style="display:flex;flex-direction:column;">
           <sc-for list="{{ dre }}" as="l" hint-placeholder-count="7">
             <div style="{{ l.estilo }}">
-              <span style="{{ l.rotuloEstilo }}">{{ l.rotulo }}</span>
+              <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
+                <span style="{{ l.rotuloEstilo }}">{{ l.rotulo }}</span>
+                <sc-if value="{{ l.temDetalhe }}" hint-placeholder-val="{{ true }}">
+                  <span class="num" style="font-size:12px;color:var(--text-muted);">{{ l.detalhe }}</span>
+                </sc-if>
+              </div>
               <span style="flex:1;"></span>
               <span style="font-size:12px;color:var(--text-muted);white-space:nowrap;">{{ l.pct }}</span>
               <span class="num" style="{{ l.valorEstilo }}">{{ l.valor }}</span>
@@ -168,7 +173,6 @@
       </div>
 
 
-      <div class="casa-par-grafico" style="display:grid;grid-template-columns:{{ colunasListas }};gap:16px;align-items:stretch;">
         <!-- EVOLUÇÃO: só o que de fato entrou e saiu, mês a mês -->
         <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Receitas e despesas" subtitle="{{ evolucaoSubtitulo }}" hint-size="100%,auto">
           <sc-if value="{{ temEvolucao }}" hint-placeholder-val="{{ true }}">
@@ -179,13 +183,24 @@
           </sc-if>
         </x-import>
 
+      <!-- DE ONDE VEIO E PARA ONDE FOI: lançado no período, com o que já se mexeu e o que falta -->
+      <div class="casa-par-grafico" style="display:grid;grid-template-columns:{{ colunasListas }};gap:16px;align-items:stretch;">
         <!-- PARA ONDE FOI: barras ordenadas, não rosca -->
         <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Despesas por categoria" subtitle="{{ categoriasSubtitulo }}" hint-size="100%,auto">
           <sc-if value="{{ temCategorias }}" hint-placeholder-val="{{ true }}">
-            <x-import component-from-global-scope="CasaUI.Barras" itens="{{ porCategoria }}" rotulo-item="Categoria" preencher="{{ true }}" hint-size="100%,220px"></x-import>
+            <x-import component-from-global-scope="CasaUI.Barras" itens="{{ porCategoria }}" rotulo-item="Categoria" rotulo-pago="Pago" rotulo-aberto="A pagar" preencher="{{ true }}" hint-size="100%,220px"></x-import>
           </sc-if>
           <sc-if value="{{ !temCategorias }}" hint-placeholder-val="{{ false }}">
             <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.EmptyState" icon="inbox" title="Nada gasto no período" description="Lance uma despesa para ver em que ela foi." hint-size="100%,160px"></x-import>
+          </sc-if>
+        </x-import>
+
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Receitas por categoria" subtitle="{{ categoriasSubtitulo }}" hint-size="100%,auto">
+          <sc-if value="{{ temReceitasCat }}" hint-placeholder-val="{{ true }}">
+            <x-import component-from-global-scope="CasaUI.Barras" itens="{{ receitasPorCategoria }}" rotulo-item="Categoria" rotulo-pago="Recebido" rotulo-aberto="A receber" hint-size="100%,220px"></x-import>
+          </sc-if>
+          <sc-if value="{{ !temReceitasCat }}" hint-placeholder-val="{{ false }}">
+            <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.EmptyState" icon="inbox" title="Nada faturado no período" description="Lance uma receita para ver de onde ela veio." hint-size="100%,160px"></x-import>
           </sc-if>
         </x-import>
       </div>
@@ -285,6 +300,7 @@ class Component extends DCLogic {
     caixa: null,
     entradas: [],
     saidas: [],
+    faturas: [],
     aPagar: [],
     aReceber: [],
     hoje: '',
@@ -320,11 +336,13 @@ class Component extends DCLogic {
         this.setState({ casaNome: casa.nome });
       }
 
-      const [caixa, entradas, saidas, hoje] = await Promise.all([
+      const [caixa, entradas, saidas, hoje, faturas] = await Promise.all([
         Casa.caixaResumo(),
         Casa.entradas.doPeriodo(this.state.period),
         Casa.saidas.doPeriodo(this.state.period),
         Casa.hoje(),
+        // compra no cartão só conta como paga quando a fatura dela é paga
+        Casa.faturas.listar().catch(() => []),
       ]);
 
       // Em aberto é o que ainda vai se mexer — fora do período, porque uma
@@ -338,7 +356,7 @@ class Component extends DCLogic {
       Casa.entradas.doPeriodo({ mode: 'ano', year: Number(String(hoje).slice(0, 4)) || new Date().getFullYear() })
         .then(l => this.setState({ entradasAno: l || [] })).catch(() => {});
       this.setState({
-        caixa, entradas, saidas, hoje, erro: '',
+        caixa, entradas, saidas, hoje, faturas, erro: '',
         aPagar: (aPagar || []).filter(s =>
           !s.cancelado && !s.revisar && (s.status === 'pendente' || s.status === 'parcial')),
         aReceber: (aReceber || []).filter(e =>
@@ -441,16 +459,25 @@ class Component extends DCLogic {
 
     // Para onde o dinheiro foi: barras ordenadas. Uma cor só para todas —
     // escurecer a maior codificaria duas vezes o que o comprimento já diz.
-    const porCat = new Map();
-    s.saidas.forEach(x => {
-      if (x.cancelado || x.vinculo_tipo === 'retirada') return;
-      const nome = (x.categorias && x.categorias.nome) || 'Sem categoria';
-      porCat.set(nome, (porCat.get(nome) || 0) + num(x.valor));
-    });
-    const porCategoria = [...porCat.entries()]
-      .map(([nome, valor]) => ({ nome, valor }))
-      .sort((a, b) => b.valor - a.valor)
-      .slice(0, 7);
+    // Cada barra leva junto o que já foi pago (ou recebido): a parte cheia
+    // já se mexeu no caixa, a clara ainda está em aberto.
+    const pagoDe = (x, campo) => campo === 'valor_pago'
+      ? Casa.pagoDaSaida(x, s.faturas) : Math.min(num(x.valor), num(x[campo]));
+    const agrupar = (linhas, campoPago) => {
+      const m = new Map();
+      linhas.forEach(x => {
+        const nome = (x.categorias && x.categorias.nome) || 'Sem categoria';
+        const a = m.get(nome) || { nome, valor: 0, pago: 0 };
+        a.valor += num(x.valor);
+        a.pago += pagoDe(x, campoPago);
+        m.set(nome, a);
+      });
+      return [...m.values()].sort((a, b) => b.valor - a.valor).slice(0, 7);
+    };
+    const porCategoria = agrupar(
+      s.saidas.filter(x => !x.cancelado && x.status !== 'cancelado' && x.vinculo_tipo !== 'retirada'), 'valor_pago');
+    const receitasPorCategoria = agrupar(
+      s.entradas.filter(e => !e.cancelado && e.status !== 'cancelado'), 'valor_recebido');
 
     const ordenaPorVencimento = (a, b) =>
       String(a.vencimento || '9999').localeCompare(String(b.vencimento || '9999'));
@@ -474,18 +501,33 @@ class Component extends DCLogic {
     const ehImposto = (x) => /imposto|tribut|\bdas\b|simples|inss|\biss\b|irpj|csll|\bpis\b|cofins|darf/i
       .test(((x.categorias && x.categorias.nome) || '') + ' ' + (x.descricao || ''));
     const validasS = s.saidas.filter(x => !x.cancelado && x.status !== 'cancelado');
-    const faturamento = s.entradas.filter(e => !e.cancelado && e.vinculo_tipo !== 'aporte').reduce((t, e) => t + num(e.valor), 0);
-    const impostos = validasS.filter(x => x.vinculo_tipo !== 'retirada' && ehImposto(x)).reduce((t, x) => t + num(x.valor), 0);
-    const custos = validasS.filter(x => x.vinculo_tipo !== 'retirada' && !ehImposto(x)).reduce((t, x) => t + num(x.valor), 0);
-    const retiradas = validasS.filter(x => x.vinculo_tipo === 'retirada').reduce((t, x) => t + num(x.valor), 0);
+    const soma = (l) => l.reduce((t, x) => t + num(x.valor), 0);
+    const somaPaga = (l, campo) => l.reduce((t, x) => t + pagoDe(x, campo), 0);
+    const lFat = s.entradas.filter(e => !e.cancelado && e.status !== 'cancelado' && e.vinculo_tipo !== 'aporte');
+    const lImp = validasS.filter(x => x.vinculo_tipo !== 'retirada' && ehImposto(x));
+    const lCus = validasS.filter(x => x.vinculo_tipo !== 'retirada' && !ehImposto(x));
+    const lRet = validasS.filter(x => x.vinculo_tipo === 'retirada');
+    const faturamento = soma(lFat);
+    const impostos = soma(lImp);
+    const custos = soma(lCus);
+    const retiradas = soma(lRet);
+    // O que já se mexeu de cada linha, e o que ainda falta
+    const detalheDe = (l, campo, rotPago, rotFalta) => {
+      if (!l.length) return '';
+      const total = soma(l), feito = somaPaga(l, campo);
+      if (feito >= total) return 'tudo ' + rotPago;
+      if (feito <= 0) return 'tudo ' + rotFalta;
+      return rotPago + ' ' + brl(feito) + ' · ' + rotFalta + ' ' + brl(total - feito);
+    };
     const retiradasPagas = validasS.filter(x => x.vinculo_tipo === 'retirada').reduce((t, x) => t + num(x.valor_pago), 0);
     const operacional = faturamento - impostos - custos;
     const sobra = operacional - retiradas;
     const pctDe = (v) => faturamento > 0 ? String(Math.round((v / faturamento) * 1000) / 10).replace('.', ',') + '%' : '';
     const sinal = (v) => (v < 0 ? '− ' : '') + brl(Math.abs(v));
-    const linhaDre = (rotulo, valor, tipo) => {
+    const linhaDre = (rotulo, valor, tipo, detalhe) => {
       const total = tipo === 'total' || tipo === 'final';
       return {
+        detalhe: detalhe || '', temDetalhe: !!detalhe,
         rotulo, valor: tipo === 'menos' ? '− ' + brl(valor) : sinal(valor),
         pct: tipo === 'base' ? '100%' : pctDe(Math.abs(valor)),
         estilo: {
@@ -504,11 +546,11 @@ class Component extends DCLogic {
       };
     };
     const dre = [
-      linhaDre('Faturamento', faturamento, 'base'),
-      linhaDre('Impostos', impostos, 'menos'),
-      linhaDre('Custos e despesas', custos, 'menos'),
+      linhaDre('Faturamento', faturamento, 'base', detalheDe(lFat, 'valor_recebido', 'recebido', 'a receber')),
+      linhaDre('Impostos', impostos, 'menos', detalheDe(lImp, 'valor_pago', 'pago', 'a pagar')),
+      linhaDre('Custos e despesas', custos, 'menos', detalheDe(lCus, 'valor_pago', 'pago', 'a pagar')),
       linhaDre('Resultado da operação', operacional, 'total'),
-      linhaDre('Retiradas dos sócios', retiradas, 'menos'),
+      linhaDre('Retiradas dos sócios', retiradas, 'menos', detalheDe(lRet, 'valor_pago', 'pago', 'a pagar')),
       linhaDre('Ficou na empresa', sobra, 'final'),
     ];
 
@@ -573,7 +615,7 @@ class Component extends DCLogic {
       resultadoCor: resultado < 0 ? 'var(--color-alert)' : 'var(--money-in)',
 
       dre,
-      dreSubtitulo: 'Lançado em ' + (s.period.label || '') + ', pago ou não',
+      dreSubtitulo: 'Lançado em ' + (s.period.label || '') + ' · cada linha mostra o que já foi pago e o que falta',
       dreNota: faturamento > 0
         ? `Margem da operação: ${pctDe(operacional) || '0%'} · imposto efetivo: ${pctDe(impostos) || '0%'} do faturamento. Impostos são reconhecidos pelo nome da categoria (Impostos, DAS, INSS…).`
         : 'Sem faturamento lançado no período.',
@@ -594,6 +636,8 @@ class Component extends DCLogic {
 
       porCategoria,
       temCategorias: porCategoria.length > 0,
+      receitasPorCategoria,
+      temReceitasCat: receitasPorCategoria.length > 0,
       categoriasSubtitulo: porCategoria.length
         ? 'Lançado em ' + (s.period.label || '') : (s.period.label || ''),
 
