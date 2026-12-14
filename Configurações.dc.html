@@ -298,6 +298,9 @@
               <sc-if value="{{ !ct.editando }}" hint-placeholder-val="{{ true }}">
                 <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.CategoryChip" category="{{ ct.chipKey }}" label="{{ ct.nome }}" size="sm" hint-size="auto,26px"></x-import>
                 <span style="flex:1;min-width:80px;font-size:12px;color:var(--text-secondary);">{{ ct.detalhe }}</span>
+                <sc-if value="{{ ct.podeRetirada }}" hint-placeholder-val="{{ false }}">
+                  <button type="button" onClick="{{ ct.onAlternarRetirada }}" title="{{ ct.retiradaTitulo }}" style="{{ ct.retiradaStyle }}">{{ ct.retiradaLabel }}</button>
+                </sc-if>
                 <sc-if value="{{ ct.editavel }}" hint-placeholder-val="{{ true }}">
                   <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="pencil" label="Renomear" size="32" on-click="{{ ct.onEditar }}" hint-size="32px,32px"></x-import>
                   <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="trash-2" label="Excluir" size="32" tone="danger" on-click="{{ ct.onPedirExcluir }}" hint-size="32px,32px"></x-import>
@@ -377,6 +380,7 @@ class Component extends DCLogic {
     catTipo: 'saida',
     catEditId: null, catEditNome: '',
     catConfirmId: null, catUso: 0,
+    podePJ: false,
     novaCategoria: '',
     erro: '',
   };
@@ -399,6 +403,7 @@ class Component extends DCLogic {
       // Qual casa está logada: o PIN do login decide, e o cabeçalho mostra.
       const casa = await Casa.casaAtual();
       const podeAdmin = !!casa.pode_admin;
+      const podePJ = !!casa.pode_pj;
       /* A lista de acessos só é pedida a quem administra: a RPC recusaria
          os outros, e um erro vermelho para quem não tem nada a fazer ali
          seria barulho. A tranca continua sendo a RPC, não este `if`. */
@@ -408,7 +413,7 @@ class Component extends DCLogic {
         Casa.contas.comSaldo(),
         Casa.categorias.listar(),
       ]);
-      this.setState({ casaNome: casa.nome, podeAdmin, membros, acessos, contas, categorias, erro: '' });
+      this.setState({ casaNome: casa.nome, podeAdmin, podePJ, membros, acessos, contas, categorias, erro: '' });
     } catch (e) {
       this.setState({ erro: e.message });
     }
@@ -432,6 +437,15 @@ class Component extends DCLogic {
     try {
       await Casa.categorias.atualizar(c.id, { nome });
       this.setState({ catEditId: null, erro: '' });
+      await this.carregar();
+    } catch (e) { this.setState({ erro: e.message }); }
+  }
+  /* Entrada do pessoal nessa categoria já lança a retirada na empresa
+     (o banco cria a saída no PJ pelo vínculo). */
+  async alternarRetirada(c) {
+    try {
+      await Casa.categorias.atualizar(c.id, { retirada_natureza: c.retirada_natureza ? null : 'pro_labore' });
+      this.setState({ erro: '' });
       await this.carregar();
     } catch (e) { this.setState({ erro: e.message }); }
   }
@@ -748,7 +762,19 @@ class Component extends DCLogic {
         return {
           nome: c.nome,
           chipKey: Casa.categorias.chipKey(c),
-          detalhe: c.divida_id ? 'ligada a uma dívida' : c.cofrinho_id ? 'ligada a um cofrinho' : '',
+          detalhe: c.divida_id ? 'ligada a uma dívida' : c.cofrinho_id ? 'ligada a um cofrinho'
+            : c.retirada_natureza ? 'lança a retirada na empresa' : '',
+          podeRetirada: s.podePJ && c.tipo === 'entrada' && c.ambiente === 'pf' && !ligada && !confirmando && s.catEditId !== c.id,
+          retiradaLabel: c.retirada_natureza ? 'Retirada automática: ligada' : 'Retirada automática',
+          retiradaTitulo: 'Ao lançar uma entrada nesta categoria, a saída correspondente (pró-labore) é lançada na empresa',
+          retiradaStyle: {
+            height: 30, padding: '0 12px', borderRadius: 'var(--radius-pill)', cursor: 'pointer',
+            fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 600,
+            border: c.retirada_natureza ? '1px solid var(--color-primary)' : '1px dashed var(--border-strong)',
+            background: c.retirada_natureza ? 'var(--color-primary-soft)' : 'transparent',
+            color: c.retirada_natureza ? 'var(--emerald-800)' : 'var(--text-secondary)',
+          },
+          onAlternarRetirada: () => this.alternarRetirada(c),
           editavel: !ligada && s.catEditId !== c.id,
           editando: s.catEditId === c.id,
           nomeEditado: s.catEditId === c.id ? s.catEditNome : c.nome,
