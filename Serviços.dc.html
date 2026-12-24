@@ -852,40 +852,50 @@ class Component extends DCLogic {
       await this.carregar();
     } catch (e) { this.setState({ erro: e.message, confirmandoExcluir: false }); }
   }
-  /* Mensagem de confirmação para o cliente: o que foi combinado, quando,
-     onde, quanto e até quando pagar. Fica de fora o que é interno (de onde
-     o material sai, observações da equipe, custos). */
+  /* Mensagem de confirmação para o cliente, no formato que o dono usa:
+     serviço, data, endereço, valor e pagamento. Fica de fora o que é
+     interno (de onde sai o material, observações da equipe, custos). */
   async copiarResumo(s) {
     const DIA_LONGO = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
-    const nome = s.contatos && s.contatos.nome;
-    const qtd = s.quantidade ? numBR(s.quantidade) + ' ' + (ROT_UNIDADE[s.unidade] || '') : '';
-    let titulo;
-    if (s.tipo === 'frete') titulo = 'Frete' + (s.material ? ' de ' + s.material.toLowerCase() : '') + (qtd ? ' – ' + qtd.trim() : '');
-    else if (s.tipo === 'maquina') titulo = 'Locação da pá carregadeira' + (qtd ? ' – ' + qtd.trim() : '');
-    else titulo = 'Serviço' + (qtd ? ' – ' + qtd.trim() : '');
-    const hora = s.hora_inicio ? ', às ' + hhmm(s.hora_inicio) + (s.hora_fim ? ' (até ' + hhmm(s.hora_fim) + ')' : '') : '';
+    const MINUSC = { de: 1, da: 1, do: 1, das: 1, dos: 1, e: 1 };
+    const titulo = (t) => String(t).trim().toLowerCase().split(/\s+/)
+      .map((w, k) => (k > 0 && MINUSC[w] ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+    const hora = (t) => { const [h, m] = String(t).split(':'); return Number(h) + ':' + m; };
+    const reais = (v) => (Math.round(num(v) * 100) % 100 === 0
+      ? 'R$ ' + Math.round(num(v)).toLocaleString('pt-BR') : brl(v));
+    const dataLonga = (iso) => ddmm(iso) + '/' + iso.slice(0, 4);
+    const un = ROT_UNIDADE[s.unidade] || '';
+    const qtd = s.quantidade ? numBR(s.quantidade) + (un ? ' ' + un : '') : '';
+
+    let servico;
+    if (s.tipo === 'frete') {
+      servico = 'Frete' + (qtd ? ' de ' + qtd : '') + (s.material ? ' de ' + titulo(s.material) : '');
+      if (!qtd && !s.material) servico = 'Frete – ' + s.descricao;
+    } else if (s.tipo === 'maquina') {
+      servico = 'Locação de Pá Carregadeira' + (qtd ? ' (' + qtd + ')' : '');
+    } else {
+      servico = s.descricao + (qtd ? ' (' + qtd + ')' : '');
+    }
+
     const r = s.receita;
     const recebido = num(r && r.valor_recebido);
     const saldo = r ? num(r.saldo) : num(s.valor);
     const prazo = (r && r.vencimento) || s.prazo_pagamento || s.data;
     let pagamento;
-    if (r && saldo <= 0) pagamento = 'Pagamento: recebido. Obrigado!';
-    else if (recebido > 0) pagamento = 'Já recebemos ' + brl(recebido) + '. Falta ' + brl(saldo) + (prazo ? ', até ' + ddmm(prazo) : '') + '.';
-    else pagamento = 'Pagamento: ' + (prazo === s.data ? 'no dia do serviço' : 'até ' + ddmm(prazo) + '/' + prazo.slice(0, 4));
+    if (r && saldo <= 0) pagamento = 'OK';
+    else if (recebido > 0) pagamento = reais(recebido) + ' recebido, falta ' + reais(saldo) + ' até ' + dataLonga(prazo);
+    else pagamento = 'previsto para ' + dataLonga(prazo);
 
     const linhas = [
-      'Olá' + (nome ? ', ' + nome : '') + '! Confirmando o serviço agendado:',
+      'Agendamento confirmado! ✅',
       '',
-      '*' + titulo + '*',
+      'Serviço: ' + servico,
+      'Data: ' + dataLonga(s.data) + ' (' + DIA_LONGO[dataDe(s.data).getDay()] + ')'
+        + (s.hora_inicio ? ' às ' + hora(s.hora_inicio) + (s.hora_fim ? ' (até ' + hora(s.hora_fim) + ')' : '') : ''),
     ];
-    if (s.descricao) linhas.push(s.descricao);
-    linhas.push('');
-    linhas.push('Dia: ' + DIA_LONGO[dataDe(s.data).getDay()] + ', ' + ddmm(s.data) + '/' + s.data.slice(0, 4) + hora);
-    if (s.local) linhas.push((s.tipo === 'frete' ? 'Entrega: ' : 'Local: ') + s.local);
-    linhas.push('Valor: ' + brl(s.valor));
-    linhas.push(pagamento);
-    linhas.push('');
-    linhas.push('Pode confirmar, por favor? Se precisar mudar alguma coisa, é só avisar por aqui.');
+    if (s.local) linhas.push((s.tipo === 'frete' ? 'Endereço de Entrega: ' : 'Local: ') + s.local);
+    linhas.push('Valor: ' + reais(s.valor));
+    linhas.push('Pagamento: ' + pagamento);
     const deu = await Casa.pix.copiar(linhas.join('\n'));
     if (!deu) return this.setState({ erro: 'Não consegui copiar.' });
     clearTimeout(this.timerCopia);
