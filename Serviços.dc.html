@@ -852,16 +852,40 @@ class Component extends DCLogic {
       await this.carregar();
     } catch (e) { this.setState({ erro: e.message, confirmandoExcluir: false }); }
   }
+  /* Mensagem de confirmação para o cliente: o que foi combinado, quando,
+     onde, quanto e até quando pagar. Fica de fora o que é interno (de onde
+     o material sai, observações da equipe, custos). */
   async copiarResumo(s) {
-    const linhas = [];
-    const t = (Casa.servicos.TIPOS[s.tipo] || {}).rotulo || 'Serviço';
-    linhas.push('*' + t + (s.contatos ? ' – ' + s.contatos.nome : '') + '*');
-    linhas.push(s.descricao);
-    linhas.push('Dia: ' + diaSemana(s.data) + ', ' + ddmm(s.data) + (s.hora_inicio ? ' às ' + hhmm(s.hora_inicio) : '') + (s.hora_fim ? ' até ' + hhmm(s.hora_fim) : ''));
-    if (s.material || s.quantidade) linhas.push('Material: ' + [s.material, s.quantidade ? numBR(s.quantidade) + ' ' + (ROT_UNIDADE[s.unidade] || '') : ''].filter(Boolean).join(' '));
-    if (s.origem) linhas.push('Carrega em: ' + s.origem);
+    const DIA_LONGO = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+    const nome = s.contatos && s.contatos.nome;
+    const qtd = s.quantidade ? numBR(s.quantidade) + ' ' + (ROT_UNIDADE[s.unidade] || '') : '';
+    let titulo;
+    if (s.tipo === 'frete') titulo = 'Frete' + (s.material ? ' de ' + s.material.toLowerCase() : '') + (qtd ? ' – ' + qtd.trim() : '');
+    else if (s.tipo === 'maquina') titulo = 'Locação da pá carregadeira' + (qtd ? ' – ' + qtd.trim() : '');
+    else titulo = 'Serviço' + (qtd ? ' – ' + qtd.trim() : '');
+    const hora = s.hora_inicio ? ', às ' + hhmm(s.hora_inicio) + (s.hora_fim ? ' (até ' + hhmm(s.hora_fim) + ')' : '') : '';
+    const r = s.receita;
+    const recebido = num(r && r.valor_recebido);
+    const saldo = r ? num(r.saldo) : num(s.valor);
+    const prazo = (r && r.vencimento) || s.prazo_pagamento || s.data;
+    let pagamento;
+    if (r && saldo <= 0) pagamento = 'Pagamento: recebido. Obrigado!';
+    else if (recebido > 0) pagamento = 'Já recebemos ' + brl(recebido) + '. Falta ' + brl(saldo) + (prazo ? ', até ' + ddmm(prazo) : '') + '.';
+    else pagamento = 'Pagamento: ' + (prazo === s.data ? 'no dia do serviço' : 'até ' + ddmm(prazo) + '/' + prazo.slice(0, 4));
+
+    const linhas = [
+      'Olá' + (nome ? ', ' + nome : '') + '! Confirmando o serviço agendado:',
+      '',
+      '*' + titulo + '*',
+    ];
+    if (s.descricao) linhas.push(s.descricao);
+    linhas.push('');
+    linhas.push('Dia: ' + DIA_LONGO[dataDe(s.data).getDay()] + ', ' + ddmm(s.data) + '/' + s.data.slice(0, 4) + hora);
     if (s.local) linhas.push((s.tipo === 'frete' ? 'Entrega: ' : 'Local: ') + s.local);
-    if (s.observacao) linhas.push('Obs.: ' + s.observacao);
+    linhas.push('Valor: ' + brl(s.valor));
+    linhas.push(pagamento);
+    linhas.push('');
+    linhas.push('Pode confirmar, por favor? Se precisar mudar alguma coisa, é só avisar por aqui.');
     const deu = await Casa.pix.copiar(linhas.join('\n'));
     if (!deu) return this.setState({ erro: 'Não consegui copiar.' });
     clearTimeout(this.timerCopia);
@@ -1090,7 +1114,7 @@ class Component extends DCLogic {
       temMapa: !!s.local,
       mapa: s.local ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.local) : '#',
       onCopiar: () => this.copiarResumo(s),
-      rotuloCopiar: st.copiado ? 'Copiado!' : 'Copiar para o WhatsApp',
+      rotuloCopiar: st.copiado ? 'Copiado! Cole no WhatsApp' : 'Copiar confirmação para o cliente',
       acoesStatus,
       valorFmt: brl(s.valor), unitario: unitario || ' ',
       recebidoFmt: brl(recebido),
