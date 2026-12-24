@@ -64,6 +64,8 @@
     ],
     pj: [
       { id: 'painel',     label: 'Painel',      icon: 'layout-dashboard', pagina: 'Empresa.dc.html' },
+      // módulo por casa: só aparece onde casas.modulo_servicos está ligado
+      { id: 'servicos',   label: 'Serviços',    icon: 'calendar',         pagina: 'Serviços.dc.html', modulo: 'modulo_servicos' },
       { id: 'entradas',   label: 'Receitas',    icon: 'arrow-down-left',  pagina: 'Entradas.dc.html' },
       { id: 'saidas',     label: 'Despesas',    icon: 'arrow-up-right',   pagina: 'Saídas.dc.html' },
       { id: 'faturas',    label: 'Cartões',     icon: 'receipt-text',     pagina: 'Faturas.dc.html' },
@@ -88,6 +90,23 @@
   function paginaAtual() {
     try { return decodeURIComponent(location.pathname.split('/').pop() || ''); }
     catch (e) { return ''; }
+  }
+
+  /* Módulos ligados por casa (hoje, a agenda de serviços). A resposta do
+   * servidor demora; o que veio da última vez fica no sessionStorage para o
+   * item não piscar a cada tela. Esconder o item é só não oferecer: quem
+   * barra é a RLS. */
+  var CHAVE_MODULOS = 'casa-em-ordem-modulos';
+  function modulosGuardados() {
+    try { return JSON.parse(window.sessionStorage.getItem(CHAVE_MODULOS) || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function temModulo(m) {
+    var p = (typeof permissoes !== 'undefined' && permissoes) || modulosGuardados();
+    return !!p[m];
+  }
+  function menuDe(ambiente) {
+    return (MENUS[ambiente] || MENUS.pf).filter(function (i) { return !i.modulo || temModulo(i.modulo); });
   }
 
   function guardado() {
@@ -120,7 +139,7 @@
    * antigo para sempre. */
   function aplicarMenu(itens, ambiente) {
     if (!Array.isArray(itens)) return itens;
-    var novos = MENUS[ambiente] || MENUS.pf;
+    var novos = menuDe(ambiente);
     itens.length = 0;
     for (var i = 0; i < novos.length; i++) itens.push(novos[i]);
     return itens;
@@ -175,6 +194,11 @@
     if (permissoes || !window.Casa || !window.Casa.casaAtual) return;
     window.Casa.casaAtual().then(function (casa) {
       permissoes = casa || {};
+      try {
+        window.sessionStorage.setItem(CHAVE_MODULOS, JSON.stringify({ modulo_servicos: !!permissoes.modulo_servicos }));
+      } catch (e) {}
+      aplicarMenu(itensGuardados, ambienteAtual());
+      if (barraEl) montarBarra();
       window.dispatchEvent(new CustomEvent(EVENTO, { detail: permissoes }));
     }).catch(function () { /* sem rede: segue sem o seletor */ });
   }
@@ -298,6 +322,7 @@
   function sair() {
     if (!window.confirm('Sair do Casa em Ordem neste aparelho?')) return;
     try { window.sessionStorage.removeItem('casa-em-ordem-ambiente'); } catch (e) {}
+    try { window.sessionStorage.removeItem(CHAVE_MODULOS); } catch (e) {}
     if (window.Casa && window.Casa.auth) window.Casa.auth.sair();
     else window.location.replace('index.html');
   }
@@ -536,6 +561,7 @@
     'sair': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
     'mais': '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
     'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    'calendar': '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
     'user-round': '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
     'troca': '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
   };
@@ -617,7 +643,7 @@
     if (!document.body) return;
     cssBarra();
     var amb = ambienteAtual();
-    var itens = MENUS[amb] || MENUS.pf;
+    var itens = menuDe(amb);
     var principais = itens.slice(0, 4);
     var resto = itens.slice(4);
 

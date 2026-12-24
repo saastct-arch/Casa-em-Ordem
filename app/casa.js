@@ -112,7 +112,7 @@
    */
   async function casaAtual() {
     var r = await de('minha_casa_info')
-      .select('id, nome, somente_leitura, pode_pf, pode_pj, pode_admin')
+      .select('id, nome, somente_leitura, pode_pf, pode_pj, pode_admin, modulo_servicos')
       .maybeSingle();
     if (r.error) throw new Error(r.error.message);
     return r.data || {
@@ -498,6 +498,13 @@
   // Baixas: a obrigação é a linha de entradas/saidas, o movimento de caixa
   // é a linha de recebimentos/pagamentos. Tudo por RPC porque as regras
   // (quanto falta, o que pode ser pago) são do servidor.
+  /* O serviço a que um lançamento se refere vem junto, para a lista dizer
+   * "frete para Século Engenharia". Há duas chaves entre serviços e
+   * entradas (a receita do serviço e o vínculo), então o nome da chave vai
+   * explícito. Para quem não tem o módulo, a RLS devolve o serviço vazio. */
+  var SERVICO_DA_ENTRADA = 'servicos!entradas_servico_id_fkey(id, tipo, descricao, data, entrada_id, contatos(nome))';
+  var SERVICO_DA_SAIDA = 'servicos!saidas_servico_id_fkey(id, tipo, descricao, data, contatos(nome))';
+
   var entradas = Object.assign(tabela('entradas', { coluna: 'data', crescente: false }), {
     /** Sem valor, recebe o que falta. */
     async receber(id, o) {
@@ -521,7 +528,7 @@
     async doPeriodo(p) {
       var r = periodoRange(p);
       return ok(await de('entradas')
-        .select('*, categorias(nome, slug), membros(nome), cofrinhos(nome), carteiras(nome), contatos(nome)')
+        .select('*, categorias(nome, slug), membros(nome), cofrinhos(nome), carteiras(nome), contatos(nome), ' + SERVICO_DA_ENTRADA)
         .gte('data', r.de).lte('data', r.ate)
         .order('data', { ascending: false }));
     },
@@ -584,7 +591,7 @@
     async doPeriodo(p) {
       var r = periodoRange(p);
       return ok(await de('saidas')
-        .select('*, categorias(nome, slug, divida_id, cofrinho_id), membros(nome), cartoes(nome), carteiras(nome), contatos(nome)')
+        .select('*, categorias(nome, slug, divida_id, cofrinho_id), membros(nome), cartoes(nome), carteiras(nome), contatos(nome), ' + SERVICO_DA_SAIDA)
         .gte('data', r.de).lte('data', r.ate)
         .order('data', { ascending: false }));
     },
@@ -616,6 +623,8 @@
       var extra = {};
       if (o.contatoId) extra.contato_id = o.contatoId;
       if (o.documento) extra.documento = o.documento;
+      if (o.servicoId) extra.servico_id = o.servicoId;
+      if (o.comprovante) extra.comprovante = o.comprovante;
       if (grupo && Object.keys(extra).length) {
         ok(await de('saidas').update(extra).eq('parcela_grupo', grupo));
       }
@@ -628,6 +637,8 @@
       var extra = {};
       if (campos.contatoId !== undefined) extra.contato_id = campos.contatoId || null;
       if (campos.documento !== undefined) extra.documento = campos.documento || null;
+      if (campos.servicoId !== undefined) extra.servico_id = campos.servicoId || null;
+      if (campos.comprovante !== undefined) extra.comprovante = campos.comprovante || null;
       if (Object.keys(extra).length) {
         var q = de('saidas').update(extra).eq('parcela_grupo', grupo);
         q = escopo === 'atual' ? q.eq('parcela_num', parcelaNum) : q.gte('parcela_num', parcelaNum);
@@ -760,6 +771,155 @@
     }
     return Math.min(valor, Math.max(0, Number(linha.valor_pago) || 0));
   }
+
+  // ---------------------------------------- agenda de serviços (empresa)
+  /* Frete e locação de máquina. Agendar já cria a receita a receber (o
+   * banco faz, no trigger); os custos são saídas com servico_id. Módulo
+   * ligado por casa: casaAtual().modulo_servicos. */
+  var SEL_SERVICO = '*, contatos(nome, chave_pix), ' +
+    'receita:entradas!servicos_entrada_id_fkey(id, valor, valor_recebido, saldo, status, vencimento, data_recebimento, cancelado)';
+
+  var TIPOS_SERVICO = {
+    frete:   { rotulo: 'Frete' },
+    maquina: { rotulo: 'Máquina' },
+    outro:   { rotulo: 'Serviço' },
+  };
+  /** "Frete para Século Engenharia · 12/12" — como os lançamentos citam o serviço. */
+  function rotuloServico(sv) {
+    if (!sv) return '';
+    var t = (TIPOS_SERVICO[sv.tipo] || TIPOS_SERVICO.outro).rotulo;
+    var quem = sv.contatos && sv.contatos.nome;
+    var d = String(sv.data || '').split('-');
+    var quando = d.length === 3 ? d[2] + '/' + d[1] : '';
+    return (quem ? t + ' para ' + quem : t + ' – ' + (sv.descricao || '')) + (quando ? ' · ' + quando : '');
+  }
+
+  function erroDeServico(r) {
+    if (r.error) {
+      var m = r.error.message || '';
+      if (/row-level security/i.test(m)) throw new Error('A agenda de serviços não está liberada para esta empresa.');
+      throw new Error(m);
+    }
+    return r.data;
+  }
+
+  var servicos = {
+    TIPOS: TIPOS_SERVICO,
+    rotulo: rotuloServico,
+    async listar(desde, ate) {
+      var q = sb.from('servicos').select(SEL_SERVICO);
+      if (desde) q = q.gte('data', desde);
+      if (ate) q = q.lte('data', ate);
+      return erroDeServico(await q.order('data').order('hora_inicio', { ascending: true, nullsFirst: true }));
+    },
+    async obter(id) {
+      return erroDeServico(await sb.from('servicos').select(SEL_SERVICO).eq('id', id).maybeSingle());
+    },
+    /* O retorno do insert sai antes do trigger que cria a receita gravar a
+       ligação; por isso relê. */
+    async criar(dados) {
+      var novo = erroDeServico(await sb.from('servicos').insert(dados).select('id').single());
+      return servicos.obter(novo.id);
+    },
+    async atualizar(id, dados) {
+      return erroDeServico(await sb.from('servicos').update(dados).eq('id', id).select(SEL_SERVICO).single());
+    },
+    async excluir(id) {
+      return erroDeServico(await sb.from('servicos').delete().eq('id', id).select('id'));
+    },
+    /** Saídas ligadas a estes serviços: os custos de cada um. */
+    async custos(ids) {
+      if (!ids || !ids.length) return [];
+      return ok(await de('saidas')
+        .select('id, servico_id, descricao, valor, valor_pago, status, data, vencimento, forma_pagamento, cartao_id, competencia, cancelado, comprovante, documento, contatos(nome), categorias(nome)')
+        .in('servico_id', ids).order('data'));
+    },
+    /** Para o campo "Referente ao serviço" de Entradas e Saídas. */
+    async paraVincular(dataRef) {
+      var base = dataRef ? new Date(dataRef + 'T12:00:00') : new Date();
+      var de0 = localIso(new Date(base.getFullYear(), base.getMonth(), base.getDate() - 60));
+      var ate = localIso(new Date(base.getFullYear(), base.getMonth(), base.getDate() + 60));
+      var r = await sb.from('servicos').select('id, tipo, descricao, data, status, contatos(nome)')
+        .gte('data', de0).lte('data', ate).neq('status', 'cancelado').order('data', { ascending: false });
+      return r.error ? [] : (r.data || []);
+    },
+  };
+
+  // ------------------------------------------- notinha (recibo ou NF)
+  /* Foto ou PDF num bucket privado. O caminho é <casa>/<ambiente>/<arquivo>
+   * e a RLS do storage confere os dois. Foto vai comprimida (o celular tira
+   * 4 MB; a notinha lida bem a 1600 px). Ver é por link assinado que expira. */
+  var BUCKET = 'comprovantes';
+  var LIMITE_COMPROVANTE = 5 * 1024 * 1024;
+
+  function reduzirImagem(arquivo) {
+    return new Promise(function (resolve) {
+      if (!/^image\/(jpeg|png|webp)$/.test(arquivo.type)) return resolve(arquivo);
+      var url = URL.createObjectURL(arquivo);
+      var img = new Image();
+      img.onload = function () {
+        var max = 1600, w = img.naturalWidth, h = img.naturalHeight;
+        var k = Math.min(1, max / Math.max(w, h));
+        if (k === 1 && arquivo.size < 900 * 1024) { URL.revokeObjectURL(url); return resolve(arquivo); }
+        var cv = document.createElement('canvas');
+        cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+        var cx = cv.getContext('2d');
+        cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+        cx.drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        cv.toBlob(function (b) { resolve(b && b.size < arquivo.size ? b : arquivo); }, 'image/jpeg', 0.82);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(arquivo); };
+      img.src = url;
+    });
+  }
+
+  var comprovantes = {
+    /** A empresa tem o recurso? (por ora, junto com a agenda de serviços) */
+    async disponivel() {
+      if (ambienteAtual !== 'pj') return false;
+      try { var c = await casaAtual(); return !!(c.pode_pj && c.modulo_servicos); }
+      catch (e) { return false; }
+    },
+    async enviar(arquivo) {
+      if (!arquivo) throw new Error('Escolha uma foto ou PDF.');
+      var tipoOk = /^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/.test(arquivo.type || '');
+      if (!tipoOk) throw new Error('Use foto (JPG, PNG) ou PDF.');
+      var corpo = await reduzirImagem(arquivo);
+      if (corpo.size > LIMITE_COMPROVANTE) throw new Error('Arquivo grande demais (máximo 5 MB).');
+      var casa = await casaAtual();
+      if (!casa.id) throw new Error('Sessão sem casa.');
+      var tipo = corpo.type || arquivo.type;
+      var ext = tipo === 'application/pdf' ? 'pdf' : tipo === 'image/png' ? 'png' : tipo === 'image/webp' ? 'webp'
+        : /heic|heif/.test(tipo) ? 'heic' : 'jpg';
+      var id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+        : Date.now().toString(36) + Math.random().toString(36).slice(2);
+      var caminho = casa.id + '/' + ambienteAtual + '/' + id + '.' + ext;
+      var r = await sb.storage.from(BUCKET).upload(caminho, corpo, { contentType: tipo, upsert: false });
+      if (r.error) throw new Error('Não consegui enviar a notinha: ' + r.error.message);
+      return caminho;
+    },
+    async link(caminho) {
+      if (!caminho) return null;
+      var r = await sb.storage.from(BUCKET).createSignedUrl(caminho, 600);
+      if (r.error) throw new Error('Não consegui abrir a notinha: ' + r.error.message);
+      return r.data && r.data.signedUrl;
+    },
+    /** Abre numa aba nova. A aba é aberta antes do pedido para o navegador
+     *  não bloquear como janela não solicitada. */
+    async abrir(caminho) {
+      var aba = window.open('', '_blank');
+      try {
+        var url = await comprovantes.link(caminho);
+        if (aba) aba.location.href = url; else window.location.href = url;
+      } catch (e) { if (aba) aba.close(); throw e; }
+    },
+    async remover(caminho) {
+      if (!caminho) return;
+      await sb.storage.from(BUCKET).remove([caminho]);
+    },
+    ehPdf: function (caminho) { return /\.pdf$/i.test(caminho || ''); },
+  };
 
   // ------------------------------------------------ retirada e aporte
   /* O dinheiro que atravessa a fronteira entre a empresa e a pessoa.
@@ -1202,6 +1362,8 @@
     caixaResumo: caixaResumo,
     vinculos: vinculos,
     contatos: contatos,
+    servicos: servicos,
+    comprovantes: comprovantes,
     pix: pix,
     acessos: acessos,
     aoMudar: aoMudar,

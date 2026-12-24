@@ -252,6 +252,11 @@
     a_pagar:   { texto: 'A pagar',     tom: 'atencao' },
     paga:      { texto: 'Paga',        tom: 'bom'     },
     vazia:     { texto: 'Sem valor',   tom: 'neutro'  },
+    // serviços da agenda da empresa
+    agendado:     { texto: 'Agendado',     tom: 'neutro'  },
+    em_andamento: { texto: 'Em andamento', tom: 'atencao' },
+    concluido:    { texto: 'Concluído',    tom: 'bom'     },
+    atrasado:     { texto: 'Atrasado',     tom: 'grave'   },
   };
 
   function Selo(props) {
@@ -1041,9 +1046,157 @@
     );
   }
 
+
+  // ============================================ serviço e notinha (PJ)
+  /* Só aparecem na empresa com a agenda de serviços ligada (por casa). Os
+   * dois perguntam sozinhos; a tela só guarda o valor. */
+  function useModuloServicos() {
+    var React = R();
+    var p = React.useState(false);
+    React.useEffect(function () {
+      var vivo = true;
+      if (window.Casa && window.Casa.comprovantes) {
+        window.Casa.comprovantes.disponivel().then(function (v) { if (vivo) p[1](!!v); });
+      }
+      return function () { vivo = false; };
+    }, []);
+    return p[0];
+  }
+
+  var ESTILO_CAMPO_PJ = {
+    width: '100%', boxSizing: 'border-box', height: 'var(--control-h)', padding: '0 14px',
+    border: '1px solid var(--border-strong)', borderRadius: 'var(--radius-control)',
+    background: 'var(--surface-card)', fontFamily: 'var(--font-body)', fontSize: 15,
+    color: 'var(--text-primary)', outline: 'none',
+  };
+  var ESTILO_ROTULO_PJ = { fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' };
+  var ESTILO_DICA_PJ = { fontSize: 12, color: 'var(--text-secondary)' };
+  function botaoPequeno(estilo) {
+    return Object.assign({
+      height: 34, padding: '0 12px', border: '1px solid var(--border-strong)', borderRadius: 999,
+      background: 'var(--surface-card)', color: 'var(--text-primary)', fontFamily: 'var(--font-body)',
+      fontSize: 13, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
+    }, estilo || {});
+  }
+
+  /** "Referente ao serviço": liga a despesa (areia, diesel) ou a receita ao
+   *  serviço da agenda. Mostra os de 60 dias antes e depois da data. */
+  function SeletorServico(props) {
+    var React = R();
+    var ligado = useModuloServicos();
+    var pLista = React.useState([]); var lista = pLista[0], setLista = pLista[1];
+    var dataRef = props.dataRef || '';
+    React.useEffect(function () {
+      if (!ligado) return;
+      var vivo = true;
+      window.Casa.servicos.paraVincular(dataRef).then(function (l) {
+        if (!vivo) return;
+        // o já escolhido continua na lista mesmo fora da janela
+        if (props.valor && !l.some(function (x) { return x.id === props.valor; })) {
+          window.Casa.servicos.obter(props.valor).then(function (x) { if (vivo && x) setLista([x].concat(l)); }).catch(function () { setLista(l); });
+        } else setLista(l);
+      });
+      return function () { vivo = false; };
+    }, [ligado, dataRef.slice(0, 7), props.valor]);
+    if (!ligado) return null;
+    var rotulo = window.Casa.servicos.rotulo;
+    var escolhido = lista.find(function (x) { return x.id === props.valor; });
+    return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+      h('label', { key: 'r', htmlFor: 'campo-servico', style: ESTILO_ROTULO_PJ }, 'Referente ao serviço (opcional)'),
+      h('select', {
+        key: 's', id: 'campo-servico', className: 'ceo-select', value: props.valor || '',
+        onChange: function (e) {
+          var id = e.target.value;
+          var sv = lista.find(function (x) { return x.id === id; }) || null;
+          if (props.aoMudar) props.aoMudar(id, sv);
+        },
+        style: ESTILO_CAMPO_PJ,
+      },
+        [h('option', { key: '', value: '' }, 'Nenhum')].concat(lista.map(function (x) {
+          return h('option', { key: x.id, value: x.id }, rotulo(x) + (x.status === 'concluido' ? ' (concluído)' : ''));
+        }))
+      ),
+      h('span', { key: 'd', style: ESTILO_DICA_PJ },
+        escolhido ? (props.dicaEscolhido || 'Vai aparecer na agenda, no custo e na margem deste serviço.')
+          : (props.dica || 'Ex.: a areia comprada para o frete de um cliente.'))
+    );
+  }
+
+  /** Foto ou PDF do recibo/NF. Envia na hora em que escolhe; o lançamento
+   *  guarda só o caminho. Trocar não apaga a anterior antes de salvar. */
+  function Notinha(props) {
+    var React = R();
+    var ligado = useModuloServicos();
+    var pEnv = React.useState(false); var enviando = pEnv[0], setEnviando = pEnv[1];
+    var pErro = React.useState(''); var erro = pErro[0], setErro = pErro[1];
+    var pPrev = React.useState(null); var prev = pPrev[0], setPrev = pPrev[1];
+    var refArq = React.useRef(null);
+    var caminho = props.valor || '';
+    var C = window.Casa && window.Casa.comprovantes;
+
+    React.useEffect(function () {
+      if (!ligado || !caminho || C.ehPdf(caminho)) { setPrev(null); return; }
+      var vivo = true;
+      C.link(caminho).then(function (u) { if (vivo) setPrev(u); }).catch(function () { if (vivo) setPrev(null); });
+      return function () { vivo = false; };
+    }, [ligado, caminho]);
+
+    if (!ligado) return null;
+
+    function escolher(e) {
+      var f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      setEnviando(true); setErro('');
+      C.enviar(f).then(function (c) {
+        setEnviando(false);
+        if (props.aoMudar) props.aoMudar(c);
+      }).catch(function (er) { setEnviando(false); setErro(er.message); });
+    }
+    function abrirSeletor() { if (refArq.current) refArq.current.click(); }
+    function ver() { C.abrir(caminho).catch(function (er) { setErro(er.message); }); }
+
+    var input = h('input', {
+      key: 'f', ref: refArq, type: 'file', accept: 'image/*,application/pdf',
+      onChange: escolher, style: { display: 'none' },
+    });
+    var corpo;
+    if (enviando) {
+      corpo = h('span', { key: 'e', style: ESTILO_DICA_PJ }, 'Enviando a notinha…');
+    } else if (caminho) {
+      corpo = h('div', { key: 'c', style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' } },
+        prev ? h('img', {
+          key: 'i', src: prev, alt: 'Notinha anexada', onClick: ver,
+          style: { width: 56, height: 56, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--border-default)', cursor: 'pointer' },
+        }) : h('span', { key: 'p', style: { fontSize: 13, fontWeight: 600 } }, C.ehPdf(caminho) ? 'PDF anexado' : 'Notinha anexada'),
+        h('button', { key: 'v', type: 'button', onClick: ver, style: botaoPequeno() }, 'Ver'),
+        h('button', { key: 't', type: 'button', onClick: abrirSeletor, style: botaoPequeno() }, 'Trocar'),
+        h('button', {
+          key: 'x', type: 'button', onClick: function () { if (props.aoMudar) props.aoMudar(''); },
+          style: botaoPequeno({ color: 'var(--color-alert)' }),
+        }, 'Tirar')
+      );
+    } else {
+      corpo = h('button', {
+        key: 'a', type: 'button', onClick: abrirSeletor,
+        style: Object.assign({}, ESTILO_CAMPO_PJ, {
+          borderStyle: 'dashed', cursor: 'pointer', textAlign: 'left', color: 'var(--text-secondary)', fontWeight: 600,
+        }),
+      }, '+ Anexar foto ou PDF da notinha');
+    }
+    return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+      h('label', { key: 'r', style: ESTILO_ROTULO_PJ }, 'Recibo ou NF (opcional)'),
+      input, corpo,
+      erro ? h('span', { key: 'er', style: { fontSize: 12, color: 'var(--color-alert)', fontWeight: 600 } }, erro)
+        : h('span', { key: 'd', style: ESTILO_DICA_PJ }, 'Tire a foto pelo celular ou escolha um arquivo (até 5 MB).')
+    );
+  }
+
   window.CasaUI = {
     ContasPorContato: ContasPorContato,
     SeletorContato: SeletorContato,
+    SeletorServico: SeletorServico,
+    Notinha: Notinha,
     CATEGORICA: CATEGORICA,
     SEQUENCIAL: SEQUENCIAL,
     DIVERGENTE: DIVERGENTE,

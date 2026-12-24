@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Serviços · Casa em Ordem</title>
+<meta name="description" content="O controle financeiro da família, em um lugar só.">
+<meta name="theme-color" content="#0E6E5B">
+<link rel="canonical" href="https://casa-em-ordem-psi.vercel.app/Servi%C3%A7os.dc.html">
+
+<!-- marca e compartilhamento -->
+<link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48">
+<link rel="shortcut icon" href="/favicon.ico?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Casa em Ordem">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Casa em Ordem">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Serviços · Casa em Ordem">
+<meta property="og:description" content="O controle financeiro da família, em um lugar só.">
+<meta property="og:url" content="https://casa-em-ordem-psi.vercel.app/Servi%C3%A7os.dc.html">
+<meta property="og:image" content="https://casa-em-ordem-psi.vercel.app/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Casa em Ordem — o controle financeiro da família, em um lugar só">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Serviços · Casa em Ordem">
+<meta name="twitter:description" content="O controle financeiro da família, em um lugar só.">
+<meta name="twitter:image" content="https://casa-em-ordem-psi.vercel.app/og-image.png">
+
+<script src="./app/guard.js"></script>
+<!-- desempenho: fontes e o filtro de período começam a baixar junto com a
+     página (antes só eram descobertos depois do CSS e do primeiro render), e o
+     React vem do próprio site — o runtime pula o CDN quando ele já está
+     carregado, e são os mesmos arquivos que ele pediria (mesmo hash SRI). -->
+<link rel="preload" href="app/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./app/tema.css">
+<link rel="preload" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/assets/fonts/Fraunces-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<script src="./app/vendor/react.production.min.js"></script>
+<script src="./app/vendor/react-dom.production.min.js"></script>
+<script src="./support.js"></script>
+<script src="./app/vendor/supabase.umd.js"></script>
+<script src="./app/casa.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/tokens/effects.css">
+  <link rel="stylesheet" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/tokens/base.css">
+  <link rel="stylesheet" href="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/styles.css">
+  <script src="_ds/casa-em-ordem-design-system-c1605311-cb86-401f-a1cb-a53bd9162a8b/_ds_bundle.js"></script>
+  <script src="./app/nav.js"></script>
+  <script src="./app/ui.js"></script>
+  <style>
+    body{margin:0;}
+    a{color:var(--color-primary);} a:hover{color:var(--color-primary-hover);}
+    .sv-abas{display:inline-flex;gap:4px;padding:4px;border-radius:var(--radius-control);background:var(--surface-sunken);align-self:flex-start;}
+    .sv-aba{height:36px;padding:0 16px;border:none;border-radius:calc(var(--radius-control) - 2px);background:transparent;font-family:var(--font-body);font-size:14px;font-weight:600;color:var(--text-secondary);cursor:pointer;}
+    .sv-aba[aria-pressed="true"]{background:var(--surface-card);color:var(--text-primary);box-shadow:0 1px 2px rgba(0,0,0,.08);}
+    .sv-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+    @media (max-width:899px){.sv-kpis{grid-template-columns:1fr 1fr;}}
+    .sv-chips{display:flex;gap:6px;flex-wrap:wrap;}
+    .sv-chip{height:32px;padding:0 12px;border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--surface-card);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-secondary);cursor:pointer;white-space:nowrap;}
+    .sv-chip[aria-pressed="true"]{background:var(--color-primary);border-color:var(--color-primary);color:#fff;}
+    .sv-dia{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:14px 4px 6px;font-size:13px;font-weight:700;color:var(--text-primary);border-bottom:1px solid var(--border-strong);}
+    .sv-dia small{font-weight:500;color:var(--text-secondary);font-size:12px;}
+    .sv-linha{display:flex;align-items:flex-start;gap:12px;padding:12px 4px;border-bottom:1px solid var(--border-default);cursor:pointer;}
+    .sv-linha:hover{background:var(--surface-sunken);}
+    .sv-hora{flex:none;width:52px;font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-size:13px;font-weight:600;color:var(--text-primary);padding-top:2px;}
+    .sv-hora small{display:block;font-weight:500;color:var(--text-muted);font-size:11px;}
+    .sv-tipo{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;}
+    .sv-tipo[data-t="frete"]{background:#E3EEF9;color:#1F4F82;}
+    .sv-tipo[data-t="maquina"]{background:#FBEFD9;color:#8A5A12;}
+    .sv-tipo[data-t="outro"]{background:var(--surface-sunken);color:var(--text-secondary);}
+    .sv-nome{font-weight:600;font-size:15px;color:var(--text-primary);min-width:0;overflow-wrap:anywhere;}
+    .sv-sub{font-size:12px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .sv-valor{font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-weight:600;font-size:15px;text-align:right;white-space:nowrap;}
+    .sv-aviso{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--radius-control);font-size:13px;line-height:1.4;font-weight:600;}
+    .sv-campo{display:flex;flex-direction:column;gap:6px;min-width:0;}
+    .sv-campo label{font-size:13px;font-weight:600;color:var(--text-primary);}
+    .sv-campo small{font-size:12px;color:var(--text-secondary);}
+    .sv-in{height:var(--control-h);padding:0 12px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-body);font-size:15px;color:var(--text-primary);outline:none;width:100%;box-sizing:border-box;min-width:0;}
+    textarea.sv-in{height:auto;min-height:70px;padding:10px 12px;resize:vertical;}
+    .sv-grade2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .sv-grade3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;}
+    @media (max-width:520px){.sv-grade3{grid-template-columns:1fr 1fr;}.sv-grade3 > :first-child{grid-column:1/-1;}}
+    .sv-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+    .sv-seg button{min-height:44px;border:none;border-radius:var(--radius-control);background:var(--cream-200);font-family:var(--font-body);font-size:14px;font-weight:600;color:var(--text-secondary);cursor:pointer;}
+    .sv-seg button[aria-pressed="true"]{background:var(--color-primary-soft);color:var(--emerald-800);}
+    .sv-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+    .sv-stat{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:var(--radius-control);background:var(--surface-sunken);min-width:0;}
+    .sv-stat-r,.sv-stat-n{font-size:12px;color:var(--text-secondary);}
+    .sv-stat-v{font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-size:18px;line-height:1.3;font-weight:600;color:var(--text-primary);}
+    .sv-sec{font-size:13px;font-weight:700;color:var(--text-primary);margin-top:6px;}
+    .sv-mini{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-default);font-size:14px;}
+    .sv-mini:last-child{border-bottom:none;}
+    .sv-check{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px;color:var(--text-primary);cursor:pointer;}
+    .sv-check input{width:20px;height:20px;accent-color:var(--color-primary);flex:none;}
+    .sv-check[data-feito="1"] span{color:var(--text-muted);text-decoration:line-through;}
+    .sv-acoes{display:flex;gap:8px;flex-wrap:wrap;}
+    .sv-link{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--surface-card);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;text-decoration:none;white-space:nowrap;}
+    .sv-link:hover{border-color:var(--color-primary);color:var(--color-primary);}
+    .sv-tabela{width:100%;border-collapse:collapse;font-size:13px;}
+    .sv-tabela th{text-align:right;padding:6px 4px;color:var(--text-secondary);font-weight:600;white-space:nowrap;}
+    .sv-tabela th:first-child,.sv-tabela td:first-child{text-align:left;}
+    .sv-tabela td{text-align:right;padding:8px 4px;border-top:1px solid var(--border-default);font-family:var(--font-numeric);font-feature-settings:var(--num-features);white-space:nowrap;}
+    .sv-tabela td:first-child{font-family:var(--font-body);font-weight:600;}
+    .sv-barra{height:10px;border-radius:5px;background:var(--surface-sunken);overflow:hidden;}
+    .sv-barra > div{height:100%;border-radius:5px;background:var(--color-primary);}
+    .sv-barra > div[data-cheia="1"]{background:var(--gold-700);}
+  </style>
+</helmet>
+
+<div style="display:flex;min-height:100vh;background:var(--bg-app);font-family:var(--font-body);">
+  <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Sidebar" active="servicos" on-select="{{ onNavigate }}" hint-size="248px,100%" style="position:sticky;top:0;height:100vh;"></x-import>
+  </sc-if>
+
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+    <div style="flex:1;width:100%;max-width:var(--content-max);margin:0 auto;box-sizing:border-box;padding:{{ contentPadding }};display:flex;flex-direction:column;gap:18px;">
+
+      <div style="display:flex;align-items:center;gap:10px;">
+        <sc-if value="{{ !isDesktop }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.MenuButton" on-click="{{ onAbrirMenu }}" hint-size="40px,40px"></x-import></sc-if>
+        <x-import style="flex:1;" component-from-global-scope="CasaEmOrdemDesignSystem_c16053.AppHeader" eyebrow="{{ casaNome }}" title="Agenda de serviços" show-period="{{ false }}" on-settings="{{ onSettings }}" compact="{{ !isDesktop }}" hint-size="100%,60px"></x-import>
+      </div>
+
+      <x-import component-from-global-scope="CasaUI.FaixaErro" erro="{{ erro }}" on-tentar="{{ onRecarregar }}"></x-import>
+
+      <sc-if value="{{ temAlertas }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <sc-for list="{{ alertas }}" as="a" hint-placeholder-count="2">
+            <div class="sv-aviso" style="background:{{ a.fundo }};color:{{ a.cor }};">
+              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Icon" name="triangle-alert" size="17" hint-size="17px,17px"></x-import>
+              <span style="flex:1;min-width:0;">{{ a.texto }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <div class="sv-kpis">
+        <x-import component-from-global-scope="CasaUI.Indicador" rotulo="A fazer" icone="calendar" valor="{{ kpiAFazer }}" detalhe="{{ kpiAFazerDet }}" hint-size="100%,110px"></x-import>
+        <x-import component-from-global-scope="CasaUI.Indicador" rotulo="Hoje" icone="circle-check" valor="{{ kpiHoje }}" detalhe="{{ kpiHojeDet }}" hint-size="100%,110px"></x-import>
+        <x-import component-from-global-scope="CasaUI.Indicador" rotulo="A receber dos serviços" icone="arrow-down-left" valor="{{ kpiReceber }}" cor="{{ kpiReceberCor }}" detalhe="{{ kpiReceberDet }}" hint-size="100%,110px"></x-import>
+        <x-import component-from-global-scope="CasaUI.Indicador" rotulo="{{ kpiMargemRot }}" icone="trending-up" valor="{{ kpiMargem }}" cor="{{ kpiMargemCor }}" detalhe="{{ kpiMargemDet }}" hint-size="100%,110px"></x-import>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+        <div class="sv-abas" role="group" aria-label="Visão">
+          <button type="button" class="sv-aba" aria-pressed="{{ abaAgenda }}" onClick="{{ onAbaAgenda }}">Agenda</button>
+          <button type="button" class="sv-aba" aria-pressed="{{ abaAnalise }}" onClick="{{ onAbaAnalise }}">Análises</button>
+        </div>
+        <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+          <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" icon="plus" on-click="{{ onNovo }}" hint-size="auto,44px">Novo serviço</x-import>
+        </sc-if>
+      </div>
+
+      <!-- ===================== AGENDA ===================== -->
+      <sc-if value="{{ abaAgendaOn }}" hint-placeholder-val="{{ true }}">
+        <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="{{ agendaTitulo }}" subtitle="{{ agendaSubtitulo }}" hint-size="100%,480px" style="gap:12px;">
+          <div class="sv-chips" role="group" aria-label="Situação">
+            <sc-for list="{{ filtrosVisao }}" as="f" hint-placeholder-count="4">
+              <button type="button" class="sv-chip" aria-pressed="{{ f.ativo }}" onClick="{{ f.onClick }}">{{ f.rotulo }}</button>
+            </sc-for>
+          </div>
+          <div class="sv-chips" role="group" aria-label="Tipo de serviço">
+            <sc-for list="{{ filtrosTipo }}" as="f" hint-placeholder-count="3">
+              <button type="button" class="sv-chip" aria-pressed="{{ f.ativo }}" onClick="{{ f.onClick }}">{{ f.rotulo }}</button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ carregando }}" hint-placeholder-val="{{ false }}">
+            <x-import component-from-global-scope="CasaUI.Carregando" linhas="{{ 4 }}" hint-size="100%,160px"></x-import>
+          </sc-if>
+          <sc-if value="{{ agendaVazia }}" hint-placeholder-val="{{ false }}">
+            <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.EmptyState" icon="calendar" title="{{ vazioTitulo }}" description="{{ vazioTexto }}" hint-size="100%,200px"></x-import>
+          </sc-if>
+          <div style="display:flex;flex-direction:column;">
+            <sc-for list="{{ grupos }}" as="g" hint-placeholder-count="2">
+              <div style="display:flex;flex-direction:column;">
+                <div class="sv-dia" style="color:{{ g.cor }};"><span>{{ g.rotulo }}</span><small>{{ g.resumo }}</small></div>
+                <sc-for list="{{ g.itens }}" as="s" hint-placeholder-count="2">
+                  <div class="sv-linha" onClick="{{ s.onAbrir }}">
+                    <div class="sv-hora">{{ s.hora }}<small>{{ s.horaFim }}</small></div>
+                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
+                      <div style="display:flex;align-items:center;gap:4px 8px;min-width:0;flex-wrap:wrap;">
+                        <span class="sv-tipo" data-t="{{ s.tipo }}">{{ s.tipoRotulo }}</span>
+                        <span class="sv-nome">{{ s.cliente }}</span>
+                      </div>
+                      <span class="sv-sub" style="white-space:normal;">{{ s.descricao }}</span>
+                      <span class="sv-sub">{{ s.meta }}</span>
+                      <sc-if value="{{ s.aviso }}" hint-placeholder-val="{{ false }}">
+                        <span class="sv-sub" style="color:var(--color-alert);font-weight:600;white-space:normal;">{{ s.aviso }}</span>
+                      </sc-if>
+                    </div>
+                    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;">
+                      <span class="sv-valor">{{ s.valorFmt }}</span>
+                      <x-import component-from-global-scope="CasaUI.Selo" status="{{ s.selo }}" hint-size="auto,24px"></x-import>
+                      <span class="sv-sub" style="color:{{ s.recebCor }};">{{ s.receb }}</span>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </x-import>
+      </sc-if>
+
+      <!-- ===================== ANÁLISES ===================== -->
+      <sc-if value="{{ abaAnaliseOn }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="sv-chips" role="group" aria-label="Período das análises">
+            <sc-for list="{{ periodos }}" as="p" hint-placeholder-count="3">
+              <button type="button" class="sv-chip" aria-pressed="{{ p.ativo }}" onClick="{{ p.onClick }}">{{ p.rotulo }}</button>
+            </sc-for>
+          </div>
+
+          <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Resultado dos serviços" subtitle="{{ anSubtitulo }}" hint-size="100%,auto" style="gap:14px;">
+            <div class="sv-stats" style="grid-template-columns:{{ colunasStats }};">
+              <div class="sv-stat"><span class="sv-stat-r">Cobrado</span><span class="sv-stat-v">{{ an.cobrado }}</span><span class="sv-stat-n">{{ an.qtd }}</span></div>
+              <div class="sv-stat"><span class="sv-stat-r">Recebido</span><span class="sv-stat-v" style="color:var(--money-in);">{{ an.recebido }}</span><span class="sv-stat-n">{{ an.aReceber }}</span></div>
+              <div class="sv-stat"><span class="sv-stat-r">Custos ligados</span><span class="sv-stat-v">{{ an.custos }}</span><span class="sv-stat-n">{{ an.custosNota }}</span></div>
+              <div class="sv-stat"><span class="sv-stat-r">Margem</span><span class="sv-stat-v" style="color:{{ an.margemCor }};">{{ an.margem }}</span><span class="sv-stat-n">{{ an.margemPct }}</span></div>
+            </div>
+            <sc-if value="{{ an.semCusto }}" hint-placeholder-val="{{ false }}">
+              <div class="sv-aviso" style="background:var(--color-accent-soft);color:var(--gold-700);">
+                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Icon" name="info" size="17" hint-size="17px,17px"></x-import>
+                <span>{{ an.semCusto }}</span>
+              </div>
+            </sc-if>
+            <div style="overflow-x:auto;">
+              <table class="sv-tabela">
+                <thead><tr><th>Tipo</th><th>Serviços</th><th>Cobrado</th><th>Custos</th><th>Margem</th><th>Ticket médio</th><th>Preço médio</th></tr></thead>
+                <tbody>
+                  <sc-for list="{{ an.porTipo }}" as="t" hint-placeholder-count="2">
+                    <tr><td>{{ t.rotulo }}</td><td>{{ t.qtd }}</td><td>{{ t.cobrado }}</td><td>{{ t.custos }}</td><td style="color:{{ t.margemCor }};">{{ t.margem }}</td><td>{{ t.ticket }}</td><td>{{ t.unitario }}</td></tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </x-import>
+
+          <div style="display:grid;grid-template-columns:{{ colunasPar }};gap:16px;align-items:start;">
+            <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Clientes" subtitle="Cobrado no período, e quanto já entrou" hint-size="100%,auto" style="gap:12px;">
+              <sc-if value="{{ an.temClientes }}" hint-placeholder-val="{{ true }}">
+                <x-import component-from-global-scope="CasaUI.Barras" itens="{{ an.clientes }}" rotulo-item="Cliente" rotulo-pago="Recebido" rotulo-aberto="A receber" hint-size="100%,220px"></x-import>
+              </sc-if>
+              <sc-if value="{{ !an.temClientes }}" hint-placeholder-val="{{ false }}">
+                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.EmptyState" icon="user-round" title="Nenhum serviço no período" description="Os clientes aparecem aqui conforme os serviços forem agendados." hint-size="100%,160px"></x-import>
+              </sc-if>
+              <span style="font-size:12px;color:var(--text-secondary);">{{ an.prazoMedio }}</span>
+            </x-import>
+
+            <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Ocupação da máquina" subtitle="Horas agendadas da pá carregadeira, por semana" hint-size="100%,auto" style="gap:12px;">
+              <sc-for list="{{ ocupacao }}" as="o" hint-placeholder-count="4">
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  <div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;">
+                    <span style="font-weight:600;color:var(--text-primary);">{{ o.rotulo }}</span>
+                    <span class="num" style="color:var(--text-secondary);">{{ o.texto }}</span>
+                  </div>
+                  <div class="sv-barra"><div data-cheia="{{ o.cheia }}" style="width:{{ o.pct }};"></div></div>
+                </div>
+              </sc-for>
+              <span style="font-size:12px;color:var(--text-secondary);">{{ ocupacaoNota }}</span>
+            </x-import>
+          </div>
+
+          <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="Concluídos e ainda não recebidos" subtitle="{{ pendSubtitulo }}" hint-size="100%,auto" style="gap:6px;">
+            <sc-if value="{{ semPendencias }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size:13px;color:var(--text-secondary);">Nenhum serviço concluído esperando pagamento.</span>
+            </sc-if>
+            <div style="display:flex;flex-direction:column;">
+              <sc-for list="{{ pendencias }}" as="p" hint-placeholder-count="3">
+                <div class="sv-linha" onClick="{{ p.onAbrir }}">
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;">
+                    <span class="sv-nome">{{ p.cliente }}</span>
+                    <span class="sv-sub">{{ p.meta }}</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
+                    <span class="sv-valor">{{ p.saldo }}</span>
+                    <span class="sv-sub" style="color:{{ p.cor }};">{{ p.atraso }}</span>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </x-import>
+        </div>
+      </sc-if>
+
+      <!-- ===================== FORMULÁRIO ===================== -->
+      <sc-if value="{{ modalForm }}" hint-placeholder-val="{{ false }}">
+        <div style="{{ overlayStyle }}" onClick="{{ onFecharModal }}">
+          <div style="{{ modalStyle }}" onClick="{{ onModalClick }}">
+            <div style="position:absolute;top:14px;right:14px;z-index:1;">
+              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="x" label="Fechar" size="36" bordered="{{ true }}" on-click="{{ onFecharModal }}" hint-size="36px,36px"></x-import>
+            </div>
+            <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="{{ tituloForm }}" subtitle="{{ subtituloForm }}" hint-size="100%,600px" style="gap:16px;">
+              <div class="sv-campo">
+                <label>Tipo de serviço</label>
+                <div class="sv-seg" role="group" aria-label="Tipo de serviço">
+                  <sc-for list="{{ tiposForm }}" as="t" hint-placeholder-count="3">
+                    <button type="button" aria-pressed="{{ t.ativo }}" onClick="{{ t.onClick }}">{{ t.rotulo }}</button>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div class="sv-campo">
+                <label for="sv-cliente">Cliente</label>
+                <sc-if value="{{ !novoClienteAberto }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex;gap:8px;">
+                    <select id="sv-cliente" class="ceo-select sv-in" value="{{ form.contato }}" onChange="{{ onClienteChange }}" style="flex:1;">
+                      <option value="">Escolha o cliente</option>
+                      <sc-for list="{{ clientes }}" as="c" hint-placeholder-count="3">
+                        <option value="{{ c.id }}">{{ c.nome }}</option>
+                      </sc-for>
+                    </select>
+                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="md" on-click="{{ onAbrirNovoCliente }}" hint-size="auto,48px">Novo</x-import>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ novoClienteAberto }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;gap:8px;">
+                    <input class="sv-in" type="text" maxlength="120" placeholder="Nome do cliente, ex.: Século Engenharia" value="{{ novoClienteNome }}" onChange="{{ onNovoClienteNome }}" style="flex:1;"></input>
+                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="md" disabled="{{ !novoClienteNome }}" on-click="{{ onCriarCliente }}" hint-size="auto,48px">Adicionar</x-import>
+                  </div>
+                </sc-if>
+              </div>
+
+              <div class="sv-campo">
+                <label for="sv-descricao">O que vai ser feito</label>
+                <input id="sv-descricao" class="sv-in" type="text" maxlength="160" placeholder="{{ descricaoDica }}" value="{{ form.descricao }}" onChange="{{ onDescricaoChange }}"></input>
+              </div>
+
+              <div class="sv-grade3">
+                <div class="sv-campo">
+                  <label for="sv-data">Dia</label>
+                  <input id="sv-data" class="sv-in" type="date" value="{{ form.data }}" onChange="{{ onDataChange }}"></input>
+                </div>
+                <div class="sv-campo">
+                  <label for="sv-hi">{{ rotuloHoraInicio }}</label>
+                  <input id="sv-hi" class="sv-in" type="time" value="{{ form.horaInicio }}" onChange="{{ onHoraInicioChange }}"></input>
+                </div>
+                <div class="sv-campo">
+                  <label for="sv-hf">Até</label>
+                  <input id="sv-hf" class="sv-in" type="time" value="{{ form.horaFim }}" onChange="{{ onHoraFimChange }}"></input>
+                </div>
+              </div>
+              <sc-if value="{{ conflitoForm }}" hint-placeholder-val="{{ false }}">
+                <div class="sv-aviso" style="background:var(--color-alert-soft);color:var(--color-alert);">
+                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Icon" name="triangle-alert" size="17" hint-size="17px,17px"></x-import>
+                  <span>{{ conflitoForm }}</span>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ ehFrete }}" hint-placeholder-val="{{ true }}">
+                <div class="sv-grade2">
+                  <div class="sv-campo">
+                    <label for="sv-material">Material</label>
+                    <input id="sv-material" class="sv-in" type="text" list="sv-materiais" maxlength="80" placeholder="Areia, brita, terra…" value="{{ form.material }}" onChange="{{ onMaterialChange }}"></input>
+                    <datalist id="sv-materiais">
+                      <option value="Areia"></option><option value="Areia lavada"></option><option value="Brita 0"></option><option value="Brita 1"></option><option value="Brita 3/4"></option><option value="Pedra"></option><option value="Terra"></option><option value="Aterro"></option><option value="Entulho"></option>
+                    </datalist>
+                  </div>
+                  <div class="sv-campo">
+                    <label for="sv-origem">Carrega onde</label>
+                    <input id="sv-origem" class="sv-in" type="text" maxlength="200" placeholder="Areal, pedreira…" value="{{ form.origem }}" onChange="{{ onOrigemChange }}"></input>
+                  </div>
+                </div>
+              </sc-if>
+
+              <div class="sv-campo">
+                <label for="sv-local">{{ rotuloLocal }}</label>
+                <input id="sv-local" class="sv-in" type="text" maxlength="200" placeholder="Endereço ou referência da obra" value="{{ form.local }}" onChange="{{ onLocalChange }}"></input>
+              </div>
+
+              <div class="sv-grade3">
+                <div class="sv-campo">
+                  <label for="sv-qtd">Quantidade</label>
+                  <input id="sv-qtd" class="sv-in" type="number" inputmode="decimal" min="0" step="0.5" placeholder="{{ qtdDica }}" value="{{ form.quantidade }}" onChange="{{ onQuantidadeChange }}"></input>
+                </div>
+                <div class="sv-campo">
+                  <label for="sv-un">Unidade</label>
+                  <select id="sv-un" class="ceo-select sv-in" value="{{ form.unidade }}" onChange="{{ onUnidadeChange }}">
+                    <sc-for list="{{ unidades }}" as="u" hint-placeholder-count="3">
+                      <option value="{{ u.id }}">{{ u.rotulo }}</option>
+                    </sc-for>
+                  </select>
+                </div>
+                <div class="sv-campo">
+                  <label for="sv-pu">Preço por unidade</label>
+                  <input id="sv-pu" class="sv-in" type="number" inputmode="decimal" min="0" step="0.01" placeholder="opcional" value="{{ form.precoUnit }}" onChange="{{ onPrecoUnitChange }}"></input>
+                </div>
+              </div>
+
+              <div class="sv-grade2">
+                <div class="sv-campo">
+                  <label for="sv-valor">Valor cobrado (R$)</label>
+                  <input id="sv-valor" class="sv-in" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" value="{{ form.valor }}" onChange="{{ onValorChange }}"></input>
+                  <small>{{ valorDica }}</small>
+                </div>
+                <div class="sv-campo">
+                  <label for="sv-prazo">Cliente paga até</label>
+                  <input id="sv-prazo" class="sv-in" type="date" value="{{ form.prazo }}" onChange="{{ onPrazoChange }}"></input>
+                  <small>Vai para Receitas como "a receber".</small>
+                </div>
+              </div>
+
+              <sc-if value="{{ !editando }}" hint-placeholder-val="{{ true }}">
+                <label class="sv-check">
+                  <input type="checkbox" checked="{{ form.jaRecebido }}" onChange="{{ onJaRecebidoChange }}"></input>
+                  <span>O cliente já pagou (registra o recebimento agora)</span>
+                </label>
+              </sc-if>
+
+              <div class="sv-campo">
+                <label for="sv-obs">Observações (opcional)</label>
+                <textarea id="sv-obs" class="sv-in" maxlength="1000" placeholder="Acesso pela rua de trás, falar com o mestre de obras…" value="{{ form.observacao }}" onChange="{{ onObservacaoChange }}"></textarea>
+              </div>
+
+              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="lg" full-width="{{ true }}" disabled="{{ !podeSalvar }}" on-click="{{ onSalvar }}" hint-size="100%,52px">{{ rotuloSalvar }}</x-import>
+            </x-import>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ===================== DETALHE ===================== -->
+      <sc-if value="{{ modalDetalhe }}" hint-placeholder-val="{{ false }}">
+        <div style="{{ overlayStyle }}" onClick="{{ onFecharModal }}">
+          <div style="{{ modalStyleLargo }}" onClick="{{ onModalClick }}">
+            <div style="position:absolute;top:14px;right:14px;z-index:1;display:flex;gap:6px;">
+              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="pencil" label="Editar" size="36" bordered="{{ true }}" on-click="{{ onEditarDetalhe }}" hint-size="36px,36px"></x-import>
+              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="x" label="Fechar" size="36" bordered="{{ true }}" on-click="{{ onFecharModal }}" hint-size="36px,36px"></x-import>
+            </div>
+            <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="{{ det.titulo }}" subtitle="{{ det.subtitulo }}" hint-size="100%,640px" style="gap:12px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="sv-tipo" data-t="{{ det.tipo }}">{{ det.tipoRotulo }}</span>
+                <x-import component-from-global-scope="CasaUI.Selo" status="{{ det.selo }}" hint-size="auto,24px"></x-import>
+                <span style="font-size:14px;color:var(--text-primary);">{{ det.descricao }}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--text-primary);">
+                <sc-for list="{{ det.linhas }}" as="l" hint-placeholder-count="3">
+                  <div style="display:flex;gap:8px;"><span style="color:var(--text-secondary);min-width:96px;">{{ l.rotulo }}</span><span style="flex:1;min-width:0;">{{ l.valor }}</span></div>
+                </sc-for>
+              </div>
+              <div class="sv-acoes">
+                <sc-if value="{{ det.temMapa }}" hint-placeholder-val="{{ true }}">
+                  <a class="sv-link" href="{{ det.mapa }}" target="_blank" rel="noopener">Abrir no mapa</a>
+                </sc-if>
+                <button type="button" class="sv-link" onClick="{{ det.onCopiar }}">{{ det.rotuloCopiar }}</button>
+              </div>
+
+              <div class="sv-acoes">
+                <sc-for list="{{ det.acoesStatus }}" as="a" hint-placeholder-count="2">
+                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="{{ a.variante }}" size="sm" on-click="{{ a.onClick }}" hint-size="auto,36px">{{ a.rotulo }}</x-import>
+                </sc-for>
+              </div>
+
+              <div class="sv-stats">
+                <div class="sv-stat"><span class="sv-stat-r">Cobrado</span><span class="sv-stat-v">{{ det.valorFmt }}</span><span class="sv-stat-n">{{ det.unitario }}</span></div>
+                <div class="sv-stat"><span class="sv-stat-r">Recebido</span><span class="sv-stat-v" style="color:{{ det.recebCor }};">{{ det.recebidoFmt }}</span><span class="sv-stat-n">{{ det.recebNota }}</span></div>
+                <div class="sv-stat"><span class="sv-stat-r">Custos ligados</span><span class="sv-stat-v">{{ det.custosFmt }}</span><span class="sv-stat-n">{{ det.custosNota }}</span></div>
+                <div class="sv-stat"><span class="sv-stat-r">Margem</span><span class="sv-stat-v" style="color:{{ det.margemCor }};">{{ det.margemFmt }}</span><span class="sv-stat-n">{{ det.margemNota }}</span></div>
+              </div>
+
+              <sc-if value="{{ det.podeReceber }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;padding:12px;border-radius:var(--radius-control);background:var(--surface-sunken);">
+                  <div class="sv-campo" style="flex:1;min-width:140px;">
+                    <label for="sv-receb">Receber do cliente</label>
+                    <input id="sv-receb" class="sv-in" type="number" inputmode="decimal" min="0" step="0.01" value="{{ det.recebValor }}" onChange="{{ det.onRecebValor }}"></input>
+                  </div>
+                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="md" disabled="{{ !det.recebOk }}" on-click="{{ det.onReceber }}" hint-size="auto,48px">Registrar recebimento</x-import>
+                </div>
+              </sc-if>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span class="sv-sec">Custos deste serviço</span>
+                <a class="sv-link" href="{{ det.linkCusto }}">+ Lançar custo</a>
+              </div>
+              <sc-if value="{{ det.semCustos }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:13px;color:var(--text-secondary);">{{ det.semCustosTexto }}</span>
+              </sc-if>
+              <div style="display:flex;flex-direction:column;">
+                <sc-for list="{{ det.custos }}" as="c" hint-placeholder-count="2">
+                  <div class="sv-mini">
+                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+                      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-primary);">{{ c.descricao }}</span>
+                      <span class="sv-sub">{{ c.meta }}</span>
+                    </div>
+                    <sc-if value="{{ c.temNota }}" hint-placeholder-val="{{ false }}">
+                      <button type="button" class="sv-link" style="height:28px;padding:0 10px;font-size:12px;" onClick="{{ c.onNota }}">Notinha</button>
+                    </sc-if>
+                    <x-import component-from-global-scope="CasaUI.Selo" status="{{ c.status }}" hint-size="auto,24px"></x-import>
+                    <span class="sv-valor">{{ c.valorFmt }}</span>
+                  </div>
+                </sc-for>
+              </div>
+
+              <span class="sv-sec">Checklist para o serviço sair bem feito</span>
+              <div style="display:flex;flex-direction:column;">
+                <sc-for list="{{ det.checklist }}" as="k" hint-placeholder-count="4">
+                  <label class="sv-check" data-feito="{{ k.feito }}">
+                    <input type="checkbox" checked="{{ k.marcado }}" onChange="{{ k.onMarcar }}"></input>
+                    <span style="flex:1;">{{ k.texto }}</span>
+                  </label>
+                </sc-for>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <input class="sv-in" type="text" maxlength="120" placeholder="Adicionar item ao checklist" value="{{ det.novoItem }}" onChange="{{ det.onNovoItem }}" style="flex:1;"></input>
+                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="md" disabled="{{ !det.novoItem }}" on-click="{{ det.onAdicionarItem }}" hint-size="auto,48px">Adicionar</x-import>
+              </div>
+
+              <sc-if value="{{ det.observacao }}" hint-placeholder-val="{{ false }}">
+                <span class="sv-sec">Observações</span>
+                <span style="font-size:14px;color:var(--text-primary);white-space:pre-wrap;">{{ det.observacao }}</span>
+              </sc-if>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--border-default);padding-top:12px;">
+                <sc-if value="{{ !det.confirmandoExcluir }}" hint-placeholder-val="{{ true }}">
+                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ det.onPedirExcluir }}" hint-size="auto,36px">Excluir serviço</x-import>
+                </sc-if>
+                <sc-if value="{{ det.confirmandoExcluir }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size:13px;color:var(--text-secondary);flex:1;min-width:180px;">{{ det.msgExcluir }}</span>
+                  <sc-if value="{{ det.podeExcluir }}" hint-placeholder-val="{{ true }}">
+                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="danger" size="sm" on-click="{{ det.onExcluir }}" hint-size="auto,32px">Excluir</x-import>
+                  </sc-if>
+                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ det.onCancelarExcluir }}" hint-size="auto,32px">Voltar</x-import>
+                </sc-if>
+              </div>
+            </x-import>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+    <sc-if value="{{ !isDesktop }}" hint-placeholder-val="{{ false }}">
+      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.NavDrawer" open="{{ menuAberto }}" active="servicos" on-select="{{ onNavigate }}" on-settings="{{ onSettings }}" on-close="{{ onFecharMenu }}"></x-import>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const brl = (n) => CasaUI.brl(n);
+const plural = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
+const num = (v) => Number(v || 0);
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const DIAS = ['dom','seg','ter','qua','qui','sex','sáb'];
+function isoLocal(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function dataDe(iso) { const [y, m, d] = String(iso).split('-').map(Number); return new Date(y, m - 1, d, 12); }
+function somaDias(iso, n) { const d = dataDe(iso); d.setDate(d.getDate() + n); return isoLocal(d); }
+function difDias(a, b) { return Math.round((dataDe(b) - dataDe(a)) / 86400000); }
+function ddmm(iso) { const p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : ''; }
+function diaSemana(iso) { return DIAS[dataDe(iso).getDay()]; }
+function hhmm(t) { return t ? String(t).slice(0, 5) : ''; }
+function minutos(t) { if (!t) return null; const [h, m] = String(t).split(':').map(Number); return h * 60 + (m || 0); }
+function numBR(v, casas) {
+  return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: casas == null ? 2 : casas });
+}
+function lerParametros() {
+  try { const p = new URLSearchParams(location.search); return { id: p.get('id'), novo: p.get('novo') === '1' }; }
+  catch (e) { return { id: null, novo: false }; }
+}
+
+const TIPOS = [
+  { id: 'frete', rotulo: 'Frete' },
+  { id: 'maquina', rotulo: 'Máquina' },
+  { id: 'outro', rotulo: 'Outro' },
+];
+const UNIDADES = {
+  frete: [{ id: 'm3', rotulo: 'm³' }, { id: 'viagem', rotulo: 'viagem' }, { id: 'tonelada', rotulo: 'tonelada' }],
+  maquina: [{ id: 'hora', rotulo: 'hora' }, { id: 'diaria', rotulo: 'diária' }],
+  outro: [{ id: '', rotulo: '—' }, { id: 'hora', rotulo: 'hora' }, { id: 'diaria', rotulo: 'diária' }, { id: 'viagem', rotulo: 'viagem' }, { id: 'm3', rotulo: 'm³' }],
+};
+const ROT_UNIDADE = { m3: 'm³', viagem: 'viagem', tonelada: 't', hora: 'h', diaria: 'diária' };
+const CHECKLIST = {
+  frete: [
+    'Confirmar material e quantidade com o fornecedor',
+    'Confirmar endereço e acesso do caminhão na obra',
+    'Combinar horário de carga e de entrega',
+    'Caminhão abastecido e revisado',
+    'Guardar a notinha do material (lançar o custo)',
+    'Combinar forma de pagamento com o cliente',
+  ],
+  maquina: [
+    'Confirmar área, serviço e horário com o cliente',
+    'Conferir diesel, óleo e graxa da pá carregadeira',
+    'Combinar o transporte da máquina até a obra',
+    'Operador escalado',
+    'Anotar o horímetro no início e no fim',
+    'Combinar forma de pagamento com o cliente',
+  ],
+  outro: ['Confirmar os detalhes com o cliente', 'Combinar forma de pagamento'],
+};
+// Semana de trabalho para medir ocupação da máquina.
+const HORAS_SEMANA = 44;
+const PERIODOS = [
+  { chave: 'mes', rotulo: 'Este mês' },
+  { chave: 'tri', rotulo: 'Últimos 3 meses' },
+  { chave: 'ano', rotulo: 'Este ano' },
+];
+const VISOES = [
+  { chave: 'afazer', rotulo: 'A fazer' },
+  { chave: 'concluidos', rotulo: 'Concluídos' },
+  { chave: 'cancelados', rotulo: 'Cancelados' },
+  { chave: 'todos', rotulo: 'Todos' },
+];
+
+function emAberto(s) { return s.status === 'agendado' || s.status === 'em_andamento'; }
+/** Horas de máquina de um serviço: pelos horários; sem eles, pela quantidade. */
+function horasDe(s) {
+  const a = minutos(s.hora_inicio), b = minutos(s.hora_fim);
+  if (a != null && b != null && b > a) return (b - a) / 60;
+  if (s.unidade === 'hora' && s.quantidade) return num(s.quantidade);
+  if (s.unidade === 'diaria' && s.quantidade) return num(s.quantidade) * 8;
+  return null;
+}
+function formVazio(hoje, tipo) {
+  tipo = tipo || 'frete';
+  return {
+    tipo, contato: '', descricao: '', data: hoje || isoLocal(new Date()), horaInicio: '', horaFim: '',
+    material: '', origem: '', local: '', quantidade: '', unidade: UNIDADES[tipo][0].id, precoUnit: '',
+    valor: '', prazo: '', observacao: '', jaRecebido: false,
+  };
+}
+
+class Component extends DCLogic {
+  state = (() => {
+    const p = lerParametros();
+    return {
+      isDesktop: typeof window !== 'undefined' ? window.innerWidth >= 900 : true,
+      menuAberto: false,
+      casaNome: '',
+      erro: '',
+      carregando: true,
+      hoje: isoLocal(new Date()),
+      servicos: [],
+      custos: [],
+      faturas: [],
+      clientes: [],
+      aba: 'agenda',
+      visao: 'afazer',
+      filtroTipo: 'todos',
+      periodo: 'mes',
+      modal: null,
+      form: formVazio(),
+      editId: null,
+      detId: null,
+      recebValor: '',
+      novoItem: '',
+      confirmandoExcluir: false,
+      novoClienteAberto: false,
+      novoClienteNome: '',
+      salvando: false,
+      copiado: false,
+      abrirId: p.id,
+      abrirNovo: p.novo,
+    };
+  })();
+
+  componentDidMount() {
+    if (window.Casa && Casa.ambiente) Casa.ambiente.definir('pj');
+    this.onResize = () => this.setState({ isDesktop: window.innerWidth >= 900 });
+    window.addEventListener('resize', this.onResize);
+    this.carregar();
+    this.pararEscuta = Casa.aoMudar(['servicos', 'entradas', 'saidas', 'recebimentos', 'contatos'], () => this.carregar());
+    if (window.CasaNav && window.CasaNav.acaoPrincipal) {
+      window.CasaNav.acaoPrincipal({ rotulo: 'Novo serviço', aoTocar: () => this.novo() });
+    }
+  }
+  componentWillUnmount() {
+    window.removeEventListener('resize', this.onResize);
+    this.pararEscuta && this.pararEscuta();
+    clearTimeout(this.timerCopia);
+  }
+
+  async carregar() {
+    if (!(await Casa.auth.exigirSessao())) return;
+    try {
+      const casa = await Casa.casaAtual();
+      // Módulo desligado (ou sem PJ): a tela não é desta casa.
+      if (!casa.pode_pj || !casa.modulo_servicos) { window.location.replace('Empresa.dc.html'); return; }
+      const hoje = await Casa.hoje();
+      const [servicos, clientes, faturas] = await Promise.all([
+        Casa.servicos.listar(somaDias(hoje, -400), somaDias(hoje, 400)),
+        Casa.contatos.listar({ tipo: 'cliente' }),
+        Casa.faturas.listar().catch(() => []),
+      ]);
+      const custos = await Casa.servicos.custos(servicos.map((s) => s.id));
+      this.setState({
+        casaNome: casa.nome, hoje, servicos, faturas, custos,
+        clientes: (clientes || []).filter((c) => !c.arquivado),
+        carregando: false, erro: '',
+      });
+      if (this.state.abrirId) {
+        const id = this.state.abrirId;
+        this.setState({ abrirId: null });
+        if (servicos.some((s) => s.id === id)) this.abrirDetalhe(id);
+      } else if (this.state.abrirNovo) {
+        this.setState({ abrirNovo: false });
+        this.novo();
+      }
+    } catch (e) {
+      this.setState({ erro: e.message, carregando: false });
+    }
+  }
+
+  servicoPorId(id) { return this.state.servicos.find((s) => s.id === id) || null; }
+  custosDe(id) { return this.state.custos.filter((c) => c.servico_id === id && !c.cancelado && c.status !== 'cancelado'); }
+
+  /** Máquina em dois lugares ao mesmo tempo. Sem horário conta o dia todo. */
+  conflitosDe(alvo, lista) {
+    if (alvo.tipo !== 'maquina' || alvo.status === 'cancelado' || !alvo.data) return [];
+    const a1 = minutos(alvo.hora_inicio), a2 = minutos(alvo.hora_fim);
+    return lista.filter((s) => s.id !== alvo.id && s.tipo === 'maquina' && s.status !== 'cancelado' && s.data === alvo.data)
+      .filter((s) => {
+        const b1 = minutos(s.hora_inicio), b2 = minutos(s.hora_fim);
+        if (a1 == null || b1 == null) return true;
+        const fimA = a2 != null ? a2 : a1 + 60, fimB = b2 != null ? b2 : b1 + 60;
+        return a1 < fimB && b1 < fimA;
+      });
+  }
+
+  // ----------------------------------------------------- formulário
+  novo() {
+    this.setState({
+      modal: 'form', editId: null, form: formVazio(this.state.hoje), erro: '',
+      novoClienteAberto: false, novoClienteNome: '',
+    });
+  }
+  editar(s) {
+    const q = s.quantidade != null ? String(Number(s.quantidade)) : '';
+    this.setState({
+      modal: 'form', editId: s.id, erro: '', novoClienteAberto: false, novoClienteNome: '',
+      form: {
+        tipo: s.tipo, contato: s.contato_id || '', descricao: s.descricao || '', data: s.data,
+        horaInicio: hhmm(s.hora_inicio), horaFim: hhmm(s.hora_fim), material: s.material || '',
+        origem: s.origem || '', local: s.local || '', quantidade: q,
+        unidade: s.unidade || UNIDADES[s.tipo][0].id, precoUnit: '',
+        valor: String(Number(s.valor)), prazo: s.prazo_pagamento || '', observacao: s.observacao || '',
+        jaRecebido: false,
+      },
+    });
+  }
+  setForm(patch) {
+    const f = { ...this.state.form, ...patch };
+    // Preço por unidade × quantidade preenche o valor.
+    if (('precoUnit' in patch || 'quantidade' in patch) && num(f.precoUnit) > 0 && num(f.quantidade) > 0) {
+      f.valor = String(Math.round(num(f.precoUnit) * num(f.quantidade) * 100) / 100);
+    }
+    // Máquina por hora: os horários dão a quantidade.
+    if (('horaInicio' in patch || 'horaFim' in patch) && f.tipo === 'maquina' && f.unidade === 'hora') {
+      const h = horasDe({ hora_inicio: f.horaInicio, hora_fim: f.horaFim });
+      if (h) {
+        f.quantidade = String(Math.round(h * 100) / 100);
+        if (num(f.precoUnit) > 0) f.valor = String(Math.round(num(f.precoUnit) * h * 100) / 100);
+      }
+    }
+    this.setState({ form: f });
+  }
+  trocarTipo(tipo) {
+    const f = this.state.form;
+    const unidadeOk = UNIDADES[tipo].some((u) => u.id === f.unidade);
+    this.setState({ form: { ...f, tipo, unidade: unidadeOk ? f.unidade : UNIDADES[tipo][0].id } });
+  }
+  async criarCliente() {
+    const nome = this.state.novoClienteNome.trim().replace(/\s+/g, ' ');
+    if (!nome) return;
+    try {
+      const c = await Casa.contatos.criar({ nome, tipo: 'cliente' });
+      const clientes = [...this.state.clientes, c].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+      this.setState({ clientes, novoClienteAberto: false, novoClienteNome: '', form: { ...this.state.form, contato: c.id }, erro: '' });
+    } catch (e) { this.setState({ erro: e.message }); }
+  }
+  async salvar() {
+    const f = this.state.form;
+    if (this.state.salvando) return;
+    if (f.horaInicio && f.horaFim && minutos(f.horaFim) <= minutos(f.horaInicio)) {
+      return this.setState({ erro: 'O horário final precisa ser depois do inicial.' });
+    }
+    const dados = {
+      tipo: f.tipo,
+      contato_id: f.contato || null,
+      descricao: f.descricao.trim(),
+      data: f.data,
+      hora_inicio: f.horaInicio || null,
+      hora_fim: f.horaFim || null,
+      local: f.local.trim() || null,
+      origem: f.tipo === 'frete' ? (f.origem.trim() || null) : null,
+      material: f.tipo === 'frete' ? (f.material.trim() || null) : null,
+      quantidade: num(f.quantidade) > 0 ? num(f.quantidade) : null,
+      unidade: num(f.quantidade) > 0 && f.unidade ? f.unidade : null,
+      valor: Math.round(num(f.valor) * 100) / 100,
+      prazo_pagamento: f.prazo || null,
+      observacao: f.observacao.trim() || null,
+    };
+    this.setState({ salvando: true });
+    try {
+      let salvo;
+      if (this.state.editId) {
+        salvo = await Casa.servicos.atualizar(this.state.editId, dados);
+      } else {
+        dados.checklist = (CHECKLIST[f.tipo] || []).map((texto) => ({ texto, feito: false }));
+        salvo = await Casa.servicos.criar(dados);
+        if (f.jaRecebido && salvo && salvo.receita) {
+          await Casa.entradas.receber(salvo.receita.id, { data: f.data });
+        }
+      }
+      this.setState({ salvando: false, modal: salvo ? 'detalhe' : null, detId: salvo ? salvo.id : null, editId: null, erro: '', recebValor: '', confirmandoExcluir: false });
+      await this.carregar();
+    } catch (e) {
+      this.setState({ erro: e.message, salvando: false });
+    }
+  }
+
+  // ----------------------------------------------------- detalhe
+  abrirDetalhe(id) {
+    this.setState({ modal: 'detalhe', detId: id, recebValor: '', novoItem: '', confirmandoExcluir: false, copiado: false });
+  }
+  async mudarStatus(s, status) {
+    try {
+      await Casa.servicos.atualizar(s.id, { status });
+      this.setState({ erro: '' });
+      await this.carregar();
+    } catch (e) { this.setState({ erro: e.message }); }
+  }
+  async receber(s, valor) {
+    try {
+      await Casa.entradas.receber(s.receita.id, { valor: valor });
+      this.setState({ recebValor: '', erro: '' });
+      await this.carregar();
+    } catch (e) { this.setState({ erro: e.message }); }
+  }
+  async salvarChecklist(s, lista) {
+    // Marca na hora; o banco confirma em seguida.
+    this.setState({ servicos: this.state.servicos.map((x) => (x.id === s.id ? { ...x, checklist: lista } : x)) });
+    try { await Casa.servicos.atualizar(s.id, { checklist: lista }); }
+    catch (e) { this.setState({ erro: e.message }); this.carregar(); }
+  }
+  async excluir(s) {
+    try {
+      await Casa.servicos.excluir(s.id);
+      this.setState({ modal: null, detId: null, confirmandoExcluir: false, erro: '' });
+      await this.carregar();
+    } catch (e) { this.setState({ erro: e.message, confirmandoExcluir: false }); }
+  }
+  async copiarResumo(s) {
+    const linhas = [];
+    const t = (Casa.servicos.TIPOS[s.tipo] || {}).rotulo || 'Serviço';
+    linhas.push('*' + t + (s.contatos ? ' – ' + s.contatos.nome : '') + '*');
+    linhas.push(s.descricao);
+    linhas.push('Dia: ' + diaSemana(s.data) + ', ' + ddmm(s.data) + (s.hora_inicio ? ' às ' + hhmm(s.hora_inicio) : '') + (s.hora_fim ? ' até ' + hhmm(s.hora_fim) : ''));
+    if (s.material || s.quantidade) linhas.push('Material: ' + [s.material, s.quantidade ? numBR(s.quantidade) + ' ' + (ROT_UNIDADE[s.unidade] || '') : ''].filter(Boolean).join(' '));
+    if (s.origem) linhas.push('Carrega em: ' + s.origem);
+    if (s.local) linhas.push((s.tipo === 'frete' ? 'Entrega: ' : 'Local: ') + s.local);
+    if (s.observacao) linhas.push('Obs.: ' + s.observacao);
+    const deu = await Casa.pix.copiar(linhas.join('\n'));
+    if (!deu) return this.setState({ erro: 'Não consegui copiar.' });
+    clearTimeout(this.timerCopia);
+    this.setState({ copiado: true });
+    this.timerCopia = setTimeout(() => this.setState({ copiado: false }), 2000);
+  }
+
+  // ----------------------------------------------------- montagem
+  linhaDaAgenda(s, todos) {
+    const st = this.state;
+    const atrasado = emAberto(s) && s.data < st.hoje;
+    const cs = this.custosDe(s.id);
+    const custo = cs.reduce((t, c) => t + num(c.valor), 0);
+    const r = s.receita;
+    const ck = Array.isArray(s.checklist) ? s.checklist : [];
+    const feitos = ck.filter((k) => k.feito).length;
+    const meta = [];
+    if (s.material || s.quantidade) meta.push([s.material, s.quantidade ? numBR(s.quantidade) + ' ' + (ROT_UNIDADE[s.unidade] || '') : ''].filter(Boolean).join(' '));
+    if (s.origem && s.local) meta.push(s.origem + ' → ' + s.local);
+    else if (s.local) meta.push(s.local);
+    if (ck.length && emAberto(s)) meta.push('checklist ' + feitos + '/' + ck.length);
+    if (custo > 0) meta.push('custo ' + brl(custo));
+    let receb = '', recebCor = 'var(--text-secondary)';
+    if (s.status === 'cancelado') receb = '';
+    else if (!r) receb = 'sem receita ligada';
+    else if (num(r.saldo) <= 0) { receb = 'recebido'; recebCor = 'var(--color-success)'; }
+    else if (r.vencimento && r.vencimento < st.hoje) { receb = 'pagto venceu ' + ddmm(r.vencimento); recebCor = 'var(--color-alert)'; }
+    else if (num(r.valor_recebido) > 0) receb = 'falta ' + brl(r.saldo);
+    else receb = 'a receber';
+    const conf = this.conflitosDe(s, todos);
+    return {
+      tipo: s.tipo, tipoRotulo: (Casa.servicos.TIPOS[s.tipo] || {}).rotulo || 'Serviço',
+      hora: s.hora_inicio ? hhmm(s.hora_inicio) : '—', horaFim: s.hora_fim ? 'até ' + hhmm(s.hora_fim) : '',
+      cliente: (s.contatos && s.contatos.nome) || 'Sem cliente',
+      descricao: s.descricao + (atrasado ? ' · era para ' + ddmm(s.data) : ''),
+      meta: meta.join(' · '),
+      aviso: conf.length ? 'A máquina já está em outro serviço neste horário: ' + conf.map((c) => (c.contatos ? c.contatos.nome : c.descricao) + (c.hora_inicio ? ' ' + hhmm(c.hora_inicio) : '')).join(', ') : '',
+      valorFmt: brl(s.valor),
+      selo: atrasado ? 'atrasado' : s.status,
+      receb, recebCor,
+      onAbrir: () => this.abrirDetalhe(s.id),
+    };
+  }
+
+  montarAgenda(lista) {
+    const st = this.state;
+    let itens = lista.filter((s) => st.filtroTipo === 'todos' || s.tipo === st.filtroTipo);
+    if (st.visao === 'afazer') itens = itens.filter(emAberto);
+    else if (st.visao === 'concluidos') itens = itens.filter((s) => s.status === 'concluido');
+    else if (st.visao === 'cancelados') itens = itens.filter((s) => s.status === 'cancelado');
+    const crescente = st.visao === 'afazer';
+    itens.sort((a, b) => {
+      const k = String(a.data).localeCompare(String(b.data)) || String(a.hora_inicio || '').localeCompare(String(b.hora_inicio || ''));
+      return crescente ? k : -k;
+    });
+    itens = itens.slice(0, 80);
+    const grupos = [];
+    const porChave = {};
+    itens.forEach((s) => {
+      const atrasado = st.visao === 'afazer' && s.data < st.hoje;
+      const chave = atrasado ? 'atrasados' : s.data;
+      if (!porChave[chave]) {
+        let rotulo;
+        if (atrasado) rotulo = 'Atrasados';
+        else if (s.data === st.hoje) rotulo = 'Hoje · ' + diaSemana(s.data) + ' ' + ddmm(s.data);
+        else if (s.data === somaDias(st.hoje, 1)) rotulo = 'Amanhã · ' + diaSemana(s.data) + ' ' + ddmm(s.data);
+        else rotulo = diaSemana(s.data) + ', ' + ddmm(s.data) + (s.data.slice(0, 4) !== st.hoje.slice(0, 4) ? '/' + s.data.slice(0, 4) : '');
+        porChave[chave] = { rotulo, cor: atrasado ? 'var(--color-alert)' : 'var(--text-primary)', lista: [] };
+        grupos.push(porChave[chave]);
+      }
+      porChave[chave].lista.push(s);
+    });
+    return grupos.map((g) => ({
+      rotulo: g.rotulo, cor: g.cor,
+      resumo: plural(g.lista.length, 'serviço', 'serviços') + ' · ' + brl(g.lista.reduce((t, s) => t + num(s.valor), 0)),
+      itens: g.lista.map((s) => this.linhaDaAgenda(s, lista)),
+    }));
+  }
+
+  faixaPeriodo() {
+    const h = dataDe(this.state.hoje);
+    if (this.state.periodo === 'ano') return { de: h.getFullYear() + '-01-01', ate: h.getFullYear() + '-12-31', nome: 'em ' + h.getFullYear() };
+    if (this.state.periodo === 'tri') {
+      return { de: isoLocal(new Date(h.getFullYear(), h.getMonth() - 2, 1)), ate: isoLocal(new Date(h.getFullYear(), h.getMonth() + 1, 0)), nome: 'nos últimos 3 meses' };
+    }
+    return { de: isoLocal(new Date(h.getFullYear(), h.getMonth(), 1)), ate: isoLocal(new Date(h.getFullYear(), h.getMonth() + 1, 0)), nome: 'em ' + MESES[h.getMonth()] + '/' + h.getFullYear() };
+  }
+
+  montarAnalises(lista) {
+    const fx = this.faixaPeriodo();
+    const doPer = lista.filter((s) => s.status !== 'cancelado' && s.data >= fx.de && s.data <= fx.ate);
+    const custoDe = (s) => this.custosDe(s.id).reduce((t, c) => t + num(c.valor), 0);
+    const cobrado = doPer.reduce((t, s) => t + num(s.valor), 0);
+    const recebido = doPer.reduce((t, s) => t + num(s.receita && s.receita.valor_recebido), 0);
+    const custos = doPer.reduce((t, s) => t + custoDe(s), 0);
+    const qtdCustos = doPer.reduce((t, s) => t + this.custosDe(s.id).length, 0);
+    const margem = cobrado - custos;
+    const concl = doPer.filter((s) => s.status === 'concluido');
+    const fretesSemCusto = concl.filter((s) => s.tipo === 'frete' && custoDe(s) === 0).length;
+
+    const porTipo = TIPOS.map((t) => {
+      const ls = doPer.filter((s) => s.tipo === t.id);
+      if (!ls.length) return null;
+      const cb = ls.reduce((a, s) => a + num(s.valor), 0);
+      const cu = ls.reduce((a, s) => a + custoDe(s), 0);
+      let unitario = '—';
+      if (t.id === 'maquina') {
+        const comH = ls.filter((s) => horasDe(s));
+        const h = comH.reduce((a, s) => a + horasDe(s), 0);
+        if (h > 0) unitario = brl(comH.reduce((a, s) => a + num(s.valor), 0) / h) + '/h';
+      } else {
+        const cont = {};
+        ls.forEach((s) => { if (s.unidade && s.quantidade) cont[s.unidade] = (cont[s.unidade] || 0) + 1; });
+        const un = Object.keys(cont).sort((a, b) => cont[b] - cont[a])[0];
+        if (un) {
+          const us = ls.filter((s) => s.unidade === un && s.quantidade);
+          const q = us.reduce((a, s) => a + num(s.quantidade), 0);
+          if (q > 0) unitario = brl(us.reduce((a, s) => a + num(s.valor), 0) / q) + '/' + (ROT_UNIDADE[un] || un);
+        }
+      }
+      return {
+        rotulo: t.rotulo, qtd: String(ls.length), cobrado: brl(cb), custos: brl(cu),
+        margem: brl(cb - cu), margemCor: cb - cu < 0 ? 'var(--color-alert)' : 'var(--money-in)',
+        ticket: brl(cb / ls.length), unitario,
+      };
+    }).filter(Boolean);
+
+    const porCli = {};
+    doPer.forEach((s) => {
+      const nome = (s.contatos && s.contatos.nome) || 'Sem cliente';
+      const a = porCli[nome] || (porCli[nome] = { nome, valor: 0, pago: 0 });
+      a.valor += num(s.valor);
+      a.pago += Math.min(num(s.valor), num(s.receita && s.receita.valor_recebido));
+    });
+    const clientes = Object.values(porCli).sort((a, b) => b.valor - a.valor).slice(0, 7);
+
+    // Prazo real de pagamento: do dia do serviço até o recebimento completo.
+    const pagos = lista.filter((s) => s.receita && num(s.receita.saldo) <= 0 && s.receita.data_recebimento && s.status !== 'cancelado');
+    const prazos = pagos.map((s) => Math.max(0, difDias(s.data, s.receita.data_recebimento)));
+    const media = prazos.length ? Math.round(prazos.reduce((a, b) => a + b, 0) / prazos.length) : null;
+
+    return {
+      cobrado: brl(cobrado),
+      qtd: plural(doPer.length, 'serviço', 'serviços') + ' · ' + plural(concl.length, 'concluído', 'concluídos'),
+      recebido: brl(recebido),
+      aReceber: cobrado - recebido > 0 ? 'falta ' + brl(cobrado - recebido) : 'tudo recebido',
+      custos: brl(custos),
+      custosNota: qtdCustos ? plural(qtdCustos, 'lançamento ligado', 'lançamentos ligados') : 'nenhum custo ligado',
+      margem: brl(margem),
+      margemCor: margem < 0 ? 'var(--color-alert)' : 'var(--money-in)',
+      margemPct: cobrado > 0 ? Math.round((margem / cobrado) * 100) + '% do cobrado' : '',
+      semCusto: fretesSemCusto
+        ? plural(fretesSemCusto, 'frete concluído está', 'fretes concluídos estão') + ' sem custo lançado. Se teve compra de material ou diesel, lance o custo ligado ao serviço para a margem ficar certa.'
+        : '',
+      porTipo,
+      clientes,
+      temClientes: clientes.length > 0,
+      prazoMedio: media == null ? 'Ainda não há serviços pagos para medir em quanto tempo os clientes pagam.'
+        : 'Os clientes pagam, em média, ' + (media === 0 ? 'no mesmo dia' : plural(media, 'dia', 'dias') + ' depois do serviço') + ' (' + plural(prazos.length, 'serviço pago', 'serviços pagos') + ').',
+      nome: fx.nome,
+    };
+  }
+
+  montarOcupacao(lista) {
+    const h = dataDe(this.state.hoje);
+    const seg = new Date(h); seg.setDate(h.getDate() - ((h.getDay() + 6) % 7));
+    const semanas = [];
+    for (let i = 0; i < 6; i++) {
+      const ini = new Date(seg); ini.setDate(seg.getDate() + i * 7);
+      const fim = new Date(ini); fim.setDate(ini.getDate() + 6);
+      const de = isoLocal(ini), ate = isoLocal(fim);
+      const horas = lista.filter((s) => s.tipo === 'maquina' && s.status !== 'cancelado' && s.data >= de && s.data <= ate)
+        .reduce((t, s) => t + (horasDe(s) || 8), 0);
+      const pct = Math.min(100, (horas / HORAS_SEMANA) * 100);
+      semanas.push({
+        rotulo: i === 0 ? 'Esta semana' : i === 1 ? 'Próxima semana' : ddmm(de) + ' a ' + ddmm(ate),
+        texto: numBR(horas, 1) + ' h de ' + HORAS_SEMANA + ' h',
+        pct: pct + '%', cheia: pct >= 90 ? '1' : '0',
+      });
+    }
+    return semanas;
+  }
+
+  montarDetalhe(s, todos) {
+    const st = this.state;
+    if (!s) return { linhas: [], acoesStatus: [], custos: [], checklist: [] };
+    const atrasado = emAberto(s) && s.data < st.hoje;
+    const cs = this.custosDe(s.id);
+    const custo = cs.reduce((t, c) => t + num(c.valor), 0);
+    const custoPago = cs.reduce((t, c) => t + Casa.pagoDaSaida(c, st.faturas), 0);
+    const r = s.receita;
+    const recebido = num(r && r.valor_recebido);
+    const saldo = r ? num(r.saldo) : 0;
+    const margem = num(s.valor) - custo;
+    const ck = Array.isArray(s.checklist) ? s.checklist : [];
+    const un = ROT_UNIDADE[s.unidade] || '';
+    const linhas = [];
+    if (s.material) linhas.push({ rotulo: 'Material', valor: s.material });
+    if (s.quantidade) linhas.push({ rotulo: 'Quantidade', valor: numBR(s.quantidade) + ' ' + un });
+    if (s.origem) linhas.push({ rotulo: 'Carrega em', valor: s.origem });
+    if (s.local) linhas.push({ rotulo: s.tipo === 'frete' ? 'Entrega em' : 'Local', valor: s.local });
+    if (r) linhas.push({ rotulo: 'Pagamento', valor: 'até ' + ddmm(r.vencimento || s.data) + (r.vencimento && r.vencimento < st.hoje && saldo > 0 ? ' (vencido)' : '') });
+    const horas = horasDe(s);
+    let unitario = '';
+    if (s.tipo === 'maquina' && horas) unitario = brl(num(s.valor) / horas) + ' por hora';
+    else if (s.quantidade && un) unitario = brl(num(s.valor) / num(s.quantidade)) + ' por ' + un;
+
+    const A = (rotulo, variante, status) => ({ rotulo, variante, onClick: () => this.mudarStatus(s, status) });
+    let acoesStatus = [];
+    if (s.status === 'agendado') acoesStatus = [A('Concluir', 'primary', 'concluido'), A('Iniciar', 'soft', 'em_andamento'), A('Cancelar serviço', 'ghost', 'cancelado')];
+    else if (s.status === 'em_andamento') acoesStatus = [A('Concluir', 'primary', 'concluido'), A('Voltar para agendado', 'ghost', 'agendado'), A('Cancelar serviço', 'ghost', 'cancelado')];
+    else if (s.status === 'concluido') acoesStatus = [A('Reabrir', 'ghost', 'agendado')];
+    else acoesStatus = [A('Reativar', 'soft', 'agendado')];
+
+    const recebTxt = st.recebValor !== '' ? st.recebValor : (saldo > 0 ? String(saldo) : '');
+    const conf = this.conflitosDe(s, todos);
+    const quando = diaSemana(s.data) + ', ' + ddmm(s.data) + '/' + s.data.slice(0, 4)
+      + (s.hora_inicio ? ' · ' + hhmm(s.hora_inicio) + (s.hora_fim ? ' às ' + hhmm(s.hora_fim) : '') : '');
+    return {
+      titulo: (s.contatos && s.contatos.nome) || 'Serviço sem cliente',
+      subtitulo: quando + (atrasado ? ' · passou da data' : '') + (conf.length ? ' · máquina em dois serviços no mesmo horário' : ''),
+      tipo: s.tipo, tipoRotulo: (Casa.servicos.TIPOS[s.tipo] || {}).rotulo || 'Serviço',
+      selo: atrasado ? 'atrasado' : s.status,
+      descricao: s.descricao,
+      linhas,
+      temMapa: !!s.local,
+      mapa: s.local ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.local) : '#',
+      onCopiar: () => this.copiarResumo(s),
+      rotuloCopiar: st.copiado ? 'Copiado!' : 'Copiar para o WhatsApp',
+      acoesStatus,
+      valorFmt: brl(s.valor), unitario: unitario || ' ',
+      recebidoFmt: brl(recebido),
+      recebCor: r && saldo <= 0 ? 'var(--money-in)' : 'var(--text-primary)',
+      recebNota: !r ? 'sem receita ligada' : s.status === 'cancelado' ? 'receita cancelada' : saldo <= 0 ? 'tudo recebido' : 'falta ' + brl(saldo),
+      custosFmt: brl(custo),
+      custosNota: cs.length ? (custoPago >= custo ? 'tudo pago' : 'falta pagar ' + brl(custo - custoPago)) : 'nenhum lançado',
+      margemFmt: brl(margem),
+      margemCor: margem < 0 ? 'var(--color-alert)' : 'var(--money-in)',
+      margemNota: num(s.valor) > 0 ? Math.round((margem / num(s.valor)) * 100) + '% do cobrado' : ' ',
+      podeReceber: !!r && s.status !== 'cancelado' && saldo > 0,
+      recebValor: recebTxt,
+      recebOk: num(recebTxt) > 0 && num(recebTxt) <= saldo + 0.001,
+      onRecebValor: (e) => this.setState({ recebValor: e.target.value }),
+      onReceber: () => this.receber(s, Math.round(num(recebTxt) * 100) / 100),
+      linkCusto: 'Saídas.dc.html?servico=' + encodeURIComponent(s.id),
+      semCustos: cs.length === 0,
+      semCustosTexto: s.tipo === 'frete'
+        ? 'Lance aqui a compra do material, o diesel e o que mais sair por causa deste frete.'
+        : 'Lance aqui o diesel, o transporte da máquina, o operador e o que mais sair por causa deste serviço.',
+      custos: cs.map((c) => ({
+        descricao: c.descricao || (c.categorias && c.categorias.nome) || 'Despesa',
+        meta: [c.contatos && c.contatos.nome, ddmm(c.data), c.documento ? 'Nº ' + c.documento : ''].filter(Boolean).join(' · '),
+        status: c.status === 'pendente' && c.vencimento && c.vencimento < st.hoje ? 'vencida' : c.status,
+        valorFmt: brl(c.valor),
+        temNota: !!c.comprovante,
+        onNota: () => Casa.comprovantes.abrir(c.comprovante).catch((e) => this.setState({ erro: e.message })),
+      })),
+      checklist: ck.map((k, i) => ({
+        texto: k.texto, marcado: !!k.feito, feito: k.feito ? '1' : '0',
+        onMarcar: () => this.salvarChecklist(s, ck.map((x, j) => (j === i ? { ...x, feito: !x.feito } : x))),
+      })),
+      novoItem: st.novoItem,
+      onNovoItem: (e) => this.setState({ novoItem: e.target.value }),
+      onAdicionarItem: () => {
+        const t = st.novoItem.trim();
+        if (!t) return;
+        this.setState({ novoItem: '' });
+        this.salvarChecklist(s, [...ck, { texto: t.slice(0, 120), feito: false }]);
+      },
+      observacao: s.observacao || '',
+      confirmandoExcluir: st.confirmandoExcluir,
+      podeExcluir: recebido === 0,
+      msgExcluir: recebido > 0
+        ? 'Já entrou ' + brl(recebido) + ' deste serviço. Para manter o histórico, cancele em vez de excluir.'
+        : 'Excluir o serviço e a receita a receber de ' + brl(s.valor) + '?' + (cs.length ? ' ' + plural(cs.length, 'despesa ligada continua lançada', 'despesas ligadas continuam lançadas') + ', só sem o vínculo.' : ''),
+      onPedirExcluir: () => this.setState({ confirmandoExcluir: true }),
+      onCancelarExcluir: () => this.setState({ confirmandoExcluir: false }),
+      onExcluir: () => this.excluir(s),
+    };
+  }
+
+  renderVals() {
+    const s = this.state;
+    const lista = s.servicos;
+    const f = s.form;
+    const abertos = lista.filter(emAberto);
+    const hojeLista = abertos.filter((x) => x.data === s.hoje).sort((a, b) => String(a.hora_inicio || '').localeCompare(String(b.hora_inicio || '')));
+    const atrasados = abertos.filter((x) => x.data < s.hoje);
+    const ativos = lista.filter((x) => x.status !== 'cancelado' && x.receita);
+    const aReceber = ativos.reduce((t, x) => t + Math.max(0, num(x.receita.saldo)), 0);
+    const vencido = ativos.filter((x) => x.receita.vencimento && x.receita.vencimento < s.hoje).reduce((t, x) => t + Math.max(0, num(x.receita.saldo)), 0);
+    const mesIni = s.hoje.slice(0, 8) + '01';
+    const doMes = lista.filter((x) => x.status === 'concluido' && x.data >= mesIni && x.data <= s.hoje.slice(0, 8) + '31');
+    const margemMes = doMes.reduce((t, x) => t + num(x.valor) - this.custosDe(x.id).reduce((a, c) => a + num(c.valor), 0), 0);
+    const conflitos = abertos.filter((x) => this.conflitosDe(x, lista).length).length;
+    const amanha = somaDias(s.hoje, 1);
+    const ckPendAmanha = abertos.filter((x) => x.data === amanha && (x.checklist || []).some((k) => !k.feito)).length;
+
+    const alertas = [];
+    if (atrasados.length) alertas.push({ texto: plural(atrasados.length, 'serviço passou', 'serviços passaram') + ' da data sem ser concluído. Conclua ou remarque.', cor: 'var(--color-alert)', fundo: 'var(--color-alert-soft)' });
+    if (conflitos) alertas.push({ texto: 'A máquina está marcada em dois serviços no mesmo horário (' + plural(conflitos, 'serviço', 'serviços') + '). Confira a agenda.', cor: 'var(--color-alert)', fundo: 'var(--color-alert-soft)' });
+    if (vencido > 0) alertas.push({ texto: brl(vencido) + ' de serviços com pagamento vencido. Veja em Análises quem está devendo.', cor: 'var(--gold-700)', fundo: 'var(--color-accent-soft)' });
+    if (ckPendAmanha) alertas.push({ texto: 'Amanhã: ' + plural(ckPendAmanha, 'serviço', 'serviços') + ' com checklist pendente.', cor: 'var(--gold-700)', fundo: 'var(--color-accent-soft)' });
+
+    const proximo = hojeLista[0];
+    const an = this.montarAnalises(lista);
+    const pend = lista.filter((x) => x.status === 'concluido' && x.receita && num(x.receita.saldo) > 0)
+      .sort((a, b) => String(a.receita.vencimento || a.data).localeCompare(String(b.receita.vencimento || b.data)));
+
+    const det = s.modal === 'detalhe' ? this.montarDetalhe(this.servicoPorId(s.detId), lista) : this.montarDetalhe(null);
+    const grupos = s.aba === 'agenda' ? this.montarAgenda(lista) : [];
+    const conflitoForm = s.modal === 'form' && f.tipo === 'maquina'
+      ? this.conflitosDe({ id: s.editId, tipo: 'maquina', status: 'agendado', data: f.data, hora_inicio: f.horaInicio || null, hora_fim: f.horaFim || null }, lista)
+      : [];
+    const q = num(f.quantidade), pu = num(f.precoUnit), v = num(f.valor);
+    const unForm = ROT_UNIDADE[f.unidade] || '';
+    const visaoAtual = VISOES.find((x) => x.chave === s.visao);
+
+    return {
+      isDesktop: s.isDesktop,
+      menuAberto: s.menuAberto,
+      contentPadding: s.isDesktop ? '28px 32px 40px' : '20px 16px 24px',
+      casaNome: s.casaNome,
+      erro: s.erro,
+      onRecarregar: () => this.carregar(),
+      onAbrirMenu: () => this.setState({ menuAberto: true }),
+      onFecharMenu: () => this.setState({ menuAberto: false }),
+      onNavigate: (id) => window.CasaNav.irPara(id),
+      onSettings: () => { window.location.href = 'Configurações.dc.html'; },
+      onNovo: () => this.novo(),
+
+      alertas, temAlertas: alertas.length > 0,
+      kpiAFazer: String(abertos.length),
+      kpiAFazerDet: abertos.length ? brl(abertos.reduce((t, x) => t + num(x.valor), 0)) + ' em serviços' : 'nada agendado',
+      kpiHoje: String(hojeLista.length),
+      kpiHojeDet: proximo ? (proximo.hora_inicio ? hhmm(proximo.hora_inicio) + ' · ' : '') + ((proximo.contatos && proximo.contatos.nome) || proximo.descricao) : 'nada para hoje',
+      kpiReceber: brl(aReceber),
+      kpiReceberCor: vencido > 0 ? 'var(--color-alert)' : 'var(--text-primary)',
+      kpiReceberDet: vencido > 0 ? brl(vencido) + ' já vencido' : 'nada vencido',
+      kpiMargemRot: 'Margem de ' + MESES[Number(s.hoje.slice(5, 7)) - 1],
+      kpiMargem: brl(margemMes),
+      kpiMargemCor: margemMes < 0 ? 'var(--color-alert)' : 'var(--text-primary)',
+      kpiMargemDet: doMes.length ? plural(doMes.length, 'serviço concluído', 'serviços concluídos') + ', menos custos' : 'nenhum serviço concluído',
+
+      abaAgenda: s.aba === 'agenda' ? 'true' : 'false',
+      abaAnalise: s.aba === 'analise' ? 'true' : 'false',
+      abaAgendaOn: s.aba === 'agenda',
+      abaAnaliseOn: s.aba === 'analise',
+      onAbaAgenda: () => this.setState({ aba: 'agenda' }),
+      onAbaAnalise: () => this.setState({ aba: 'analise' }),
+
+      agendaTitulo: visaoAtual ? visaoAtual.rotulo : 'Agenda',
+      agendaSubtitulo: s.visao === 'afazer' ? 'Atrasados primeiro, depois dia a dia. Toque para ver e atualizar.' : 'Do mais recente para o mais antigo.',
+      filtrosVisao: VISOES.map((x) => ({ rotulo: x.rotulo, ativo: s.visao === x.chave ? 'true' : 'false', onClick: () => this.setState({ visao: x.chave }) })),
+      filtrosTipo: [{ id: 'todos', rotulo: 'Frete e máquina' }, ...TIPOS.map((t) => ({ id: t.id, rotulo: t.rotulo }))]
+        .map((x) => ({ rotulo: x.rotulo, ativo: s.filtroTipo === x.id ? 'true' : 'false', onClick: () => this.setState({ filtroTipo: x.id }) })),
+      carregando: s.carregando,
+      grupos,
+      agendaVazia: !s.carregando && grupos.length === 0,
+      vazioTitulo: s.visao === 'afazer' ? 'Nenhum serviço agendado' : 'Nada por aqui',
+      vazioTexto: s.visao === 'afazer' ? 'Agende um frete ou um aluguel da máquina. A receita vai para Receitas como "a receber".' : 'Troque o filtro para ver outros serviços.',
+
+      periodos: PERIODOS.map((p) => ({ rotulo: p.rotulo, ativo: s.periodo === p.chave ? 'true' : 'false', onClick: () => this.setState({ periodo: p.chave }) })),
+      anSubtitulo: 'Serviços com data ' + an.nome + ', sem os cancelados',
+      an,
+      colunasStats: s.isDesktop ? 'repeat(4, minmax(0,1fr))' : 'repeat(2, minmax(0,1fr))',
+      colunasPar: s.isDesktop ? 'repeat(2, minmax(0,1fr))' : '1fr',
+      ocupacao: this.montarOcupacao(lista),
+      ocupacaoNota: 'Conta pelos horários marcados; serviço sem horário entra como 8 h. Semana de ' + HORAS_SEMANA + ' h.',
+      pendSubtitulo: pend.length ? brl(pend.reduce((t, x) => t + num(x.receita.saldo), 0)) + ' para cobrar' : 'Serviço feito e já pago sai daqui',
+      semPendencias: pend.length === 0,
+      pendencias: pend.slice(0, 12).map((x) => {
+        const venc = x.receita.vencimento || x.data;
+        const atraso = difDias(venc, s.hoje);
+        return {
+          cliente: (x.contatos && x.contatos.nome) || 'Sem cliente',
+          meta: ((Casa.servicos.TIPOS[x.tipo] || {}).rotulo || 'Serviço') + ' · ' + ddmm(x.data) + ' · ' + x.descricao,
+          saldo: brl(x.receita.saldo),
+          atraso: atraso > 0 ? 'vencido há ' + plural(atraso, 'dia', 'dias') : atraso === 0 ? 'vence hoje' : 'vence ' + ddmm(venc),
+          cor: atraso > 0 ? 'var(--color-alert)' : 'var(--text-secondary)',
+          onAbrir: () => this.abrirDetalhe(x.id),
+        };
+      }),
+
+      overlayStyle: {
+        position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(34,38,43,0.45)',
+        display: 'flex', justifyContent: 'center',
+        alignItems: s.isDesktop ? 'center' : 'flex-end',
+        padding: s.isDesktop ? 24 : 12, boxSizing: 'border-box', overflowY: 'auto',
+      },
+      modalStyle: { position: 'relative', width: '100%', maxWidth: 600, maxHeight: s.isDesktop ? '90vh' : '92vh', overflowY: 'auto' },
+      modalStyleLargo: { position: 'relative', width: '100%', maxWidth: 680, maxHeight: s.isDesktop ? '90vh' : '92vh', overflowY: 'auto' },
+      onModalClick: (e) => e.stopPropagation(),
+      onFecharModal: () => this.setState({ modal: null, detId: null, editId: null, confirmandoExcluir: false }),
+
+      modalForm: s.modal === 'form',
+      editando: !!s.editId,
+      tituloForm: s.editId ? 'Editar serviço' : 'Novo serviço',
+      subtituloForm: s.editId ? 'A receita em Receitas acompanha o que mudar aqui.' : 'Ao salvar, o valor entra em Receitas como "a receber".',
+      form: f,
+      tiposForm: TIPOS.map((t) => ({ rotulo: t.rotulo, ativo: f.tipo === t.id ? 'true' : 'false', onClick: () => this.trocarTipo(t.id) })),
+      clientes: s.clientes,
+      onClienteChange: (e) => this.setForm({ contato: e.target.value }),
+      novoClienteAberto: s.novoClienteAberto,
+      novoClienteNome: s.novoClienteNome,
+      onAbrirNovoCliente: () => this.setState({ novoClienteAberto: true }),
+      onNovoClienteNome: (e) => this.setState({ novoClienteNome: e.target.value }),
+      onCriarCliente: () => this.criarCliente(),
+      descricaoDica: f.tipo === 'frete' ? 'Ex.: 12 m³ de areia para a obra do centro' : f.tipo === 'maquina' ? 'Ex.: Pá carregadeira para limpeza de terreno' : 'Ex.: Nivelamento do lote',
+      onDescricaoChange: (e) => this.setForm({ descricao: e.target.value }),
+      onDataChange: (e) => this.setForm({ data: e.target.value }),
+      rotuloHoraInicio: f.tipo === 'frete' ? 'Horário de carga' : 'Começa às',
+      onHoraInicioChange: (e) => this.setForm({ horaInicio: e.target.value }),
+      onHoraFimChange: (e) => this.setForm({ horaFim: e.target.value }),
+      conflitoForm: conflitoForm.length
+        ? 'A máquina já está marcada nesse dia/horário: ' + conflitoForm.map((c) => ((c.contatos && c.contatos.nome) || c.descricao) + (c.hora_inicio ? ' ' + hhmm(c.hora_inicio) + (c.hora_fim ? '–' + hhmm(c.hora_fim) : '') : ' (dia todo)')).join(', ') + '. Dá para salvar mesmo assim.'
+        : '',
+      ehFrete: f.tipo === 'frete',
+      onMaterialChange: (e) => this.setForm({ material: e.target.value }),
+      onOrigemChange: (e) => this.setForm({ origem: e.target.value }),
+      rotuloLocal: f.tipo === 'frete' ? 'Entrega em (obra)' : 'Local do serviço',
+      onLocalChange: (e) => this.setForm({ local: e.target.value }),
+      qtdDica: f.tipo === 'frete' ? 'Ex.: 12' : 'Ex.: 4',
+      onQuantidadeChange: (e) => this.setForm({ quantidade: e.target.value }),
+      unidades: UNIDADES[f.tipo],
+      onUnidadeChange: (e) => this.setForm({ unidade: e.target.value }),
+      onPrecoUnitChange: (e) => this.setForm({ precoUnit: e.target.value }),
+      onValorChange: (e) => this.setForm({ valor: e.target.value }),
+      valorDica: q > 0 && pu > 0 ? numBR(q) + ' ' + unForm + ' × ' + brl(pu) + ' = ' + brl(q * pu)
+        : q > 0 && v > 0 && unForm ? 'Dá ' + brl(v / q) + ' por ' + unForm + '.' : 'Quanto o cliente vai pagar por este serviço.',
+      onPrazoChange: (e) => this.setForm({ prazo: e.target.value }),
+      onJaRecebidoChange: (e) => this.setForm({ jaRecebido: !!e.target.checked }),
+      onObservacaoChange: (e) => this.setForm({ observacao: e.target.value }),
+      podeSalvar: !s.salvando && f.descricao.trim().length > 0 && !!f.data && v > 0,
+      rotuloSalvar: s.salvando ? 'Salvando…' : s.editId ? 'Salvar alterações' : 'Agendar serviço',
+      onSalvar: () => this.salvar(),
+
+      modalDetalhe: s.modal === 'detalhe' && !!this.servicoPorId(s.detId),
+      det,
+      onEditarDetalhe: () => { const x = this.servicoPorId(s.detId); if (x) this.editar(x); },
+    };
+  }
+}
+</script>
+</body>
+</html>

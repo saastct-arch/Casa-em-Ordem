@@ -180,6 +180,11 @@
           </div>
         </sc-if>
 
+        <sc-if value="{{ mostraDocumento }}" hint-placeholder-val="{{ false }}">
+          <x-import component-from-global-scope="CasaUI.Notinha" valor="{{ form.comprovante }}" ao-mudar="{{ onComprovanteChange }}" hint-size="100%,80px"></x-import>
+          <x-import component-from-global-scope="CasaUI.SeletorServico" valor="{{ form.servico }}" data-ref="{{ form.data }}" ao-mudar="{{ onServicoChange }}" dica="Ex.: a areia comprada para o frete de um cliente." dica-escolhido="Vai aparecer no custo e na margem deste serviço, na agenda." hint-size="100%,80px"></x-import>
+        </sc-if>
+
         <div style="display:flex;flex-direction:column;gap:6px;">
           <label style="font-size:13px;font-weight:600;color:var(--text-primary);">Data</label>
           <input type="date" value="{{ form.data }}" onChange="{{ onDataChange }}" style="height:var(--control-h);padding:0 14px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-card);font-family:var(--font-body);font-size:15px;color:var(--text-primary);outline:none;"></input>
@@ -399,6 +404,12 @@
                         <sc-if value="{{ item.isParcelado }}" hint-placeholder-val="{{ false }}">
                           <span style="display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:var(--radius-pill);background:var(--cream-200);font-size:11px;font-weight:600;">Parcela {{ item.parcelaTag }}</span>
                         </sc-if>
+<sc-if value="{{ item.temNota }}" hint-placeholder-val="{{ false }}">
+                          <button type="button" onClick="{{ item.onNota }}" style="height:22px;padding:0 8px;border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--surface-card);font-family:var(--font-body);font-size:11px;font-weight:600;color:var(--text-primary);cursor:pointer;">Ver notinha</button>
+                        </sc-if>
+                        <sc-if value="{{ item.servicoLabel }}" hint-placeholder-val="{{ false }}">
+                          <span style="color:var(--color-primary);font-weight:600;">{{ item.servicoLabel }}</span>
+                        </sc-if>
                         <span>{{ item.detalhe }}</span>
                       </div>
                       <sc-if value="{{ item.observacao }}" hint-placeholder-val="{{ false }}">
@@ -537,7 +548,7 @@ class Component extends DCLogic {
     // Aviso de "salvo, mas em outro mês": o boleto entra no mês do
     // vencimento, e sem isso o lançamento some da lista e parece perdido.
     aviso: null,
-    form: { tipo: 'despesa', natureza: 'pro_labore', valor: 0, descricao: '', data: hojeISO(), category: '', forma: 'pix', cartao: '', carteira: '', vencimento: hojeISO(), parcelado: false, parcelas: '2', membro: '', observacao: '', contato: '', documento: '' },
+    form: { tipo: 'despesa', natureza: 'pro_labore', valor: 0, descricao: '', data: hojeISO(), category: '', forma: 'pix', cartao: '', carteira: '', vencimento: hojeISO(), parcelado: false, parcelas: '2', membro: '', observacao: '', contato: '', documento: '', servico: '', comprovante: '' },
     catTocada: false, contatoDica: '',
   };
 
@@ -547,6 +558,7 @@ class Component extends DCLogic {
     if (window.CasaNav && window.CasaNav.acaoPrincipal) {
       window.CasaNav.acaoPrincipal({ rotulo: Casa.ambiente.ehPJ() ? 'Nova despesa' : 'Novo gasto', aoTocar: () => this.setState({ formOpen: true }) });
     }
+    this.abrirPeloServico();
     this.carregar();
     this.carregarAnterior();
     this.pararEscuta = Casa.aoMudar(['saidas', 'categorias', 'cartoes', 'membros', 'carteiras'], () => this.carregar());
@@ -594,6 +606,15 @@ class Component extends DCLogic {
 
   setForm(patch) { this.setState({ form: { ...this.state.form, ...patch } }); }
 
+  /** Veio da agenda ("Lançar custo"): abre o formulário já ligado ao serviço. */
+  abrirPeloServico() {
+    let id = null;
+    try { id = new URLSearchParams(location.search).get('servico'); } catch (e) {}
+    if (!id || !/^[0-9a-f-]{36}$/i.test(id) || !Casa.ambiente.ehPJ()) return;
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    this.setState({ formOpen: true, form: { ...this.state.form, servico: id } });
+  }
+
   resetForm() {
     const s = this.state;
     this.setState({
@@ -612,6 +633,8 @@ class Component extends DCLogic {
         observacao: '',
         contato: '',
         documento: '',
+        servico: '',
+        comprovante: '',
       },
       catTocada: false, contatoDica: '', contatoNome: '',
     });
@@ -667,6 +690,9 @@ class Component extends DCLogic {
     // Mês em que o lançamento vai aparecer: boleto (avulso ou carnê) cai no
     // do vencimento; o resto, na data informada.
     const documento = (f.documento || '').trim() || null;
+    // serviço e notinha: só na empresa com o módulo (o componente nem aparece fora)
+    const servicoId = f.servico || null;
+    const comprovante = f.comprovante || null;
     const dataLancada = f.tipo !== 'retirada' && f.forma === 'boleto' && f.vencimento ? f.vencimento : f.data;
 
     try {
@@ -710,6 +736,8 @@ class Component extends DCLogic {
           observacao: f.observacao || null,
           contatoId: f.contato || null,
           documento,
+          servicoId,
+          comprovante,
         });
       } else if (par && escopo) {
         // Edição de parcela: o valor do formulário é o total da compra,
@@ -722,6 +750,8 @@ class Component extends DCLogic {
           membroId: f.membro || null,
           contatoId: f.contato || null,
           documento,
+          servicoId,
+          comprovante,
         });
       } else if (!this.state.editingId && this.podeParcelar() && f.parcelado) {
         if (f.forma === 'credito' && !f.cartao) throw new Error('Escolha um cartão.');
@@ -739,6 +769,8 @@ class Component extends DCLogic {
           observacao: f.observacao || null,
           contatoId: f.contato || null,
           documento,
+          servicoId,
+          comprovante,
         });
       } else {
         if (f.forma === 'boleto' && !f.vencimento) throw new Error('Informe o vencimento do boleto.');
@@ -770,6 +802,8 @@ class Component extends DCLogic {
           observacao: f.observacao || null,
           contato_id: f.contato || null,
           documento,
+          servico_id: servicoId,
+          comprovante,
         };
         if (this.state.editingId) await Casa.saidas.atualizar(this.state.editingId, dados);
         else await Casa.saidas.criar(dados);
@@ -821,6 +855,8 @@ class Component extends DCLogic {
         observacao: entry.observacao || '',
         contato: entry.contato_id || '',
         documento: entry.documento || '',
+        servico: entry.servico_id || '',
+        comprovante: entry.comprovante || '',
       },
       catTocada: true, contatoDica: '', contatoNome: entry.contatos ? entry.contatos.nome : '',
     });
@@ -1124,6 +1160,9 @@ class Component extends DCLogic {
             membroInitial: nomeMembro ? nomeMembro.charAt(0).toUpperCase() : '?',
             observacao: e.observacao || '',
             descricao: e.descricao || (e.categorias && e.categorias.nome) || 'Gasto',
+            servicoLabel: e.servicos ? 'Ref. ' + Casa.servicos.rotulo(e.servicos).replace(/^\S+/, (t) => t.toLowerCase()) : '',
+            temNota: !!e.comprovante,
+            onNota: () => Casa.comprovantes.abrir(e.comprovante).catch((er) => this.setState({ erro: er.message })),
             detalhe: [
               e.documento ? 'Nº ' + e.documento : '',
               e.contatos && e.contatos.nome && e.contatos.nome !== e.descricao ? e.contatos.nome : '',
@@ -1289,6 +1328,8 @@ class Component extends DCLogic {
       onDataChange: (e) => this.setForm({ data: e.target.value }),
       onObservacaoChange: (e) => this.setForm({ observacao: e.target.value }),
       onDocumentoChange: (e) => this.setForm({ documento: e.target.value }),
+      onComprovanteChange: (c) => this.setForm({ comprovante: c || '' }),
+      onServicoChange: (id) => this.setForm({ servico: id || '' }),
       // Nº da nota: controle da empresa. Retirada é dinheiro do sócio, sem nota.
       mostraDocumento: Casa.ambiente.ehPJ() && !ehRetirada,
       onSave: () => this.onSave(),

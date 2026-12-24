@@ -173,6 +173,14 @@
             </div>
           </sc-if>
 
+          <sc-if value="{{ mostraDocumento }}" hint-placeholder-val="{{ false }}">
+            <x-import component-from-global-scope="CasaUI.Notinha" valor="{{ form.comprovante }}" ao-mudar="{{ onComprovanteChange }}" hint-size="100%,80px"></x-import>
+            <x-import component-from-global-scope="CasaUI.SeletorServico" valor="{{ form.servico }}" data-ref="{{ form.data }}" ao-mudar="{{ onServicoChange }}" dica="O valor do serviço já entra sozinho como receita; use para um adicional do mesmo serviço." dica-escolhido="Vai aparecer no recebido deste serviço, na agenda." hint-size="100%,80px"></x-import>
+            <sc-if value="{{ receitaDaAgenda }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size:12px;color:var(--gold-700);font-weight:600;">Esta receita foi criada pela agenda de serviços. Para mudar valor, data ou cliente, edite o serviço na agenda; aqui, só nota e observações.</span>
+            </sc-if>
+          </sc-if>
+
           <sc-if value="{{ isNormal }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;flex-direction:column;gap:8px;">
               <label style="font-size:13px;font-weight:600;color:var(--text-primary);">Categoria</label>
@@ -323,6 +331,12 @@
                         <sc-if value="{{ item.contatoLabel }}" hint-placeholder-val="{{ false }}">
                           <span>{{ item.contatoLabel }}</span>
                         </sc-if>
+<sc-if value="{{ item.temNota }}" hint-placeholder-val="{{ false }}">
+                          <button type="button" onClick="{{ item.onNota }}" style="height:22px;padding:0 8px;border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--surface-card);font-family:var(--font-body);font-size:11px;font-weight:600;color:var(--text-primary);cursor:pointer;">Ver notinha</button>
+                        </sc-if>
+                        <sc-if value="{{ item.servicoLabel }}" hint-placeholder-val="{{ false }}">
+                          <span style="color:var(--color-primary);font-weight:600;">{{ item.servicoLabel }}</span>
+                        </sc-if>
                         <sc-if value="{{ item.membroLabel }}" hint-placeholder-val="{{ false }}">
                           <span>{{ item.membroLabel }}</span>
                         </sc-if>
@@ -430,7 +444,7 @@ class Component extends DCLogic {
     // Receber é o espelho de pagar: a obrigação existe antes do dinheiro.
     baixaId: null, baixaValor: '', baixaData: '',
     hoje: hojeISO(),
-    form: { valor: 0, descricao: '', data: hojeISO(), tipo: 'normal', categoria: '', membro: '', cofrinho: '', carteira: '', aReceber: false, vencimento: hojeISO(), contato: '', documento: '' },
+    form: { valor: 0, descricao: '', data: hojeISO(), tipo: 'normal', categoria: '', membro: '', cofrinho: '', carteira: '', aReceber: false, vencimento: hojeISO(), contato: '', documento: '', servico: '', comprovante: '' },
     catTocada: false, contatoDica: '', contatoNome: '',
   };
 
@@ -608,14 +622,19 @@ class Component extends DCLogic {
           tipo: 'normal', cofrinho_id: null, carteira_id: null,
           contato_id: f.contato || null,
           documento: (f.documento || '').trim() || null,
+          servico_id: f.servico || null,
+          comprovante: f.comprovante || null,
         };
-        if (this.state.editingId) await Casa.entradas.atualizar(this.state.editingId, dados);
+        // A receita que a agenda criou segue o serviço: aqui só nota e notinha.
+        if (this.state.editingId && this.state.editandoDaAgenda) {
+          await Casa.entradas.atualizar(this.state.editingId, { documento: dados.documento, comprovante: dados.comprovante });
+        } else if (this.state.editingId) await Casa.entradas.atualizar(this.state.editingId, dados);
         else await Casa.entradas.criar(dados);
       }
 
       this.setState({
         formOpen: false, editingId: null, erro: '',
-        form: { valor: 0, descricao: '', data: f.data, tipo: 'normal', categoria: f.categoria, membro: f.membro, cofrinho: f.cofrinho, carteira: f.carteira, aReceber: false, vencimento: f.vencimento || hojeISO(), contato: '', documento: '' },
+        form: { valor: 0, descricao: '', data: f.data, tipo: 'normal', categoria: f.categoria, membro: f.membro, cofrinho: f.cofrinho, carteira: f.carteira, aReceber: false, vencimento: f.vencimento || hojeISO(), contato: '', documento: '', servico: '', comprovante: '' },
         catTocada: false, contatoDica: '', contatoNome: '',
       });
       await this.carregar();
@@ -698,7 +717,10 @@ class Component extends DCLogic {
         vencimento: entry.vencimento || entry.data,
         contato: entry.contato_id || '',
         documento: entry.documento || '',
+        servico: entry.servico_id || '',
+        comprovante: entry.comprovante || '',
       },
+      editandoDaAgenda: !!(entry.servicos && entry.servicos.entrada_id === entry.id),
       catTocada: true, contatoDica: '', contatoNome: entry.contatos ? entry.contatos.nome : '',
     });
   }
@@ -787,6 +809,9 @@ class Component extends DCLogic {
           membroLabel: (e.membros && e.membros.nome) || '',
           contatoLabel: e.contatos && e.contatos.nome && e.contatos.nome !== e.descricao ? e.contatos.nome : '',
           documentoLabel: e.documento ? 'Nº ' + e.documento : '',
+          servicoLabel: e.servicos ? 'Ref. ' + Casa.servicos.rotulo(e.servicos).replace(/^\S+/, (t) => t.toLowerCase()) : '',
+          temNota: !!e.comprovante,
+          onNota: () => Casa.comprovantes.abrir(e.comprovante).catch((er) => this.setState({ erro: er.message })),
           observacao: e.observacao || '',
           isResgate,
           amountFormatted: formatBRL(Number(e.valor)),
@@ -926,8 +951,11 @@ class Component extends DCLogic {
       onContatoChange: (id, c) => this.escolherContato(id, c),
       onDescricaoChange: (ev) => this.setForm({ descricao: ev.target.value }),
       onDocumentoChange: (ev) => this.setForm({ documento: ev.target.value }),
+      onComprovanteChange: (c) => this.setForm({ comprovante: c || '' }),
+      onServicoChange: (id) => this.setForm({ servico: id || '' }),
       // Nº da nota: controle da empresa (resgate e benefício são do pessoal).
       mostraDocumento: ehPJ && form.tipo === 'normal',
+      receitaDaAgenda: !!(this.state.editingId && this.state.editandoDaAgenda),
       busca: st.busca,
       onBusca: (ev) => this.setState({ busca: ev.target.value }),
       filtroCategoria: st.filtroCategoria,
