@@ -183,6 +183,9 @@
         <sc-if value="{{ mostraDocumento }}" hint-placeholder-val="{{ false }}">
           <x-import component-from-global-scope="CasaUI.Notinha" valor="{{ form.comprovante }}" ao-mudar="{{ onComprovanteChange }}" hint-size="100%,80px"></x-import>
           <x-import component-from-global-scope="CasaUI.SeletorServico" valor="{{ form.servico }}" data-ref="{{ form.data }}" ao-mudar="{{ onServicoChange }}" dica="Ex.: a areia comprada para o frete de um cliente." dica-escolhido="Vai aparecer no custo e na margem deste serviço, na agenda." hint-size="100%,80px"></x-import>
+          <sc-if value="{{ despesaDaAgenda }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size:12px;color:var(--gold-700);font-weight:600;">Esta despesa foi criada pela agenda de serviços. Para mudar valor, data ou fornecedor, edite o serviço na agenda; aqui, só nota e notinha.</span>
+          </sc-if>
         </sc-if>
 
         <div style="display:flex;flex-direction:column;gap:6px;">
@@ -697,7 +700,10 @@ class Component extends DCLogic {
 
     try {
       const par = this.state.editingParcela;
-      if (f.tipo === 'retirada') {
+      if (this.state.editingId && this.state.editandoDaAgenda) {
+        // A despesa do fornecedor que a agenda criou segue o serviço.
+        await Casa.saidas.atualizar(this.state.editingId, { documento, comprovante });
+      } else if (f.tipo === 'retirada') {
         // Retirada: o banco cria sozinho a entrada no PF (gatilho da 0025),
         // então aqui só existe um lado a lançar. Na edição, valor e data
         // seguem para a contraparte pelo gatilho de sincronia.
@@ -858,6 +864,7 @@ class Component extends DCLogic {
         servico: entry.servico_id || '',
         comprovante: entry.comprovante || '',
       },
+      editandoDaAgenda: !!(entry.servicos && entry.servicos.saida_id === entry.id),
       catTocada: true, contatoDica: '', contatoNome: entry.contatos ? entry.contatos.nome : '',
     });
   }
@@ -1332,6 +1339,7 @@ class Component extends DCLogic {
       onServicoChange: (id) => this.setForm({ servico: id || '' }),
       // Nº da nota: controle da empresa. Retirada é dinheiro do sócio, sem nota.
       mostraDocumento: Casa.ambiente.ehPJ() && !ehRetirada,
+      despesaDaAgenda: !!(s.editingId && s.editandoDaAgenda),
       onSave: () => this.onSave(),
       confirmingEditScope: s.confirmingEditScope,
       onSaveOnlyThis: () => this.gravar('atual'),

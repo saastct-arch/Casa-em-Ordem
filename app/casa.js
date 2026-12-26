@@ -502,8 +502,8 @@
    * "frete para Século Engenharia". Há duas chaves entre serviços e
    * entradas (a receita do serviço e o vínculo), então o nome da chave vai
    * explícito. Para quem não tem o módulo, a RLS devolve o serviço vazio. */
-  var SERVICO_DA_ENTRADA = 'servicos!entradas_servico_id_fkey(id, tipo, descricao, data, entrada_id, contatos(nome))';
-  var SERVICO_DA_SAIDA = 'servicos!saidas_servico_id_fkey(id, tipo, descricao, data, contatos(nome))';
+  var SERVICO_DA_ENTRADA = 'servicos!entradas_servico_id_fkey(id, tipo, descricao, data, entrada_id, contatos:contatos!servicos_contato_id_fkey(nome))';
+  var SERVICO_DA_SAIDA = 'servicos!saidas_servico_id_fkey(id, tipo, descricao, data, saida_id, contatos:contatos!servicos_contato_id_fkey(nome))';
 
   var entradas = Object.assign(tabela('entradas', { coluna: 'data', crescente: false }), {
     /** Sem valor, recebe o que falta. */
@@ -776,11 +776,15 @@
   /* Frete e locação de máquina. Agendar já cria a receita a receber (o
    * banco faz, no trigger); os custos são saídas com servico_id. Módulo
    * ligado por casa: casaAtual().modulo_servicos. */
-  var SEL_SERVICO = '*, contatos(nome, chave_pix), ' +
+  // Cliente e fornecedor são contatos: o nome da chave diz qual é qual.
+  var SEL_SERVICO = '*, contatos:contatos!servicos_contato_id_fkey(nome, chave_pix), ' +
+    'fornecedor:contatos!servicos_fornecedor_id_fkey(nome, chave_pix), ' +
+    'despesa:saidas!servicos_saida_id_fkey(id, valor, valor_pago, saldo, status, vencimento, data_pagamento, cancelado), ' +
     'receita:entradas!servicos_entrada_id_fkey(id, valor, valor_recebido, saldo, status, vencimento, data_recebimento, cancelado)';
 
   var TIPOS_SERVICO = {
-    frete:   { rotulo: 'Frete' },
+    frete:      { rotulo: 'Frete' },
+    transporte: { rotulo: 'Frete' },
     maquina: { rotulo: 'Máquina' },
     outro:   { rotulo: 'Serviço' },
   };
@@ -803,7 +807,23 @@
     return r.data;
   }
 
+  /** Materiais do frete (areia, brita…): a lista da empresa, que cresce
+   *  conforme ela cadastra. */
+  var materiais = {
+    async listar() {
+      return erroDeServico(await sb.from('materiais').select('id, nome').eq('ativo', true).order('nome'));
+    },
+    async criar(nome) {
+      var n = String(nome || '').trim().replace(/\s+/g, ' ');
+      if (!n) throw new Error('Informe o nome do material.');
+      var r = await sb.from('materiais').insert({ nome: n.charAt(0).toUpperCase() + n.slice(1) }).select('id, nome').single();
+      if (r.error && /duplicate|unique/i.test(r.error.message)) throw new Error('Esse material já está cadastrado.');
+      return erroDeServico(r);
+    },
+  };
+
   var servicos = {
+    materiais: materiais,
     TIPOS: TIPOS_SERVICO,
     rotulo: rotuloServico,
     async listar(desde, ate) {
@@ -839,7 +859,7 @@
       var base = dataRef ? new Date(dataRef + 'T12:00:00') : new Date();
       var de0 = localIso(new Date(base.getFullYear(), base.getMonth(), base.getDate() - 60));
       var ate = localIso(new Date(base.getFullYear(), base.getMonth(), base.getDate() + 60));
-      var r = await sb.from('servicos').select('id, tipo, descricao, data, status, contatos(nome)')
+      var r = await sb.from('servicos').select('id, tipo, descricao, data, status, contatos:contatos!servicos_contato_id_fkey(nome)')
         .gte('data', de0).lte('data', ate).neq('status', 'cancelado').order('data', { ascending: false });
       return r.error ? [] : (r.data || []);
     },

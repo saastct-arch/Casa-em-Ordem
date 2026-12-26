@@ -1047,6 +1047,81 @@
   }
 
 
+
+  // ===================================================== campo de data
+  /* Data sempre em DD/MM/AAAA, seja qual for o idioma do aparelho (o campo
+   * de data do navegador segue o idioma do sistema e pode mostrar mm/dd).
+   * Digita só os números; o botão abre o calendário do aparelho. O valor
+   * que sai é ISO (AAAA-MM-DD) ou '' quando fica em branco. */
+  function isoParaBR(iso) {
+    var p = String(iso || '').split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : '';
+  }
+  function mascaraData(t) {
+    var d = String(t || '').replace(/\D/g, '').slice(0, 8);
+    if (d.length > 4) return d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4);
+    if (d.length > 2) return d.slice(0, 2) + '/' + d.slice(2);
+    return d;
+  }
+  function brParaIso(t) {
+    var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t || '');
+    if (!m) return null;
+    var dia = +m[1], mes = +m[2], ano = +m[3];
+    var dt = new Date(ano, mes - 1, dia);
+    if (ano < 2000 || ano > 2100 || dt.getMonth() !== mes - 1 || dt.getDate() !== dia) return null;
+    return m[3] + '-' + m[2] + '-' + m[1];
+  }
+
+  function CampoData(props) {
+    var React = R();
+    var Icon = (window.CasaEmOrdemDesignSystem_c16053 || {}).Icon;
+    var pT = React.useState(isoParaBR(props.valor)); var texto = pT[0], setTexto = pT[1];
+    var refPicker = React.useRef(null);
+    // valor mudou por fora (outro serviço aberto, calendário): acompanha
+    React.useEffect(function () {
+      if (brParaIso(texto) !== (props.valor || null)) setTexto(isoParaBR(props.valor));
+    }, [props.valor]);
+    var completo = texto.length === 10;
+    var invalido = completo && !brParaIso(texto);
+
+    function digitar(e) {
+      var t = mascaraData(e.target.value);
+      setTexto(t);
+      if (!t) { if (props.aoMudar) props.aoMudar(''); return; }
+      var iso = brParaIso(t);
+      if (iso && props.aoMudar) props.aoMudar(iso);
+    }
+    function abrirCalendario() {
+      var el = refPicker.current;
+      if (!el) return;
+      try { if (el.showPicker) { el.showPicker(); return; } } catch (er) {}
+      el.focus(); el.click();
+    }
+    return h('div', { style: { position: 'relative', display: 'flex', alignItems: 'center' } },
+      h('input', {
+        key: 't', id: props.id, type: 'text', inputMode: 'numeric', autoComplete: 'off',
+        placeholder: 'DD/MM/AAAA', maxLength: 10, value: texto, onChange: digitar,
+        'aria-invalid': invalido ? 'true' : undefined,
+        className: props.className || 'sv-in',
+        style: Object.assign({ paddingRight: 46 }, invalido ? { borderColor: 'var(--color-alert)' } : {}),
+      }),
+      h('button', {
+        key: 'b', type: 'button', onClick: abrirCalendario, 'aria-label': 'Abrir calendário',
+        style: {
+          position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)',
+          width: 40, height: 40, border: 'none', background: 'transparent', cursor: 'pointer',
+          color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        },
+      }, Icon ? h(Icon, { name: 'calendar', size: 18 }) : '📅'),
+      h('input', {
+        key: 'p', ref: refPicker, type: 'date', tabIndex: -1, 'aria-hidden': 'true',
+        value: props.valor || '',
+        onChange: function (e) { setTexto(isoParaBR(e.target.value)); if (props.aoMudar) props.aoMudar(e.target.value || ''); },
+        style: { position: 'absolute', right: 8, bottom: 0, width: 1, height: 1, opacity: 0, pointerEvents: 'none', border: 0, padding: 0 },
+      })
+    );
+  }
+
   // ============================================ serviço e notinha (PJ)
   /* Só aparecem na empresa com a agenda de serviços ligada (por casa). Os
    * dois perguntam sozinhos; a tela só guarda o valor. */
@@ -1196,6 +1271,7 @@
     ContasPorContato: ContasPorContato,
     SeletorContato: SeletorContato,
     SeletorServico: SeletorServico,
+    CampoData: CampoData,
     Notinha: Notinha,
     CATEGORICA: CATEGORICA,
     SEQUENCIAL: SEQUENCIAL,

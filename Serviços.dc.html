@@ -80,7 +80,7 @@
     .sv-hora{flex:none;width:52px;font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-size:13px;font-weight:600;color:var(--text-primary);padding-top:2px;}
     .sv-hora small{display:block;font-weight:500;color:var(--text-muted);font-size:11px;}
     .sv-tipo{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;}
-    .sv-tipo[data-t="frete"]{background:#E3EEF9;color:#1F4F82;}
+    .sv-tipo[data-t="frete"],.sv-tipo[data-t="transporte"]{background:#E3EEF9;color:#1F4F82;}
     .sv-tipo[data-t="maquina"]{background:#FBEFD9;color:#8A5A12;}
     .sv-tipo[data-t="outro"]{background:var(--surface-sunken);color:var(--text-secondary);}
     .sv-nome{font-weight:600;font-size:15px;color:var(--text-primary);min-width:0;overflow-wrap:anywhere;}
@@ -313,6 +313,60 @@
                 </div>
               </div>
 
+              <sc-if value="{{ ehFreteForm }}" hint-placeholder-val="{{ true }}">
+                <div class="sv-campo">
+                  <label>{{ rotuloMaterial }}</label>
+                  <div class="sv-chips" role="group" aria-label="Material">
+                    <sc-for list="{{ materiaisForm }}" as="m" hint-placeholder-count="6">
+                      <button type="button" class="sv-chip" aria-pressed="{{ m.ativo }}" onClick="{{ m.onClick }}">{{ m.rotulo }}</button>
+                    </sc-for>
+                    <sc-if value="{{ materialForaDaLista }}" hint-placeholder-val="{{ false }}">
+                      <button type="button" class="sv-chip" aria-pressed="true">{{ form.material }}</button>
+                    </sc-if>
+                    <sc-if value="{{ !novoMaterialAberto }}" hint-placeholder-val="{{ true }}">
+                      <button type="button" class="sv-chip" style="border-style:dashed;" onClick="{{ onAbrirNovoMaterial }}">+ Cadastrar outro</button>
+                    </sc-if>
+                  </div>
+                  <sc-if value="{{ novoMaterialAberto }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;gap:8px;">
+                      <input class="sv-in" type="text" maxlength="60" placeholder="Nome do material, ex.: Brita 3/4" value="{{ novoMaterialNome }}" onChange="{{ onNovoMaterialNome }}" style="flex:1;"></input>
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="md" disabled="{{ !novoMaterialNome }}" on-click="{{ onCriarMaterial }}" hint-size="auto,48px">Cadastrar</x-import>
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="x" label="Desistir" size="48" bordered="{{ true }}" on-click="{{ onFecharNovoMaterial }}" hint-size="48px,48px"></x-import>
+                    </div>
+                  </sc-if>
+                </div>
+                <div class="sv-campo" style="max-width:220px;">
+                  <label for="sv-qtd">Quantidade (m³)</label>
+                  <input id="sv-qtd" class="sv-in" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Ex.: 12" value="{{ form.quantidade }}" onChange="{{ onQuantidadeChange }}"></input>
+                </div>
+              </sc-if>
+
+              <div class="sv-grade3">
+                <div class="sv-campo">
+                  <label for="sv-data">Data do serviço</label>
+                  <x-import component-from-global-scope="CasaUI.CampoData" id="sv-data" valor="{{ form.data }}" ao-mudar="{{ onDataIso }}" hint-size="100%,48px"></x-import>
+                </div>
+                <div class="sv-campo">
+                  <label for="sv-hi">{{ rotuloHoraInicio }}</label>
+                  <input id="sv-hi" class="sv-in" type="time" value="{{ form.horaInicio }}" onChange="{{ onHoraInicioChange }}"></input>
+                </div>
+                <sc-if value="{{ ehMaquina }}" hint-placeholder-val="{{ false }}">
+                  <div class="sv-campo">
+                    <label for="sv-hf">Até</label>
+                    <input id="sv-hf" class="sv-in" type="time" value="{{ form.horaFim }}" onChange="{{ onHoraFimChange }}"></input>
+                  </div>
+                </sc-if>
+              </div>
+              <sc-if value="{{ horasTexto }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:12px;color:var(--text-secondary);margin-top:-8px;">{{ horasTexto }}</span>
+              </sc-if>
+              <sc-if value="{{ conflitoForm }}" hint-placeholder-val="{{ false }}">
+                <div class="sv-aviso" style="background:var(--color-alert-soft);color:var(--color-alert);">
+                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Icon" name="triangle-alert" size="17" hint-size="17px,17px"></x-import>
+                  <span>{{ conflitoForm }}</span>
+                </div>
+              </sc-if>
+
               <div class="sv-campo">
                 <label for="sv-cliente">Cliente</label>
                 <sc-if value="{{ !novoClienteAberto }}" hint-placeholder-val="{{ true }}">
@@ -328,104 +382,73 @@
                 </sc-if>
                 <sc-if value="{{ novoClienteAberto }}" hint-placeholder-val="{{ false }}">
                   <div style="display:flex;gap:8px;">
-                    <input class="sv-in" type="text" maxlength="120" placeholder="Nome do cliente, ex.: Século Engenharia" value="{{ novoClienteNome }}" onChange="{{ onNovoClienteNome }}" style="flex:1;"></input>
-                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="md" disabled="{{ !novoClienteNome }}" on-click="{{ onCriarCliente }}" hint-size="auto,48px">Adicionar</x-import>
+                    <input class="sv-in" type="text" maxlength="120" placeholder="Nome do cliente, ex.: Século Engenharia" value="{{ novoContatoNome }}" onChange="{{ onNovoContatoNome }}" style="flex:1;"></input>
+                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="md" disabled="{{ !novoContatoNome }}" on-click="{{ onCriarContato }}" hint-size="auto,48px">Adicionar</x-import>
+                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="x" label="Desistir" size="48" bordered="{{ true }}" on-click="{{ onFecharNovoContato }}" hint-size="48px,48px"></x-import>
                   </div>
                 </sc-if>
               </div>
 
-              <div class="sv-campo">
-                <label for="sv-descricao">O que vai ser feito</label>
-                <input id="sv-descricao" class="sv-in" type="text" maxlength="160" placeholder="{{ descricaoDica }}" value="{{ form.descricao }}" onChange="{{ onDescricaoChange }}"></input>
+              <div class="sv-grade2">
+                <div class="sv-campo">
+                  <label for="sv-valor">Total a receber do cliente (R$)</label>
+                  <input id="sv-valor" class="sv-in" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" value="{{ form.valor }}" onChange="{{ onValorChange }}"></input>
+                </div>
+                <div class="sv-campo">
+                  <label for="sv-prazo">Cliente paga em</label>
+                  <x-import component-from-global-scope="CasaUI.CampoData" id="sv-prazo" valor="{{ form.prazo }}" ao-mudar="{{ onPrazoIso }}" hint-size="100%,48px"></x-import>
+                  <small>Em branco: no dia do serviço.</small>
+                </div>
               </div>
 
-              <div class="sv-grade3">
+              <sc-if value="{{ comMaterial }}" hint-placeholder-val="{{ true }}">
                 <div class="sv-campo">
-                  <label for="sv-data">Dia</label>
-                  <input id="sv-data" class="sv-in" type="date" value="{{ form.data }}" onChange="{{ onDataChange }}"></input>
+                  <label for="sv-fornecedor">Fornecedor do material</label>
+                  <sc-if value="{{ !novoFornecedorAberto }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;gap:8px;">
+                      <select id="sv-fornecedor" class="ceo-select sv-in" value="{{ form.fornecedor }}" onChange="{{ onFornecedorChange }}" style="flex:1;">
+                        <option value="">Escolha o fornecedor</option>
+                        <sc-for list="{{ fornecedores }}" as="c" hint-placeholder-count="3">
+                          <option value="{{ c.id }}">{{ c.nome }}</option>
+                        </sc-for>
+                      </select>
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="md" on-click="{{ onAbrirNovoFornecedor }}" hint-size="auto,48px">Novo</x-import>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ novoFornecedorAberto }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;gap:8px;">
+                      <input class="sv-in" type="text" maxlength="120" placeholder="Nome do fornecedor, ex.: Areal São José" value="{{ novoContatoNome }}" onChange="{{ onNovoContatoNome }}" style="flex:1;"></input>
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="md" disabled="{{ !novoContatoNome }}" on-click="{{ onCriarContato }}" hint-size="auto,48px">Adicionar</x-import>
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="x" label="Desistir" size="48" bordered="{{ true }}" on-click="{{ onFecharNovoContato }}" hint-size="48px,48px"></x-import>
+                    </div>
+                  </sc-if>
                 </div>
-                <div class="sv-campo">
-                  <label for="sv-hi">{{ rotuloHoraInicio }}</label>
-                  <input id="sv-hi" class="sv-in" type="time" value="{{ form.horaInicio }}" onChange="{{ onHoraInicioChange }}"></input>
-                </div>
-                <div class="sv-campo">
-                  <label for="sv-hf">Até</label>
-                  <input id="sv-hf" class="sv-in" type="time" value="{{ form.horaFim }}" onChange="{{ onHoraFimChange }}"></input>
-                </div>
-              </div>
-              <sc-if value="{{ conflitoForm }}" hint-placeholder-val="{{ false }}">
-                <div class="sv-aviso" style="background:var(--color-alert-soft);color:var(--color-alert);">
-                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Icon" name="triangle-alert" size="17" hint-size="17px,17px"></x-import>
-                  <span>{{ conflitoForm }}</span>
+                <div class="sv-grade2">
+                  <div class="sv-campo">
+                    <label for="sv-custo">Total a pagar ao fornecedor (R$)</label>
+                    <input id="sv-custo" class="sv-in" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" value="{{ form.custo }}" onChange="{{ onCustoChange }}"></input>
+                  </div>
+                  <div class="sv-campo">
+                    <label for="sv-prazof">Pago ao fornecedor em</label>
+                    <x-import component-from-global-scope="CasaUI.CampoData" id="sv-prazof" valor="{{ form.prazoFornecedor }}" ao-mudar="{{ onPrazoFornecedorIso }}" hint-size="100%,48px"></x-import>
+                    <small>Em branco: no dia do serviço.</small>
+                  </div>
                 </div>
               </sc-if>
 
-              <sc-if value="{{ ehFrete }}" hint-placeholder-val="{{ true }}">
-                <div class="sv-grade2">
-                  <div class="sv-campo">
-                    <label for="sv-material">Material</label>
-                    <input id="sv-material" class="sv-in" type="text" list="sv-materiais" maxlength="80" placeholder="Areia, brita, terra…" value="{{ form.material }}" onChange="{{ onMaterialChange }}"></input>
-                    <datalist id="sv-materiais">
-                      <option value="Areia"></option><option value="Areia lavada"></option><option value="Brita 0"></option><option value="Brita 1"></option><option value="Brita 3/4"></option><option value="Pedra"></option><option value="Terra"></option><option value="Aterro"></option><option value="Entulho"></option>
-                    </datalist>
-                  </div>
-                  <div class="sv-campo">
-                    <label for="sv-origem">Carrega onde</label>
-                    <input id="sv-origem" class="sv-in" type="text" maxlength="200" placeholder="Areal, pedreira…" value="{{ form.origem }}" onChange="{{ onOrigemChange }}"></input>
-                  </div>
-                </div>
+              <sc-if value="{{ sobraTexto }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:14px;font-weight:600;color:{{ sobraCor }};">{{ sobraTexto }}</span>
               </sc-if>
 
               <div class="sv-campo">
                 <label for="sv-local">{{ rotuloLocal }}</label>
-                <input id="sv-local" class="sv-in" type="text" maxlength="200" placeholder="Endereço ou referência da obra" value="{{ form.local }}" onChange="{{ onLocalChange }}"></input>
-              </div>
-
-              <div class="sv-grade3">
-                <div class="sv-campo">
-                  <label for="sv-qtd">Quantidade</label>
-                  <input id="sv-qtd" class="sv-in" type="number" inputmode="decimal" min="0" step="0.5" placeholder="{{ qtdDica }}" value="{{ form.quantidade }}" onChange="{{ onQuantidadeChange }}"></input>
-                </div>
-                <div class="sv-campo">
-                  <label for="sv-un">Unidade</label>
-                  <select id="sv-un" class="ceo-select sv-in" value="{{ form.unidade }}" onChange="{{ onUnidadeChange }}">
-                    <sc-for list="{{ unidades }}" as="u" hint-placeholder-count="3">
-                      <option value="{{ u.id }}">{{ u.rotulo }}</option>
-                    </sc-for>
-                  </select>
-                </div>
-                <div class="sv-campo">
-                  <label for="sv-pu">Preço por unidade</label>
-                  <input id="sv-pu" class="sv-in" type="number" inputmode="decimal" min="0" step="0.01" placeholder="opcional" value="{{ form.precoUnit }}" onChange="{{ onPrecoUnitChange }}"></input>
-                </div>
-              </div>
-
-              <div class="sv-grade2">
-                <div class="sv-campo">
-                  <label for="sv-valor">Valor cobrado (R$)</label>
-                  <input id="sv-valor" class="sv-in" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" value="{{ form.valor }}" onChange="{{ onValorChange }}"></input>
-                  <small>{{ valorDica }}</small>
-                </div>
-                <div class="sv-campo">
-                  <label for="sv-prazo">Cliente paga até</label>
-                  <input id="sv-prazo" class="sv-in" type="date" value="{{ form.prazo }}" onChange="{{ onPrazoChange }}"></input>
-                  <small>Vai para Receitas como "a receber".</small>
-                </div>
-              </div>
-
-              <sc-if value="{{ !editando }}" hint-placeholder-val="{{ true }}">
-                <label class="sv-check">
-                  <input type="checkbox" checked="{{ form.jaRecebido }}" onChange="{{ onJaRecebidoChange }}"></input>
-                  <span>O cliente já pagou (registra o recebimento agora)</span>
-                </label>
-              </sc-if>
-
-              <div class="sv-campo">
-                <label for="sv-obs">Observações (opcional)</label>
-                <textarea id="sv-obs" class="sv-in" maxlength="1000" placeholder="Acesso pela rua de trás, falar com o mestre de obras…" value="{{ form.observacao }}" onChange="{{ onObservacaoChange }}"></textarea>
+                <input id="sv-local" class="sv-in" type="text" maxlength="200" placeholder="Rua, número, bairro" value="{{ form.local }}" onChange="{{ onLocalChange }}"></input>
               </div>
 
               <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="lg" full-width="{{ true }}" disabled="{{ !podeSalvar }}" on-click="{{ onSalvar }}" hint-size="100%,52px">{{ rotuloSalvar }}</x-import>
+              <sc-if value="{{ avisoForm }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:12px;color:var(--text-secondary);text-align:center;margin-top:-8px;">{{ avisoForm }}</span>
+              </sc-if>
             </x-import>
           </div>
         </div>
@@ -478,6 +501,10 @@
                   </div>
                   <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="md" disabled="{{ !det.recebOk }}" on-click="{{ det.onReceber }}" hint-size="auto,48px">Registrar recebimento</x-import>
                 </div>
+              </sc-if>
+
+              <sc-if value="{{ det.podePagarForn }}" hint-placeholder-val="{{ false }}">
+                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="md" icon="circle-check" on-click="{{ det.onPagarForn }}" hint-size="auto,44px">{{ det.pagarFornTexto }}</x-import>
               </sc-if>
 
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -571,15 +598,13 @@ function lerParametros() {
 }
 
 const TIPOS = [
-  { id: 'frete', rotulo: 'Frete' },
-  { id: 'maquina', rotulo: 'Máquina' },
-  { id: 'outro', rotulo: 'Outro' },
+  { id: 'frete', rotulo: 'Frete com material', curto: 'Frete c/ material' },
+  { id: 'transporte', rotulo: 'Frete (só transporte)', curto: 'Só transporte' },
+  { id: 'maquina', rotulo: 'Máquina', curto: 'Máquina' },
 ];
-const UNIDADES = {
-  frete: [{ id: 'm3', rotulo: 'm³' }, { id: 'viagem', rotulo: 'viagem' }, { id: 'tonelada', rotulo: 'tonelada' }],
-  maquina: [{ id: 'hora', rotulo: 'hora' }, { id: 'diaria', rotulo: 'diária' }],
-  outro: [{ id: '', rotulo: '—' }, { id: 'hora', rotulo: 'hora' }, { id: 'diaria', rotulo: 'diária' }, { id: 'viagem', rotulo: 'viagem' }, { id: 'm3', rotulo: 'm³' }],
-};
+// Serviços antigos podem ser "outro"; o filtro e as análises ainda os mostram.
+const TIPOS_TODOS = [...TIPOS, { id: 'outro', rotulo: 'Outro', curto: 'Outro' }];
+const ehFrete = (t) => t === 'frete' || t === 'transporte';
 const ROT_UNIDADE = { m3: 'm³', viagem: 'viagem', tonelada: 't', hora: 'h', diaria: 'diária' };
 const CHECKLIST = {
   frete: [
@@ -596,6 +621,13 @@ const CHECKLIST = {
     'Combinar o transporte da máquina até a obra',
     'Operador escalado',
     'Anotar o horímetro no início e no fim',
+    'Combinar forma de pagamento com o cliente',
+  ],
+  transporte: [
+    'Confirmar com o cliente onde o material será carregado',
+    'Confirmar endereço e acesso do caminhão na obra',
+    'Combinar horário de carga e de entrega',
+    'Caminhão abastecido e revisado',
     'Combinar forma de pagamento com o cliente',
   ],
   outro: ['Confirmar os detalhes com o cliente', 'Combinar forma de pagamento'],
@@ -624,12 +656,23 @@ function horasDe(s) {
   return null;
 }
 function formVazio(hoje, tipo) {
-  tipo = tipo || 'frete';
   return {
-    tipo, contato: '', descricao: '', data: hoje || isoLocal(new Date()), horaInicio: '', horaFim: '',
-    material: '', origem: '', local: '', quantidade: '', unidade: UNIDADES[tipo][0].id, precoUnit: '',
-    valor: '', prazo: '', observacao: '', jaRecebido: false,
+    tipo: tipo || 'frete', material: '', quantidade: '', data: hoje || isoLocal(new Date()),
+    horaInicio: '', horaFim: '', contato: '', fornecedor: '', valor: '', prazo: '',
+    custo: '', prazoFornecedor: '', local: '',
   };
+}
+/** A descrição sai dos campos: "12 m³ de Areia lavada", "Pá carregadeira – 4 h". */
+function descricaoDoForm(f) {
+  const q = num(f.quantidade) > 0 ? numBR(f.quantidade) + ' m³' : '';
+  if (f.tipo === 'maquina') {
+    const h = horasDe({ hora_inicio: f.horaInicio, hora_fim: f.horaFim });
+    return 'Pá carregadeira' + (h ? ' – ' + numBR(h, 1) + ' h' : '');
+  }
+  const m = f.material.trim();
+  const base = [q, m].filter(Boolean).join(' de ');
+  if (f.tipo === 'transporte') return base ? 'Transporte de ' + base : 'Transporte';
+  return base || 'Frete';
 }
 
 class Component extends DCLogic {
@@ -646,6 +689,12 @@ class Component extends DCLogic {
       custos: [],
       faturas: [],
       clientes: [],
+      fornecedores: [],
+      materiais: [],
+      novoContato: null,
+      novoContatoNome: '',
+      novoMaterialAberto: false,
+      novoMaterialNome: '',
       aba: 'agenda',
       visao: 'afazer',
       filtroTipo: 'todos',
@@ -657,8 +706,6 @@ class Component extends DCLogic {
       recebValor: '',
       novoItem: '',
       confirmandoExcluir: false,
-      novoClienteAberto: false,
-      novoClienteNome: '',
       salvando: false,
       copiado: false,
       abrirId: p.id,
@@ -689,15 +736,19 @@ class Component extends DCLogic {
       // Módulo desligado (ou sem PJ): a tela não é desta casa.
       if (!casa.pode_pj || !casa.modulo_servicos) { window.location.replace('Empresa.dc.html'); return; }
       const hoje = await Casa.hoje();
-      const [servicos, clientes, faturas] = await Promise.all([
+      const [servicos, clientes, fornecedores, materiais, faturas] = await Promise.all([
         Casa.servicos.listar(somaDias(hoje, -400), somaDias(hoje, 400)),
         Casa.contatos.listar({ tipo: 'cliente' }),
+        Casa.contatos.listar({ tipo: 'fornecedor' }),
+        Casa.servicos.materiais.listar().catch(() => []),
         Casa.faturas.listar().catch(() => []),
       ]);
       const custos = await Casa.servicos.custos(servicos.map((s) => s.id));
       this.setState({
         casaNome: casa.nome, hoje, servicos, faturas, custos,
         clientes: (clientes || []).filter((c) => !c.arquivado),
+        fornecedores: (fornecedores || []).filter((c) => !c.arquivado),
+        materiais: materiais || [],
         carregando: false, erro: '',
       });
       if (this.state.abrirId) {
@@ -733,74 +784,76 @@ class Component extends DCLogic {
   novo() {
     this.setState({
       modal: 'form', editId: null, form: formVazio(this.state.hoje), erro: '',
-      novoClienteAberto: false, novoClienteNome: '',
+      novoContato: null, novoContatoNome: '', novoMaterialAberto: false, novoMaterialNome: '',
     });
   }
   editar(s) {
-    const q = s.quantidade != null ? String(Number(s.quantidade)) : '';
     this.setState({
-      modal: 'form', editId: s.id, erro: '', novoClienteAberto: false, novoClienteNome: '',
+      modal: 'form', editId: s.id, erro: '',
+      novoContato: null, novoContatoNome: '', novoMaterialAberto: false, novoMaterialNome: '',
       form: {
-        tipo: s.tipo, contato: s.contato_id || '', descricao: s.descricao || '', data: s.data,
-        horaInicio: hhmm(s.hora_inicio), horaFim: hhmm(s.hora_fim), material: s.material || '',
-        origem: s.origem || '', local: s.local || '', quantidade: q,
-        unidade: s.unidade || UNIDADES[s.tipo][0].id, precoUnit: '',
-        valor: String(Number(s.valor)), prazo: s.prazo_pagamento || '', observacao: s.observacao || '',
-        jaRecebido: false,
+        tipo: s.tipo === 'outro' ? 'frete' : s.tipo,
+        material: s.material || '',
+        quantidade: s.quantidade != null && s.unidade !== 'hora' ? String(Number(s.quantidade)) : '',
+        data: s.data, horaInicio: hhmm(s.hora_inicio), horaFim: hhmm(s.hora_fim),
+        contato: s.contato_id || '', fornecedor: s.fornecedor_id || '',
+        valor: String(Number(s.valor)), prazo: s.prazo_pagamento || '',
+        custo: s.custo != null && Number(s.custo) > 0 ? String(Number(s.custo)) : '',
+        prazoFornecedor: s.prazo_fornecedor || '', local: s.local || '',
       },
     });
   }
-  setForm(patch) {
-    const f = { ...this.state.form, ...patch };
-    // Preço por unidade × quantidade preenche o valor.
-    if (('precoUnit' in patch || 'quantidade' in patch) && num(f.precoUnit) > 0 && num(f.quantidade) > 0) {
-      f.valor = String(Math.round(num(f.precoUnit) * num(f.quantidade) * 100) / 100);
-    }
-    // Máquina por hora: os horários dão a quantidade.
-    if (('horaInicio' in patch || 'horaFim' in patch) && f.tipo === 'maquina' && f.unidade === 'hora') {
-      const h = horasDe({ hora_inicio: f.horaInicio, hora_fim: f.horaFim });
-      if (h) {
-        f.quantidade = String(Math.round(h * 100) / 100);
-        if (num(f.precoUnit) > 0) f.valor = String(Math.round(num(f.precoUnit) * h * 100) / 100);
-      }
-    }
-    this.setState({ form: f });
-  }
-  trocarTipo(tipo) {
-    const f = this.state.form;
-    const unidadeOk = UNIDADES[tipo].some((u) => u.id === f.unidade);
-    this.setState({ form: { ...f, tipo, unidade: unidadeOk ? f.unidade : UNIDADES[tipo][0].id } });
-  }
-  async criarCliente() {
-    const nome = this.state.novoClienteNome.trim().replace(/\s+/g, ' ');
-    if (!nome) return;
+  setForm(patch) { this.setState({ form: { ...this.state.form, ...patch } }); }
+  trocarTipo(tipo) { this.setForm({ tipo }); }
+
+  /** Cliente ou fornecedor novo, cadastrado sem sair do agendamento. */
+  async criarContato() {
+    const tipo = this.state.novoContato;
+    const nome = this.state.novoContatoNome.trim().replace(/\s+/g, ' ');
+    if (!nome || !tipo) return;
     try {
-      const c = await Casa.contatos.criar({ nome, tipo: 'cliente' });
-      const clientes = [...this.state.clientes, c].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-      this.setState({ clientes, novoClienteAberto: false, novoClienteNome: '', form: { ...this.state.form, contato: c.id }, erro: '' });
+      const c = await Casa.contatos.criar({ nome, tipo });
+      const chave = tipo === 'cliente' ? 'clientes' : 'fornecedores';
+      const lista = [...this.state[chave], c].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+      this.setState({
+        [chave]: lista, novoContato: null, novoContatoNome: '', erro: '',
+        form: { ...this.state.form, [tipo === 'cliente' ? 'contato' : 'fornecedor']: c.id },
+      });
+    } catch (e) { this.setState({ erro: e.message }); }
+  }
+  async criarMaterial() {
+    try {
+      const m = await Casa.servicos.materiais.criar(this.state.novoMaterialNome);
+      const materiais = [...this.state.materiais, m].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+      this.setState({ materiais, novoMaterialAberto: false, novoMaterialNome: '', erro: '', form: { ...this.state.form, material: m.nome } });
     } catch (e) { this.setState({ erro: e.message }); }
   }
   async salvar() {
     const f = this.state.form;
     if (this.state.salvando) return;
-    if (f.horaInicio && f.horaFim && minutos(f.horaFim) <= minutos(f.horaInicio)) {
+    const maq = f.tipo === 'maquina';
+    if (maq && f.horaInicio && f.horaFim && minutos(f.horaFim) <= minutos(f.horaInicio)) {
       return this.setState({ erro: 'O horário final precisa ser depois do inicial.' });
     }
+    const horas = maq ? horasDe({ hora_inicio: f.horaInicio, hora_fim: f.horaFim }) : null;
+    const comMaterial = f.tipo === 'frete';
+    const custo = comMaterial && num(f.custo) > 0 ? Math.round(num(f.custo) * 100) / 100 : null;
     const dados = {
       tipo: f.tipo,
       contato_id: f.contato || null,
-      descricao: f.descricao.trim(),
+      descricao: descricaoDoForm(f).slice(0, 160),
       data: f.data,
       hora_inicio: f.horaInicio || null,
-      hora_fim: f.horaFim || null,
+      hora_fim: maq ? (f.horaFim || null) : null,
       local: f.local.trim() || null,
-      origem: f.tipo === 'frete' ? (f.origem.trim() || null) : null,
-      material: f.tipo === 'frete' ? (f.material.trim() || null) : null,
-      quantidade: num(f.quantidade) > 0 ? num(f.quantidade) : null,
-      unidade: num(f.quantidade) > 0 && f.unidade ? f.unidade : null,
+      material: maq ? null : (f.material.trim() || null),
+      quantidade: maq ? (horas || null) : (num(f.quantidade) > 0 ? num(f.quantidade) : null),
+      unidade: maq ? (horas ? 'hora' : null) : (num(f.quantidade) > 0 ? 'm3' : null),
       valor: Math.round(num(f.valor) * 100) / 100,
       prazo_pagamento: f.prazo || null,
-      observacao: f.observacao.trim() || null,
+      fornecedor_id: comMaterial ? (f.fornecedor || null) : null,
+      custo,
+      prazo_fornecedor: custo ? (f.prazoFornecedor || null) : null,
     };
     this.setState({ salvando: true });
     try {
@@ -810,15 +863,20 @@ class Component extends DCLogic {
       } else {
         dados.checklist = (CHECKLIST[f.tipo] || []).map((texto) => ({ texto, feito: false }));
         salvo = await Casa.servicos.criar(dados);
-        if (f.jaRecebido && salvo && salvo.receita) {
-          await Casa.entradas.receber(salvo.receita.id, { data: f.data });
-        }
       }
       this.setState({ salvando: false, modal: salvo ? 'detalhe' : null, detId: salvo ? salvo.id : null, editId: null, erro: '', recebValor: '', confirmandoExcluir: false });
       await this.carregar();
     } catch (e) {
       this.setState({ erro: e.message, salvando: false });
     }
+  }
+
+  async pagarFornecedor(s) {
+    try {
+      await Casa.saidas.pagar(s.despesa.id, {});
+      this.setState({ erro: '' });
+      await this.carregar();
+    } catch (e) { this.setState({ erro: e.message }); }
   }
 
   // ----------------------------------------------------- detalhe
@@ -868,7 +926,7 @@ class Component extends DCLogic {
     const qtd = s.quantidade ? numBR(s.quantidade) + (un ? ' ' + un : '') : '';
 
     let servico;
-    if (s.tipo === 'frete') {
+    if (ehFrete(s.tipo)) {
       servico = 'Frete' + (qtd ? ' de ' + qtd : '') + (s.material ? ' de ' + titulo(s.material) : '');
       if (!qtd && !s.material) servico = 'Frete – ' + s.descricao;
     } else if (s.tipo === 'maquina') {
@@ -893,7 +951,7 @@ class Component extends DCLogic {
       'Data: ' + dataLonga(s.data) + ' (' + DIA_LONGO[dataDe(s.data).getDay()] + ')'
         + (s.hora_inicio ? ' às ' + hora(s.hora_inicio) + (s.hora_fim ? ' (até ' + hora(s.hora_fim) + ')' : '') : ''),
     ];
-    if (s.local) linhas.push((s.tipo === 'frete' ? 'Endereço de Entrega: ' : 'Local: ') + s.local);
+    if (s.local) linhas.push((ehFrete(s.tipo) ? 'Endereço de Entrega: ' : 'Local: ') + s.local);
     linhas.push('Valor: ' + reais(s.valor));
     linhas.push('Pagamento: ' + pagamento);
     const deu = await Casa.pix.copiar(linhas.join('\n'));
@@ -942,7 +1000,7 @@ class Component extends DCLogic {
 
   montarAgenda(lista) {
     const st = this.state;
-    let itens = lista.filter((s) => st.filtroTipo === 'todos' || s.tipo === st.filtroTipo);
+    let itens = lista.filter((s) => st.filtroTipo === 'todos' || s.tipo === st.filtroTipo || (st.filtroTipo === 'frete' && s.tipo === 'transporte'));
     if (st.visao === 'afazer') itens = itens.filter(emAberto);
     else if (st.visao === 'concluidos') itens = itens.filter((s) => s.status === 'concluido');
     else if (st.visao === 'cancelados') itens = itens.filter((s) => s.status === 'cancelado');
@@ -996,7 +1054,7 @@ class Component extends DCLogic {
     const concl = doPer.filter((s) => s.status === 'concluido');
     const fretesSemCusto = concl.filter((s) => s.tipo === 'frete' && custoDe(s) === 0).length;
 
-    const porTipo = TIPOS.map((t) => {
+    const porTipo = TIPOS_TODOS.map((t) => {
       const ls = doPer.filter((s) => s.tipo === t.id);
       if (!ls.length) return null;
       const cb = ls.reduce((a, s) => a + num(s.valor), 0);
@@ -1096,8 +1154,16 @@ class Component extends DCLogic {
     if (s.material) linhas.push({ rotulo: 'Material', valor: s.material });
     if (s.quantidade) linhas.push({ rotulo: 'Quantidade', valor: numBR(s.quantidade) + ' ' + un });
     if (s.origem) linhas.push({ rotulo: 'Carrega em', valor: s.origem });
-    if (s.local) linhas.push({ rotulo: s.tipo === 'frete' ? 'Entrega em' : 'Local', valor: s.local });
-    if (r) linhas.push({ rotulo: 'Pagamento', valor: 'até ' + ddmm(r.vencimento || s.data) + (r.vencimento && r.vencimento < st.hoje && saldo > 0 ? ' (vencido)' : '') });
+    if (s.local) linhas.push({ rotulo: ehFrete(s.tipo) ? 'Entrega em' : 'Local', valor: s.local });
+    const dsp = s.despesa && !s.despesa.cancelado ? s.despesa : null;
+    if (s.fornecedor || dsp) {
+      linhas.push({
+        rotulo: 'Fornecedor',
+        valor: ((s.fornecedor && s.fornecedor.nome) || 'sem fornecedor')
+          + (dsp ? ' · ' + brl(dsp.valor) + (num(dsp.saldo) <= 0 ? ' (pago)' : ' a pagar até ' + ddmm(dsp.vencimento || s.data)) : ''),
+      });
+    }
+    if (r) linhas.push({ rotulo: 'Cliente paga', valor: 'até ' + ddmm(r.vencimento || s.data) + (r.vencimento && r.vencimento < st.hoje && saldo > 0 ? ' (vencido)' : '') });
     const horas = horasDe(s);
     let unitario = '';
     if (s.tipo === 'maquina' && horas) unitario = brl(num(s.valor) / horas) + ' por hora';
@@ -1136,13 +1202,16 @@ class Component extends DCLogic {
       margemCor: margem < 0 ? 'var(--color-alert)' : 'var(--money-in)',
       margemNota: num(s.valor) > 0 ? Math.round((margem / num(s.valor)) * 100) + '% do cobrado' : ' ',
       podeReceber: !!r && s.status !== 'cancelado' && saldo > 0,
+      podePagarForn: !!dsp && num(dsp.saldo) > 0,
+      pagarFornTexto: dsp ? 'Pagar ' + brl(dsp.saldo) + ' ao ' + ((s.fornecedor && s.fornecedor.nome) || 'fornecedor') : '',
+      onPagarForn: () => this.pagarFornecedor(s),
       recebValor: recebTxt,
       recebOk: num(recebTxt) > 0 && num(recebTxt) <= saldo + 0.001,
       onRecebValor: (e) => this.setState({ recebValor: e.target.value }),
       onReceber: () => this.receber(s, Math.round(num(recebTxt) * 100) / 100),
       linkCusto: 'Saídas.dc.html?servico=' + encodeURIComponent(s.id),
       semCustos: cs.length === 0,
-      semCustosTexto: s.tipo === 'frete'
+      semCustosTexto: ehFrete(s.tipo)
         ? 'Lance aqui a compra do material, o diesel e o que mais sair por causa deste frete.'
         : 'Lance aqui o diesel, o transporte da máquina, o operador e o que mais sair por causa deste serviço.',
       custos: cs.map((c) => ({
@@ -1210,8 +1279,11 @@ class Component extends DCLogic {
     const conflitoForm = s.modal === 'form' && f.tipo === 'maquina'
       ? this.conflitosDe({ id: s.editId, tipo: 'maquina', status: 'agendado', data: f.data, hora_inicio: f.horaInicio || null, hora_fim: f.horaFim || null }, lista)
       : [];
-    const q = num(f.quantidade), pu = num(f.precoUnit), v = num(f.valor);
-    const unForm = ROT_UNIDADE[f.unidade] || '';
+    const q = num(f.quantidade), v = num(f.valor), cu = num(f.custo);
+    const comMaterial = f.tipo === 'frete';
+    const ehMaq = f.tipo === 'maquina';
+    const horasForm = ehMaq ? horasDe({ hora_inicio: f.horaInicio, hora_fim: f.horaFim }) : null;
+    const nc = s.novoContato;
     const visaoAtual = VISOES.find((x) => x.chave === s.visao);
 
     return {
@@ -1250,7 +1322,7 @@ class Component extends DCLogic {
       agendaTitulo: visaoAtual ? visaoAtual.rotulo : 'Agenda',
       agendaSubtitulo: s.visao === 'afazer' ? 'Atrasados primeiro, depois dia a dia. Toque para ver e atualizar.' : 'Do mais recente para o mais antigo.',
       filtrosVisao: VISOES.map((x) => ({ rotulo: x.rotulo, ativo: s.visao === x.chave ? 'true' : 'false', onClick: () => this.setState({ visao: x.chave }) })),
-      filtrosTipo: [{ id: 'todos', rotulo: 'Frete e máquina' }, ...TIPOS.map((t) => ({ id: t.id, rotulo: t.rotulo }))]
+      filtrosTipo: [{ id: 'todos', rotulo: 'Todos os tipos' }, { id: 'frete', rotulo: 'Frete' }, { id: 'maquina', rotulo: 'Máquina' }]
         .map((x) => ({ rotulo: x.rotulo, ativo: s.filtroTipo === x.id ? 'true' : 'false', onClick: () => this.setState({ filtroTipo: x.id }) })),
       carregando: s.carregando,
       grupos,
@@ -1281,7 +1353,7 @@ class Component extends DCLogic {
       }),
 
       overlayStyle: {
-        position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(34,38,43,0.45)',
+        position: 'fixed', inset: 0, zIndex: 85, background: 'rgba(34,38,43,0.45)',
         display: 'flex', justifyContent: 'center',
         alignItems: s.isDesktop ? 'center' : 'flex-end',
         padding: s.isDesktop ? 24 : 12, boxSizing: 'border-box', overflowY: 'auto',
@@ -1294,42 +1366,64 @@ class Component extends DCLogic {
       modalForm: s.modal === 'form',
       editando: !!s.editId,
       tituloForm: s.editId ? 'Editar serviço' : 'Novo serviço',
-      subtituloForm: s.editId ? 'A receita em Receitas acompanha o que mudar aqui.' : 'Ao salvar, o valor entra em Receitas como "a receber".',
+      subtituloForm: s.editId ? 'Receita e despesa ligadas acompanham o que mudar aqui.'
+        : f.tipo === 'frete' ? 'Ao salvar, entra a receber do cliente e a pagar ao fornecedor.' : 'Ao salvar, o valor entra em Receitas como "a receber".',
       form: f,
-      tiposForm: TIPOS.map((t) => ({ rotulo: t.rotulo, ativo: f.tipo === t.id ? 'true' : 'false', onClick: () => this.trocarTipo(t.id) })),
-      clientes: s.clientes,
-      onClienteChange: (e) => this.setForm({ contato: e.target.value }),
-      novoClienteAberto: s.novoClienteAberto,
-      novoClienteNome: s.novoClienteNome,
-      onAbrirNovoCliente: () => this.setState({ novoClienteAberto: true }),
-      onNovoClienteNome: (e) => this.setState({ novoClienteNome: e.target.value }),
-      onCriarCliente: () => this.criarCliente(),
-      descricaoDica: f.tipo === 'frete' ? 'Ex.: 12 m³ de areia para a obra do centro' : f.tipo === 'maquina' ? 'Ex.: Pá carregadeira para limpeza de terreno' : 'Ex.: Nivelamento do lote',
-      onDescricaoChange: (e) => this.setForm({ descricao: e.target.value }),
-      onDataChange: (e) => this.setForm({ data: e.target.value }),
-      rotuloHoraInicio: f.tipo === 'frete' ? 'Horário de carga' : 'Começa às',
+      tiposForm: TIPOS.map((t) => ({ rotulo: s.isDesktop ? t.rotulo : t.curto, ativo: f.tipo === t.id ? 'true' : 'false', onClick: () => this.trocarTipo(t.id) })),
+      ehMaquina: ehMaq,
+      ehFreteForm: !ehMaq,
+      comMaterial,
+      rotuloMaterial: comMaterial ? 'Material' : 'Material (opcional)',
+      materiaisForm: s.materiais.map((m) => ({
+        rotulo: m.nome, ativo: f.material === m.nome ? 'true' : 'false',
+        onClick: () => this.setForm({ material: f.material === m.nome ? '' : m.nome }),
+      })),
+      materialForaDaLista: !!f.material && !s.materiais.some((m) => m.nome === f.material),
+      novoMaterialAberto: s.novoMaterialAberto,
+      novoMaterialNome: s.novoMaterialNome,
+      onAbrirNovoMaterial: () => this.setState({ novoMaterialAberto: true }),
+      onFecharNovoMaterial: () => this.setState({ novoMaterialAberto: false, novoMaterialNome: '' }),
+      onNovoMaterialNome: (e) => this.setState({ novoMaterialNome: e.target.value }),
+      onCriarMaterial: () => this.criarMaterial(),
+      onQuantidadeChange: (e) => this.setForm({ quantidade: e.target.value }),
+      onDataIso: (iso) => { if (iso) this.setForm({ data: iso }); },
+      onPrazoIso: (iso) => this.setForm({ prazo: iso || '' }),
+      onPrazoFornecedorIso: (iso) => this.setForm({ prazoFornecedor: iso || '' }),
+      rotuloHoraInicio: ehMaq ? 'Começa às' : 'Horário',
       onHoraInicioChange: (e) => this.setForm({ horaInicio: e.target.value }),
       onHoraFimChange: (e) => this.setForm({ horaFim: e.target.value }),
+      horasTexto: horasForm ? numBR(horasForm, 1) + ' h de máquina' : '',
       conflitoForm: conflitoForm.length
         ? 'A máquina já está marcada nesse dia/horário: ' + conflitoForm.map((c) => ((c.contatos && c.contatos.nome) || c.descricao) + (c.hora_inicio ? ' ' + hhmm(c.hora_inicio) + (c.hora_fim ? '–' + hhmm(c.hora_fim) : '') : ' (dia todo)')).join(', ') + '. Dá para salvar mesmo assim.'
         : '',
-      ehFrete: f.tipo === 'frete',
-      onMaterialChange: (e) => this.setForm({ material: e.target.value }),
-      onOrigemChange: (e) => this.setForm({ origem: e.target.value }),
-      rotuloLocal: f.tipo === 'frete' ? 'Entrega em (obra)' : 'Local do serviço',
-      onLocalChange: (e) => this.setForm({ local: e.target.value }),
-      qtdDica: f.tipo === 'frete' ? 'Ex.: 12' : 'Ex.: 4',
-      onQuantidadeChange: (e) => this.setForm({ quantidade: e.target.value }),
-      unidades: UNIDADES[f.tipo],
-      onUnidadeChange: (e) => this.setForm({ unidade: e.target.value }),
-      onPrecoUnitChange: (e) => this.setForm({ precoUnit: e.target.value }),
+      clientes: s.clientes,
+      fornecedores: s.fornecedores,
+      onClienteChange: (e) => this.setForm({ contato: e.target.value }),
+      onFornecedorChange: (e) => this.setForm({ fornecedor: e.target.value }),
+      novoClienteAberto: nc === 'cliente',
+      novoFornecedorAberto: nc === 'fornecedor',
+      novoContatoNome: s.novoContatoNome,
+      onAbrirNovoCliente: () => this.setState({ novoContato: 'cliente', novoContatoNome: '' }),
+      onAbrirNovoFornecedor: () => this.setState({ novoContato: 'fornecedor', novoContatoNome: '' }),
+      onFecharNovoContato: () => this.setState({ novoContato: null, novoContatoNome: '' }),
+      onNovoContatoNome: (e) => this.setState({ novoContatoNome: e.target.value }),
+      onCriarContato: () => this.criarContato(),
       onValorChange: (e) => this.setForm({ valor: e.target.value }),
-      valorDica: q > 0 && pu > 0 ? numBR(q) + ' ' + unForm + ' × ' + brl(pu) + ' = ' + brl(q * pu)
-        : q > 0 && v > 0 && unForm ? 'Dá ' + brl(v / q) + ' por ' + unForm + '.' : 'Quanto o cliente vai pagar por este serviço.',
-      onPrazoChange: (e) => this.setForm({ prazo: e.target.value }),
-      onJaRecebidoChange: (e) => this.setForm({ jaRecebido: !!e.target.checked }),
-      onObservacaoChange: (e) => this.setForm({ observacao: e.target.value }),
-      podeSalvar: !s.salvando && f.descricao.trim().length > 0 && !!f.data && v > 0,
+      onCustoChange: (e) => this.setForm({ custo: e.target.value }),
+      onLocalChange: (e) => this.setForm({ local: e.target.value }),
+      rotuloLocal: ehMaq ? 'Local do serviço (opcional)' : 'Endereço de entrega (opcional)',
+      sobraTexto: comMaterial && v > 0 && cu > 0
+        ? 'Sobra para a empresa: ' + brl(v - cu) + (q > 0 ? ' (' + brl((v - cu) / q) + ' por m³)' : '')
+        : v > 0 && q > 0 && !ehMaq ? brl(v / q) + ' por m³'
+        : v > 0 && horasForm ? brl(v / horasForm) + ' por hora' : '',
+      sobraCor: comMaterial && cu > v ? 'var(--color-alert)' : 'var(--text-secondary)',
+      avisoForm: comMaterial && cu > 0 && !f.fornecedor ? 'Escolha o fornecedor do material.'
+        : !f.contato ? 'Escolha o cliente.'
+        : comMaterial && !f.material ? 'Escolha o material.'
+        : comMaterial && !(q > 0) ? 'Informe a quantidade em m³.'
+        : !(v > 0) ? 'Informe o total a receber do cliente.' : '',
+      podeSalvar: !s.salvando && !!f.data && v > 0 && !!f.contato
+        && (!comMaterial || (!!f.material && q > 0 && (!(cu > 0) || !!f.fornecedor))),
       rotuloSalvar: s.salvando ? 'Salvando…' : s.editId ? 'Salvar alterações' : 'Agendar serviço',
       onSalvar: () => this.salvar(),
 
