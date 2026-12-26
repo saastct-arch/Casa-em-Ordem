@@ -105,9 +105,6 @@
     .sv-sec{font-size:13px;font-weight:700;color:var(--text-primary);margin-top:6px;}
     .sv-mini{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-default);font-size:14px;}
     .sv-mini:last-child{border-bottom:none;}
-    .sv-check{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px;color:var(--text-primary);cursor:pointer;}
-    .sv-check input{width:20px;height:20px;accent-color:var(--color-primary);flex:none;}
-    .sv-check[data-feito="1"] span{color:var(--text-muted);text-decoration:line-through;}
     .sv-acoes{display:flex;gap:8px;flex-wrap:wrap;}
     .sv-link{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--surface-card);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;text-decoration:none;white-space:nowrap;}
     .sv-link:hover{border-color:var(--color-primary);color:var(--color-primary);}
@@ -119,6 +116,54 @@
     .sv-barra{height:10px;border-radius:5px;background:var(--surface-sunken);overflow:hidden;}
     .sv-barra > div{height:100%;border-radius:5px;background:var(--color-primary);}
     .sv-barra > div[data-cheia="1"]{background:var(--gold-700);}
+    .sv-veu{position:fixed;inset:0;z-index:85;background:rgba(34,38,43,.45);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;overscroll-behavior:contain;}
+    .sv-painel{position:relative;width:100%;max-width:600px;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);display:flex;flex-direction:column;background:var(--surface-card);border-radius:var(--radius-card);box-shadow:0 20px 48px rgba(0,0,0,.18);overflow:hidden;}
+    .sv-painel-largo{max-width:660px;}
+    @media (max-width:899px){
+      .sv-veu{align-items:flex-end;padding:0;}
+      .sv-painel{max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);border-radius:var(--radius-card) var(--radius-card) 0 0;}
+    }
+    .sv-topo{flex:none;display:flex;align-items:flex-start;gap:12px;padding:20px 20px 14px;border-bottom:1px solid var(--border-default);}
+    .sv-topo-txt{flex:1;min-width:0;}
+    .sv-topo h2{margin:0;font-family:var(--font-display);font-size:19px;line-height:1.25;font-weight:700;color:var(--text-primary);overflow-wrap:anywhere;}
+    .sv-topo p{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--text-secondary);}
+    .sv-corpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 20px 20px;display:flex;flex-direction:column;}
+    .sv-rodape{flex:none;display:flex;flex-direction:column;gap:8px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border-default);background:var(--surface-card);}
+    .sv-rodape-acoes{flex-direction:row;flex-wrap:wrap;align-items:center;}
+    .sv-bloco{display:flex;flex-direction:column;gap:12px;padding:16px 0;border-bottom:1px solid var(--border-default);}
+    .sv-bloco:last-child{border-bottom:none;}
+    .sv-bloco-t{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;font-weight:700;color:var(--text-primary);}
+    .sv-bloco-t .sv-num{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--color-primary-soft);color:var(--emerald-800);font-size:12px;}
+    .sv-bloco-t-simples{font-size:13px;}
+    .sv-dica{font-size:12px;line-height:1.4;color:var(--text-secondary);}
+    .sv-meia{max-width:calc(50% - 6px);}
+    .sv-sobra{font-size:14px;font-weight:600;text-align:center;}
+    .sv-desc{font-size:15px;font-weight:600;color:var(--text-primary);}
+    .sv-info{margin:0;display:flex;flex-direction:column;gap:6px;font-size:14px;}
+    .sv-info > div{display:grid;grid-template-columns:110px 1fr;gap:8px;}
+    .sv-info dt{color:var(--text-secondary);}
+    .sv-info dd{margin:0;color:var(--text-primary);min-width:0;overflow-wrap:anywhere;}
+    .sv-caixa{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:var(--radius-control);background:var(--surface-sunken);}
+    .sv-caixa label{font-size:13px;font-weight:600;color:var(--text-primary);}
+    .sv-caixa-linha{display:flex;gap:8px;align-items:center;}
+    .sv-caixa-linha .sv-in{flex:1 1 auto;min-width:0;}
+    .sv-caixa-valor{flex:1;font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-size:18px;font-weight:600;color:var(--text-primary);}
+    @media (max-width:480px){.sv-caixa-linha{flex-direction:column;align-items:stretch;}.sv-caixa-linha .sv-in{flex:none;}}
+    .sv-mini-t{font-size:14px;color:var(--text-primary);overflow-wrap:anywhere;}
+    .sv-link-p{height:26px;padding:0 10px;font-size:12px;}
+    .sv-excluir{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-top:16px;}
+    .sv-link-perigo{border:none;background:none;padding:6px 0;font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--color-alert);cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
+    .sv-in[type=number]{-moz-appearance:textfield;}
+    .sv-in[type=number]::-webkit-inner-spin-button,.sv-in[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+    .sv-hora-in{display:none;font-family:var(--font-numeric);font-feature-settings:var(--num-features);font-size:12px;font-weight:600;color:var(--text-secondary);}
+    @media (max-width:599px){
+      .sv-hora{display:none;}
+      .sv-hora-in{display:inline;}
+      .sv-nome{flex-basis:100%;}
+      .sv-chips-rola{flex-wrap:nowrap;overflow-x:auto;margin:0 -4px;padding:0 4px 2px;scrollbar-width:none;}
+      .sv-chips-rola::-webkit-scrollbar{display:none;}
+      .sv-chips-rola .sv-chip{flex:none;}
+    }
   </style>
 </helmet>
 
@@ -151,7 +196,7 @@
       <div class="sv-kpis">
         <x-import component-from-global-scope="CasaUI.Indicador" rotulo="A fazer" icone="calendar" valor="{{ kpiAFazer }}" detalhe="{{ kpiAFazerDet }}" hint-size="100%,110px"></x-import>
         <x-import component-from-global-scope="CasaUI.Indicador" rotulo="Hoje" icone="circle-check" valor="{{ kpiHoje }}" detalhe="{{ kpiHojeDet }}" hint-size="100%,110px"></x-import>
-        <x-import component-from-global-scope="CasaUI.Indicador" rotulo="A receber dos serviços" icone="arrow-down-left" valor="{{ kpiReceber }}" cor="{{ kpiReceberCor }}" detalhe="{{ kpiReceberDet }}" hint-size="100%,110px"></x-import>
+        <x-import component-from-global-scope="CasaUI.Indicador" rotulo="A receber" icone="arrow-down-left" valor="{{ kpiReceber }}" cor="{{ kpiReceberCor }}" detalhe="{{ kpiReceberDet }}" hint-size="100%,110px"></x-import>
         <x-import component-from-global-scope="CasaUI.Indicador" rotulo="{{ kpiMargemRot }}" icone="trending-up" valor="{{ kpiMargem }}" cor="{{ kpiMargemCor }}" detalhe="{{ kpiMargemDet }}" hint-size="100%,110px"></x-import>
       </div>
 
@@ -168,12 +213,12 @@
       <!-- ===================== AGENDA ===================== -->
       <sc-if value="{{ abaAgendaOn }}" hint-placeholder-val="{{ true }}">
         <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="{{ agendaTitulo }}" subtitle="{{ agendaSubtitulo }}" hint-size="100%,480px" style="gap:12px;">
-          <div class="sv-chips" role="group" aria-label="Situação">
+          <div class="sv-chips sv-chips-rola" role="group" aria-label="Situação">
             <sc-for list="{{ filtrosVisao }}" as="f" hint-placeholder-count="4">
               <button type="button" class="sv-chip" aria-pressed="{{ f.ativo }}" onClick="{{ f.onClick }}">{{ f.rotulo }}</button>
             </sc-for>
           </div>
-          <div class="sv-chips" role="group" aria-label="Tipo de serviço">
+          <div class="sv-chips sv-chips-rola" role="group" aria-label="Tipo de serviço">
             <sc-for list="{{ filtrosTipo }}" as="f" hint-placeholder-count="3">
               <button type="button" class="sv-chip" aria-pressed="{{ f.ativo }}" onClick="{{ f.onClick }}">{{ f.rotulo }}</button>
             </sc-for>
@@ -194,6 +239,7 @@
                     <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
                       <div style="display:flex;align-items:center;gap:4px 8px;min-width:0;flex-wrap:wrap;">
                         <span class="sv-tipo" data-t="{{ s.tipo }}">{{ s.tipoRotulo }}</span>
+                        <span class="sv-hora-in">{{ s.horaLinha }}</span>
                         <span class="sv-nome">{{ s.cliente }}</span>
                       </div>
                       <span class="sv-sub" style="white-space:normal;">{{ s.descricao }}</span>
@@ -298,22 +344,24 @@
 
       <!-- ===================== FORMULÁRIO ===================== -->
       <sc-if value="{{ modalForm }}" hint-placeholder-val="{{ false }}">
-        <div style="{{ overlayStyle }}" onClick="{{ onFecharModal }}">
-          <div style="{{ modalStyle }}" onClick="{{ onModalClick }}">
-            <div style="position:absolute;top:14px;right:14px;z-index:1;">
-              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="x" label="Fechar" size="36" bordered="{{ true }}" on-click="{{ onFecharModal }}" hint-size="36px,36px"></x-import>
+        <div class="sv-veu" onClick="{{ onFecharModal }}">
+          <div class="sv-painel" role="dialog" aria-modal="true" aria-labelledby="sv-form-titulo" onClick="{{ onModalClick }}">
+            <div class="sv-topo">
+              <div class="sv-topo-txt">
+                <h2 id="sv-form-titulo">{{ tituloForm }}</h2>
+                <p>{{ subtituloForm }}</p>
+              </div>
+              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="x" label="Fechar" size="40" bordered="{{ true }}" on-click="{{ onFecharModal }}" hint-size="40px,40px"></x-import>
             </div>
-            <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="{{ tituloForm }}" subtitle="{{ subtituloForm }}" hint-size="100%,600px" style="gap:16px;">
-              <div class="sv-campo">
-                <label>Tipo de serviço</label>
+            <div class="sv-corpo">
+              <section class="sv-bloco">
+                <h3 class="sv-bloco-t"><span class="sv-num">1</span><span>Serviço</span></h3>
                 <div class="sv-seg" role="group" aria-label="Tipo de serviço">
                   <sc-for list="{{ tiposForm }}" as="t" hint-placeholder-count="3">
                     <button type="button" aria-pressed="{{ t.ativo }}" onClick="{{ t.onClick }}">{{ t.rotulo }}</button>
                   </sc-for>
                 </div>
-              </div>
-
-              <sc-if value="{{ ehFreteForm }}" hint-placeholder-val="{{ true }}">
+                <sc-if value="{{ ehFreteForm }}" hint-placeholder-val="{{ true }}">
                 <div class="sv-campo">
                   <label>{{ rotuloMaterial }}</label>
                   <div class="sv-chips" role="group" aria-label="Material">
@@ -335,75 +383,86 @@
                     </div>
                   </sc-if>
                 </div>
-                <div class="sv-campo" style="max-width:220px;">
+                <div class="sv-campo sv-meia">
                   <label for="sv-qtd">Quantidade (m³)</label>
                   <input id="sv-qtd" class="sv-in" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Ex.: 12" value="{{ form.quantidade }}" onChange="{{ onQuantidadeChange }}"></input>
                 </div>
               </sc-if>
 
-              <div class="sv-grade3">
-                <div class="sv-campo">
-                  <label for="sv-data">Data do serviço</label>
-                  <x-import component-from-global-scope="CasaUI.CampoData" id="sv-data" valor="{{ form.data }}" ao-mudar="{{ onDataIso }}" hint-size="100%,48px"></x-import>
-                </div>
-                <div class="sv-campo">
-                  <label for="sv-hi">{{ rotuloHoraInicio }}</label>
-                  <input id="sv-hi" class="sv-in" type="time" value="{{ form.horaInicio }}" onChange="{{ onHoraInicioChange }}"></input>
-                </div>
-                <sc-if value="{{ ehMaquina }}" hint-placeholder-val="{{ false }}">
+              </section>
+
+              <section class="sv-bloco">
+                <h3 class="sv-bloco-t"><span class="sv-num">2</span><span>Quando</span></h3>
+                <div class="{{ classeQuando }}">
                   <div class="sv-campo">
-                    <label for="sv-hf">Até</label>
-                    <input id="sv-hf" class="sv-in" type="time" value="{{ form.horaFim }}" onChange="{{ onHoraFimChange }}"></input>
+                    <label for="sv-data">Data do serviço</label>
+                    <x-import component-from-global-scope="CasaUI.CampoData" id="sv-data" valor="{{ form.data }}" ao-mudar="{{ onDataIso }}" hint-size="100%,48px"></x-import>
+                  </div>
+                  <div class="sv-campo">
+                    <label for="sv-hi">{{ rotuloHoraInicio }}</label>
+                    <x-import component-from-global-scope="CasaUI.CampoHora" id="sv-hi" valor="{{ form.horaInicio }}" ao-mudar="{{ onHoraInicioIso }}" hint-size="100%,48px"></x-import>
+                  </div>
+                  <sc-if value="{{ ehMaquina }}" hint-placeholder-val="{{ false }}">
+                    <div class="sv-campo">
+                      <label for="sv-hf">Até</label>
+                      <x-import component-from-global-scope="CasaUI.CampoHora" id="sv-hf" valor="{{ form.horaFim }}" ao-mudar="{{ onHoraFimIso }}" hint-size="100%,48px"></x-import>
+                    </div>
+                  </sc-if>
+                </div>
+                <sc-if value="{{ horasTexto }}" hint-placeholder-val="{{ false }}">
+                  <span class="sv-dica">{{ horasTexto }}</span>
+                </sc-if>
+                <sc-if value="{{ conflitoForm }}" hint-placeholder-val="{{ false }}">
+                  <div class="sv-aviso" style="background:var(--color-alert-soft);color:var(--color-alert);">
+                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Icon" name="triangle-alert" size="17" hint-size="17px,17px"></x-import>
+                    <span>{{ conflitoForm }}</span>
                   </div>
                 </sc-if>
-              </div>
-              <sc-if value="{{ horasTexto }}" hint-placeholder-val="{{ false }}">
-                <span style="font-size:12px;color:var(--text-secondary);margin-top:-8px;">{{ horasTexto }}</span>
-              </sc-if>
-              <sc-if value="{{ conflitoForm }}" hint-placeholder-val="{{ false }}">
-                <div class="sv-aviso" style="background:var(--color-alert-soft);color:var(--color-alert);">
-                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Icon" name="triangle-alert" size="17" hint-size="17px,17px"></x-import>
-                  <span>{{ conflitoForm }}</span>
-                </div>
-              </sc-if>
+              </section>
 
-              <div class="sv-campo">
-                <label for="sv-cliente">Cliente</label>
-                <sc-if value="{{ !novoClienteAberto }}" hint-placeholder-val="{{ true }}">
-                  <div style="display:flex;gap:8px;">
-                    <select id="sv-cliente" class="ceo-select sv-in" value="{{ form.contato }}" onChange="{{ onClienteChange }}" style="flex:1;">
-                      <option value="">Escolha o cliente</option>
-                      <sc-for list="{{ clientes }}" as="c" hint-placeholder-count="3">
-                        <option value="{{ c.id }}">{{ c.nome }}</option>
-                      </sc-for>
-                    </select>
-                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="md" on-click="{{ onAbrirNovoCliente }}" hint-size="auto,48px">Novo</x-import>
-                  </div>
-                </sc-if>
-                <sc-if value="{{ novoClienteAberto }}" hint-placeholder-val="{{ false }}">
-                  <div style="display:flex;gap:8px;">
-                    <input class="sv-in" type="text" maxlength="120" placeholder="Nome do cliente, ex.: Século Engenharia" value="{{ novoContatoNome }}" onChange="{{ onNovoContatoNome }}" style="flex:1;"></input>
-                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="md" disabled="{{ !novoContatoNome }}" on-click="{{ onCriarContato }}" hint-size="auto,48px">Adicionar</x-import>
-                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="x" label="Desistir" size="48" bordered="{{ true }}" on-click="{{ onFecharNovoContato }}" hint-size="48px,48px"></x-import>
-                  </div>
-                </sc-if>
-              </div>
+              <section class="sv-bloco">
+                <h3 class="sv-bloco-t"><span class="sv-num">3</span><span>Cliente</span></h3>
+                <div class="sv-campo">
+                  <label for="sv-cliente">Quem é o cliente</label>
+                  <sc-if value="{{ !novoClienteAberto }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;gap:8px;">
+                      <select id="sv-cliente" class="ceo-select sv-in" value="{{ form.contato }}" onChange="{{ onClienteChange }}" style="flex:1;">
+                        <option value="">Escolha o cliente</option>
+                        <sc-for list="{{ clientes }}" as="c" hint-placeholder-count="3">
+                          <option value="{{ c.id }}">{{ c.nome }}</option>
+                        </sc-for>
+                      </select>
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="md" on-click="{{ onAbrirNovoCliente }}" hint-size="auto,48px">Novo</x-import>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ novoClienteAberto }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;gap:8px;">
+                      <input class="sv-in" type="text" maxlength="120" placeholder="Nome do cliente, ex.: Século Engenharia" value="{{ novoContatoNome }}" onChange="{{ onNovoContatoNome }}" style="flex:1;"></input>
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="md" disabled="{{ !novoContatoNome }}" on-click="{{ onCriarContato }}" hint-size="auto,48px">Adicionar</x-import>
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="x" label="Desistir" size="48" bordered="{{ true }}" on-click="{{ onFecharNovoContato }}" hint-size="48px,48px"></x-import>
+                    </div>
+                  </sc-if>
+                </div>
 
-              <div class="sv-grade2">
-                <div class="sv-campo">
-                  <label for="sv-valor">Total a receber do cliente (R$)</label>
-                  <input id="sv-valor" class="sv-in" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" value="{{ form.valor }}" onChange="{{ onValorChange }}"></input>
+
+                <div class="sv-grade2">
+                  <div class="sv-campo">
+                    <label for="sv-valor">Valor a receber (R$)</label>
+                    <input id="sv-valor" class="sv-in" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" value="{{ form.valor }}" onChange="{{ onValorChange }}"></input>
+                  </div>
+                  <div class="sv-campo">
+                    <label for="sv-prazo">Recebe em</label>
+                    <x-import component-from-global-scope="CasaUI.CampoData" id="sv-prazo" valor="{{ form.prazo }}" ao-mudar="{{ onPrazoIso }}" hint-size="100%,48px"></x-import>
+                  </div>
                 </div>
-                <div class="sv-campo">
-                  <label for="sv-prazo">Cliente paga em</label>
-                  <x-import component-from-global-scope="CasaUI.CampoData" id="sv-prazo" valor="{{ form.prazo }}" ao-mudar="{{ onPrazoIso }}" hint-size="100%,48px"></x-import>
-                  <small>Em branco: no dia do serviço.</small>
-                </div>
-              </div>
+                <span class="sv-dica">Data em branco: recebe no dia do serviço.</span>
+              </section>
 
               <sc-if value="{{ comMaterial }}" hint-placeholder-val="{{ true }}">
+                <section class="sv-bloco">
+                  <h3 class="sv-bloco-t"><span class="sv-num">4</span><span>Fornecedor do material</span></h3>
                 <div class="sv-campo">
-                  <label for="sv-fornecedor">Fornecedor do material</label>
+                  <label for="sv-fornecedor">De quem vai comprar</label>
                   <sc-if value="{{ !novoFornecedorAberto }}" hint-placeholder-val="{{ true }}">
                     <div style="display:flex;gap:8px;">
                       <select id="sv-fornecedor" class="ceo-select sv-in" value="{{ form.fornecedor }}" onChange="{{ onFornecedorChange }}" style="flex:1;">
@@ -423,145 +482,161 @@
                     </div>
                   </sc-if>
                 </div>
-                <div class="sv-grade2">
-                  <div class="sv-campo">
-                    <label for="sv-custo">Total a pagar ao fornecedor (R$)</label>
-                    <input id="sv-custo" class="sv-in" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" value="{{ form.custo }}" onChange="{{ onCustoChange }}"></input>
+                  <div class="sv-grade2">
+                    <div class="sv-campo">
+                      <label for="sv-custo">Valor a pagar (R$)</label>
+                      <input id="sv-custo" class="sv-in" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" value="{{ form.custo }}" onChange="{{ onCustoChange }}"></input>
+                    </div>
+                    <div class="sv-campo">
+                      <label for="sv-prazof">Paga em</label>
+                      <x-import component-from-global-scope="CasaUI.CampoData" id="sv-prazof" valor="{{ form.prazoFornecedor }}" ao-mudar="{{ onPrazoFornecedorIso }}" hint-size="100%,48px"></x-import>
+                    </div>
                   </div>
-                  <div class="sv-campo">
-                    <label for="sv-prazof">Pago ao fornecedor em</label>
-                    <x-import component-from-global-scope="CasaUI.CampoData" id="sv-prazof" valor="{{ form.prazoFornecedor }}" ao-mudar="{{ onPrazoFornecedorIso }}" hint-size="100%,48px"></x-import>
-                    <small>Em branco: no dia do serviço.</small>
-                  </div>
+                  <span class="sv-dica">Data em branco: paga no dia do serviço.</span>
+                </section>
+              </sc-if>
+
+              <section class="sv-bloco">
+                <h3 class="sv-bloco-t"><span class="sv-num">{{ numeroLocal }}</span><span>{{ tituloLocal }}</span></h3>
+                <div class="sv-campo">
+                  <label for="sv-local">{{ rotuloLocal }}</label>
+                  <input id="sv-local" class="sv-in" type="text" maxlength="200" placeholder="Rua, número, bairro" value="{{ form.local }}" onChange="{{ onLocalChange }}"></input>
                 </div>
-              </sc-if>
-
+              </section>
+            </div>
+            <div class="sv-rodape">
               <sc-if value="{{ sobraTexto }}" hint-placeholder-val="{{ false }}">
-                <span style="font-size:14px;font-weight:600;color:{{ sobraCor }};">{{ sobraTexto }}</span>
+                <div class="sv-sobra" style="color:{{ sobraCor }};">{{ sobraTexto }}</div>
               </sc-if>
-
-              <div class="sv-campo">
-                <label for="sv-local">{{ rotuloLocal }}</label>
-                <input id="sv-local" class="sv-in" type="text" maxlength="200" placeholder="Rua, número, bairro" value="{{ form.local }}" onChange="{{ onLocalChange }}"></input>
-              </div>
-
               <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="lg" full-width="{{ true }}" disabled="{{ !podeSalvar }}" on-click="{{ onSalvar }}" hint-size="100%,52px">{{ rotuloSalvar }}</x-import>
               <sc-if value="{{ avisoForm }}" hint-placeholder-val="{{ false }}">
-                <span style="font-size:12px;color:var(--text-secondary);text-align:center;margin-top:-8px;">{{ avisoForm }}</span>
+                <span class="sv-dica" style="text-align:center;">{{ avisoForm }}</span>
               </sc-if>
-            </x-import>
+            </div>
           </div>
         </div>
       </sc-if>
 
       <!-- ===================== DETALHE ===================== -->
       <sc-if value="{{ modalDetalhe }}" hint-placeholder-val="{{ false }}">
-        <div style="{{ overlayStyle }}" onClick="{{ onFecharModal }}">
-          <div style="{{ modalStyleLargo }}" onClick="{{ onModalClick }}">
-            <div style="position:absolute;top:14px;right:14px;z-index:1;display:flex;gap:6px;">
-              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="pencil" label="Editar" size="36" bordered="{{ true }}" on-click="{{ onEditarDetalhe }}" hint-size="36px,36px"></x-import>
-              <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="x" label="Fechar" size="36" bordered="{{ true }}" on-click="{{ onFecharModal }}" hint-size="36px,36px"></x-import>
-            </div>
-            <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Card" title="{{ det.titulo }}" subtitle="{{ det.subtitulo }}" hint-size="100%,640px" style="gap:12px;">
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span class="sv-tipo" data-t="{{ det.tipo }}">{{ det.tipoRotulo }}</span>
-                <x-import component-from-global-scope="CasaUI.Selo" status="{{ det.selo }}" hint-size="auto,24px"></x-import>
-                <span style="font-size:14px;color:var(--text-primary);">{{ det.descricao }}</span>
-              </div>
-              <div style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--text-primary);">
-                <sc-for list="{{ det.linhas }}" as="l" hint-placeholder-count="3">
-                  <div style="display:flex;gap:8px;"><span style="color:var(--text-secondary);min-width:96px;">{{ l.rotulo }}</span><span style="flex:1;min-width:0;">{{ l.valor }}</span></div>
-                </sc-for>
-              </div>
-              <div class="sv-acoes">
-                <sc-if value="{{ det.temMapa }}" hint-placeholder-val="{{ true }}">
-                  <a class="sv-link" href="{{ det.mapa }}" target="_blank" rel="noopener">Abrir no mapa</a>
-                </sc-if>
-                <button type="button" class="sv-link" onClick="{{ det.onCopiar }}">{{ det.rotuloCopiar }}</button>
-              </div>
-
-              <div class="sv-acoes">
-                <sc-for list="{{ det.acoesStatus }}" as="a" hint-placeholder-count="2">
-                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="{{ a.variante }}" size="sm" on-click="{{ a.onClick }}" hint-size="auto,36px">{{ a.rotulo }}</x-import>
-                </sc-for>
-              </div>
-
-              <div class="sv-stats">
-                <div class="sv-stat"><span class="sv-stat-r">Cobrado</span><span class="sv-stat-v">{{ det.valorFmt }}</span><span class="sv-stat-n">{{ det.unitario }}</span></div>
-                <div class="sv-stat"><span class="sv-stat-r">Recebido</span><span class="sv-stat-v" style="color:{{ det.recebCor }};">{{ det.recebidoFmt }}</span><span class="sv-stat-n">{{ det.recebNota }}</span></div>
-                <div class="sv-stat"><span class="sv-stat-r">Custos ligados</span><span class="sv-stat-v">{{ det.custosFmt }}</span><span class="sv-stat-n">{{ det.custosNota }}</span></div>
-                <div class="sv-stat"><span class="sv-stat-r">Margem</span><span class="sv-stat-v" style="color:{{ det.margemCor }};">{{ det.margemFmt }}</span><span class="sv-stat-n">{{ det.margemNota }}</span></div>
-              </div>
-
-              <sc-if value="{{ det.podeReceber }}" hint-placeholder-val="{{ false }}">
-                <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;padding:12px;border-radius:var(--radius-control);background:var(--surface-sunken);">
-                  <div class="sv-campo" style="flex:1;min-width:140px;">
-                    <label for="sv-receb">Receber do cliente</label>
-                    <input id="sv-receb" class="sv-in" type="number" inputmode="decimal" min="0" step="0.01" value="{{ det.recebValor }}" onChange="{{ det.onRecebValor }}"></input>
-                  </div>
-                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="md" disabled="{{ !det.recebOk }}" on-click="{{ det.onReceber }}" hint-size="auto,48px">Registrar recebimento</x-import>
+        <div class="sv-veu" onClick="{{ onFecharModal }}">
+          <div class="sv-painel sv-painel-largo" role="dialog" aria-modal="true" aria-labelledby="sv-det-titulo" onClick="{{ onModalClick }}">
+            <div class="sv-topo">
+              <div class="sv-topo-txt">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+                  <span class="sv-tipo" data-t="{{ det.tipo }}">{{ det.tipoRotulo }}</span>
+                  <x-import component-from-global-scope="CasaUI.Selo" status="{{ det.selo }}" hint-size="auto,24px"></x-import>
                 </div>
-              </sc-if>
-
-              <sc-if value="{{ det.podePagarForn }}" hint-placeholder-val="{{ false }}">
-                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="md" icon="circle-check" on-click="{{ det.onPagarForn }}" hint-size="auto,44px">{{ det.pagarFornTexto }}</x-import>
-              </sc-if>
-
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                <span class="sv-sec">Custos deste serviço</span>
-                <a class="sv-link" href="{{ det.linkCusto }}">+ Lançar custo</a>
+                <h2 id="sv-det-titulo">{{ det.titulo }}</h2>
+                <p>{{ det.subtitulo }}</p>
               </div>
-              <sc-if value="{{ det.semCustos }}" hint-placeholder-val="{{ false }}">
-                <span style="font-size:13px;color:var(--text-secondary);">{{ det.semCustosTexto }}</span>
-              </sc-if>
-              <div style="display:flex;flex-direction:column;">
-                <sc-for list="{{ det.custos }}" as="c" hint-placeholder-count="2">
-                  <div class="sv-mini">
-                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
-                      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-primary);">{{ c.descricao }}</span>
-                      <span class="sv-sub">{{ c.meta }}</span>
+              <div style="display:flex;gap:6px;flex:none;">
+                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="pencil" label="Editar serviço" size="40" bordered="{{ true }}" on-click="{{ onEditarDetalhe }}" hint-size="40px,40px"></x-import>
+                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.IconButton" icon="x" label="Fechar" size="40" bordered="{{ true }}" on-click="{{ onFecharModal }}" hint-size="40px,40px"></x-import>
+              </div>
+            </div>
+            <div class="sv-corpo">
+              <section class="sv-bloco">
+                <span class="sv-desc">{{ det.descricao }}</span>
+                <dl class="sv-info">
+                  <sc-for list="{{ det.linhas }}" as="l" hint-placeholder-count="3">
+                    <div><dt>{{ l.rotulo }}</dt><dd>{{ l.valor }}</dd></div>
+                  </sc-for>
+                </dl>
+                <div class="sv-acoes">
+                  <button type="button" class="sv-link" onClick="{{ det.onCopiar }}">{{ det.rotuloCopiar }}</button>
+                  <sc-if value="{{ det.temMapa }}" hint-placeholder-val="{{ true }}">
+                    <a class="sv-link" href="{{ det.mapa }}" target="_blank" rel="noopener">Abrir no mapa</a>
+                  </sc-if>
+                </div>
+              </section>
+
+              <section class="sv-bloco">
+                <h3 class="sv-bloco-t sv-bloco-t-simples">Dinheiro do serviço</h3>
+                <div class="sv-stats">
+                  <div class="sv-stat"><span class="sv-stat-r">Cobrado do cliente</span><span class="sv-stat-v">{{ det.valorFmt }}</span><span class="sv-stat-n">{{ det.unitario }}</span></div>
+                  <div class="sv-stat"><span class="sv-stat-r">Já recebido</span><span class="sv-stat-v" style="color:{{ det.recebCor }};">{{ det.recebidoFmt }}</span><span class="sv-stat-n">{{ det.recebNota }}</span></div>
+                  <div class="sv-stat"><span class="sv-stat-r">Custos</span><span class="sv-stat-v">{{ det.custosFmt }}</span><span class="sv-stat-n">{{ det.custosNota }}</span></div>
+                  <div class="sv-stat"><span class="sv-stat-r">Sobra</span><span class="sv-stat-v" style="color:{{ det.margemCor }};">{{ det.margemFmt }}</span><span class="sv-stat-n">{{ det.margemNota }}</span></div>
+                </div>
+
+                <sc-if value="{{ det.podeReceber }}" hint-placeholder-val="{{ false }}">
+                  <div class="sv-caixa">
+                    <label for="sv-receb">O cliente pagou? Quanto</label>
+                    <div class="sv-caixa-linha">
+                      <input id="sv-receb" class="sv-in" type="number" inputmode="decimal" min="0" step="0.01" value="{{ det.recebValor }}" onChange="{{ det.onRecebValor }}"></input>
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="md" disabled="{{ !det.recebOk }}" on-click="{{ det.onReceber }}" hint-size="auto,48px">Registrar recebimento</x-import>
                     </div>
-                    <sc-if value="{{ c.temNota }}" hint-placeholder-val="{{ false }}">
-                      <button type="button" class="sv-link" style="height:28px;padding:0 10px;font-size:12px;" onClick="{{ c.onNota }}">Notinha</button>
-                    </sc-if>
-                    <x-import component-from-global-scope="CasaUI.Selo" status="{{ c.status }}" hint-size="auto,24px"></x-import>
-                    <span class="sv-valor">{{ c.valorFmt }}</span>
                   </div>
-                </sc-for>
-              </div>
+                </sc-if>
 
-              <span class="sv-sec">Checklist para o serviço sair bem feito</span>
-              <div style="display:flex;flex-direction:column;">
-                <sc-for list="{{ det.checklist }}" as="k" hint-placeholder-count="4">
-                  <label class="sv-check" data-feito="{{ k.feito }}">
-                    <input type="checkbox" checked="{{ k.marcado }}" onChange="{{ k.onMarcar }}"></input>
-                    <span style="flex:1;">{{ k.texto }}</span>
-                  </label>
-                </sc-for>
-              </div>
-              <div style="display:flex;gap:8px;">
-                <input class="sv-in" type="text" maxlength="120" placeholder="Adicionar item ao checklist" value="{{ det.novoItem }}" onChange="{{ det.onNovoItem }}" style="flex:1;"></input>
-                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="soft" size="md" disabled="{{ !det.novoItem }}" on-click="{{ det.onAdicionarItem }}" hint-size="auto,48px">Adicionar</x-import>
-              </div>
+                <sc-if value="{{ det.podePagarForn }}" hint-placeholder-val="{{ false }}">
+                  <div class="sv-caixa">
+                    <label>{{ det.pagarFornRotulo }}</label>
+                    <div class="sv-caixa-linha">
+                      <span class="sv-caixa-valor">{{ det.pagarFornValor }}</span>
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="primary" size="md" on-click="{{ det.onPagarForn }}" hint-size="auto,48px">Registrar pagamento</x-import>
+                    </div>
+                  </div>
+                </sc-if>
+              </section>
+
+              <section class="sv-bloco">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <h3 class="sv-bloco-t sv-bloco-t-simples">Custos deste serviço</h3>
+                  <a class="sv-link" href="{{ det.linkCusto }}">+ Lançar custo</a>
+                </div>
+                <sc-if value="{{ det.semCustos }}" hint-placeholder-val="{{ false }}">
+                  <span class="sv-dica">{{ det.semCustosTexto }}</span>
+                </sc-if>
+                <div style="display:flex;flex-direction:column;">
+                  <sc-for list="{{ det.custos }}" as="c" hint-placeholder-count="2">
+                    <div class="sv-mini">
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;">
+                        <span class="sv-mini-t">{{ c.descricao }}</span>
+                        <span class="sv-sub">{{ c.meta }}</span>
+                      </div>
+                      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;">
+                        <span class="sv-valor">{{ c.valorFmt }}</span>
+                        <div style="display:flex;gap:6px;align-items:center;">
+                          <sc-if value="{{ c.temNota }}" hint-placeholder-val="{{ false }}">
+                            <button type="button" class="sv-link sv-link-p" onClick="{{ c.onNota }}">Notinha</button>
+                          </sc-if>
+                          <x-import component-from-global-scope="CasaUI.Selo" status="{{ c.status }}" hint-size="auto,24px"></x-import>
+                        </div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </section>
 
               <sc-if value="{{ det.observacao }}" hint-placeholder-val="{{ false }}">
-                <span class="sv-sec">Observações</span>
-                <span style="font-size:14px;color:var(--text-primary);white-space:pre-wrap;">{{ det.observacao }}</span>
+                <section class="sv-bloco">
+                  <h3 class="sv-bloco-t sv-bloco-t-simples">Observações</h3>
+                  <span style="font-size:14px;color:var(--text-primary);white-space:pre-wrap;">{{ det.observacao }}</span>
+                </section>
               </sc-if>
 
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--border-default);padding-top:12px;">
+              <div class="sv-excluir">
                 <sc-if value="{{ !det.confirmandoExcluir }}" hint-placeholder-val="{{ true }}">
-                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ det.onPedirExcluir }}" hint-size="auto,36px">Excluir serviço</x-import>
+                  <button type="button" class="sv-link-perigo" onClick="{{ det.onPedirExcluir }}">Excluir este serviço</button>
                 </sc-if>
                 <sc-if value="{{ det.confirmandoExcluir }}" hint-placeholder-val="{{ false }}">
-                  <span style="font-size:13px;color:var(--text-secondary);flex:1;min-width:180px;">{{ det.msgExcluir }}</span>
-                  <sc-if value="{{ det.podeExcluir }}" hint-placeholder-val="{{ true }}">
-                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="danger" size="sm" on-click="{{ det.onExcluir }}" hint-size="auto,32px">Excluir</x-import>
-                  </sc-if>
-                  <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="sm" on-click="{{ det.onCancelarExcluir }}" hint-size="auto,32px">Voltar</x-import>
+                  <span style="font-size:13px;color:var(--text-primary);line-height:1.4;">{{ det.msgExcluir }}</span>
+                  <div class="sv-acoes">
+                    <sc-if value="{{ det.podeExcluir }}" hint-placeholder-val="{{ true }}">
+                      <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="danger" size="md" on-click="{{ det.onExcluir }}" hint-size="auto,44px">Sim, excluir</x-import>
+                    </sc-if>
+                    <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="ghost" size="md" on-click="{{ det.onCancelarExcluir }}" hint-size="auto,44px">{{ det.rotuloVoltarExcluir }}</x-import>
+                  </div>
                 </sc-if>
               </div>
-            </x-import>
+            </div>
+            <div class="sv-rodape sv-rodape-acoes">
+              <sc-for list="{{ det.acoesStatus }}" as="a" hint-placeholder-count="2">
+                <x-import component-from-global-scope="CasaEmOrdemDesignSystem_c16053.Button" variant="{{ a.variante }}" size="md" full-width="{{ a.cheio }}" on-click="{{ a.onClick }}" hint-size="auto,48px" style="{{ a.estilo }}">{{ a.rotulo }}</x-import>
+              </sc-for>
+            </div>
           </div>
         </div>
       </sc-if>
@@ -606,32 +681,6 @@ const TIPOS = [
 const TIPOS_TODOS = [...TIPOS, { id: 'outro', rotulo: 'Outro', curto: 'Outro' }];
 const ehFrete = (t) => t === 'frete' || t === 'transporte';
 const ROT_UNIDADE = { m3: 'm³', viagem: 'viagem', tonelada: 't', hora: 'h', diaria: 'diária' };
-const CHECKLIST = {
-  frete: [
-    'Confirmar material e quantidade com o fornecedor',
-    'Confirmar endereço e acesso do caminhão na obra',
-    'Combinar horário de carga e de entrega',
-    'Caminhão abastecido e revisado',
-    'Guardar a notinha do material (lançar o custo)',
-    'Combinar forma de pagamento com o cliente',
-  ],
-  maquina: [
-    'Confirmar área, serviço e horário com o cliente',
-    'Conferir diesel, óleo e graxa da pá carregadeira',
-    'Combinar o transporte da máquina até a obra',
-    'Operador escalado',
-    'Anotar o horímetro no início e no fim',
-    'Combinar forma de pagamento com o cliente',
-  ],
-  transporte: [
-    'Confirmar com o cliente onde o material será carregado',
-    'Confirmar endereço e acesso do caminhão na obra',
-    'Combinar horário de carga e de entrega',
-    'Caminhão abastecido e revisado',
-    'Combinar forma de pagamento com o cliente',
-  ],
-  outro: ['Confirmar os detalhes com o cliente', 'Combinar forma de pagamento'],
-};
 // Semana de trabalho para medir ocupação da máquina.
 const HORAS_SEMANA = 44;
 const PERIODOS = [
@@ -704,8 +753,8 @@ class Component extends DCLogic {
       editId: null,
       detId: null,
       recebValor: '',
-      novoItem: '',
       confirmandoExcluir: false,
+      confirmandoCancelar: false,
       salvando: false,
       copiado: false,
       abrirId: p.id,
@@ -723,7 +772,28 @@ class Component extends DCLogic {
       window.CasaNav.acaoPrincipal({ rotulo: 'Novo serviço', aoTocar: () => this.novo() });
     }
   }
+  /* Janela aberta: o fundo não rola junto (no celular, arrastar dentro da
+     janela movia a agenda por trás). Esc fecha. */
+  componentDidUpdate() {
+    // o runtime não repassa o estado anterior: guarda o último visto
+    if (this.modalVisto === this.state.modal) return;
+    this.modalVisto = this.state.modal;
+    document.body.style.overflow = this.state.modal ? 'hidden' : '';
+    if (this.state.modal && !this.onTecla) {
+      this.onTecla = (e) => { if (e.key === 'Escape') this.fecharModal(); };
+      document.addEventListener('keydown', this.onTecla);
+    } else if (!this.state.modal && this.onTecla) {
+      document.removeEventListener('keydown', this.onTecla);
+      this.onTecla = null;
+    }
+  }
+  fecharModal() {
+    this.setState({ modal: null, detId: null, editId: null, confirmandoExcluir: false, confirmandoCancelar: false });
+  }
+
   componentWillUnmount() {
+    document.body.style.overflow = '';
+    if (this.onTecla) document.removeEventListener('keydown', this.onTecla);
     window.removeEventListener('resize', this.onResize);
     this.pararEscuta && this.pararEscuta();
     clearTimeout(this.timerCopia);
@@ -861,7 +931,6 @@ class Component extends DCLogic {
       if (this.state.editId) {
         salvo = await Casa.servicos.atualizar(this.state.editId, dados);
       } else {
-        dados.checklist = (CHECKLIST[f.tipo] || []).map((texto) => ({ texto, feito: false }));
         salvo = await Casa.servicos.criar(dados);
       }
       this.setState({ salvando: false, modal: salvo ? 'detalhe' : null, detId: salvo ? salvo.id : null, editId: null, erro: '', recebValor: '', confirmandoExcluir: false });
@@ -881,7 +950,7 @@ class Component extends DCLogic {
 
   // ----------------------------------------------------- detalhe
   abrirDetalhe(id) {
-    this.setState({ modal: 'detalhe', detId: id, recebValor: '', novoItem: '', confirmandoExcluir: false, copiado: false });
+    this.setState({ modal: 'detalhe', detId: id, recebValor: '', confirmandoExcluir: false, confirmandoCancelar: false, copiado: false });
   }
   async mudarStatus(s, status) {
     try {
@@ -896,12 +965,6 @@ class Component extends DCLogic {
       this.setState({ recebValor: '', erro: '' });
       await this.carregar();
     } catch (e) { this.setState({ erro: e.message }); }
-  }
-  async salvarChecklist(s, lista) {
-    // Marca na hora; o banco confirma em seguida.
-    this.setState({ servicos: this.state.servicos.map((x) => (x.id === s.id ? { ...x, checklist: lista } : x)) });
-    try { await Casa.servicos.atualizar(s.id, { checklist: lista }); }
-    catch (e) { this.setState({ erro: e.message }); this.carregar(); }
   }
   async excluir(s) {
     try {
@@ -968,13 +1031,10 @@ class Component extends DCLogic {
     const cs = this.custosDe(s.id);
     const custo = cs.reduce((t, c) => t + num(c.valor), 0);
     const r = s.receita;
-    const ck = Array.isArray(s.checklist) ? s.checklist : [];
-    const feitos = ck.filter((k) => k.feito).length;
     const meta = [];
     if (s.material || s.quantidade) meta.push([s.material, s.quantidade ? numBR(s.quantidade) + ' ' + (ROT_UNIDADE[s.unidade] || '') : ''].filter(Boolean).join(' '));
     if (s.origem && s.local) meta.push(s.origem + ' → ' + s.local);
     else if (s.local) meta.push(s.local);
-    if (ck.length && emAberto(s)) meta.push('checklist ' + feitos + '/' + ck.length);
     if (custo > 0) meta.push('custo ' + brl(custo));
     let receb = '', recebCor = 'var(--text-secondary)';
     if (s.status === 'cancelado') receb = '';
@@ -987,6 +1047,7 @@ class Component extends DCLogic {
     return {
       tipo: s.tipo, tipoRotulo: (Casa.servicos.TIPOS[s.tipo] || {}).rotulo || 'Serviço',
       hora: s.hora_inicio ? hhmm(s.hora_inicio) : '—', horaFim: s.hora_fim ? 'até ' + hhmm(s.hora_fim) : '',
+      horaLinha: s.hora_inicio ? hhmm(s.hora_inicio) + (s.hora_fim ? '–' + hhmm(s.hora_fim) : '') : 'sem horário',
       cliente: (s.contatos && s.contatos.nome) || 'Sem cliente',
       descricao: s.descricao + (atrasado ? ' · era para ' + ddmm(s.data) : ''),
       meta: meta.join(' · '),
@@ -1139,7 +1200,7 @@ class Component extends DCLogic {
 
   montarDetalhe(s, todos) {
     const st = this.state;
-    if (!s) return { linhas: [], acoesStatus: [], custos: [], checklist: [] };
+    if (!s) return { linhas: [], acoesStatus: [], custos: [] };
     const atrasado = emAberto(s) && s.data < st.hoje;
     const cs = this.custosDe(s.id);
     const custo = cs.reduce((t, c) => t + num(c.valor), 0);
@@ -1148,7 +1209,6 @@ class Component extends DCLogic {
     const recebido = num(r && r.valor_recebido);
     const saldo = r ? num(r.saldo) : 0;
     const margem = num(s.valor) - custo;
-    const ck = Array.isArray(s.checklist) ? s.checklist : [];
     const un = ROT_UNIDADE[s.unidade] || '';
     const linhas = [];
     if (s.material) linhas.push({ rotulo: 'Material', valor: s.material });
@@ -1169,12 +1229,22 @@ class Component extends DCLogic {
     if (s.tipo === 'maquina' && horas) unitario = brl(num(s.valor) / horas) + ' por hora';
     else if (s.quantidade && un) unitario = brl(num(s.valor) / num(s.quantidade)) + ' por ' + un;
 
-    const A = (rotulo, variante, status) => ({ rotulo, variante, onClick: () => this.mudarStatus(s, status) });
+    // Rodapé: a ação principal ocupa a largura; cancelar pede confirmação,
+    // porque cancela também a receita (e a despesa ainda não paga).
+    const A = (rotulo, variante, status, principal) => ({
+      rotulo, variante, cheio: !!principal, estilo: principal ? { flex: '1 1 140px' } : {},
+      onClick: () => (status === 'cancelado' ? this.setState({ confirmandoCancelar: true }) : this.mudarStatus(s, status)),
+    });
     let acoesStatus = [];
-    if (s.status === 'agendado') acoesStatus = [A('Concluir', 'primary', 'concluido'), A('Iniciar', 'soft', 'em_andamento'), A('Cancelar serviço', 'ghost', 'cancelado')];
-    else if (s.status === 'em_andamento') acoesStatus = [A('Concluir', 'primary', 'concluido'), A('Voltar para agendado', 'ghost', 'agendado'), A('Cancelar serviço', 'ghost', 'cancelado')];
-    else if (s.status === 'concluido') acoesStatus = [A('Reabrir', 'ghost', 'agendado')];
-    else acoesStatus = [A('Reativar', 'soft', 'agendado')];
+    if (st.confirmandoCancelar && emAberto(s)) {
+      acoesStatus = [
+        { rotulo: 'Sim, cancelar serviço', variante: 'danger', cheio: true, estilo: { flex: '1 1 140px' }, onClick: () => { this.setState({ confirmandoCancelar: false }); this.mudarStatus(s, 'cancelado'); } },
+        { rotulo: 'Voltar', variante: 'ghost', cheio: false, estilo: {}, onClick: () => this.setState({ confirmandoCancelar: false }) },
+      ];
+    } else if (s.status === 'agendado') acoesStatus = [A('Concluir serviço', 'primary', 'concluido', true), A('Iniciar', 'soft', 'em_andamento'), A('Cancelar', 'ghost', 'cancelado')];
+    else if (s.status === 'em_andamento') acoesStatus = [A('Concluir serviço', 'primary', 'concluido', true), A('Voltar a agendado', 'ghost', 'agendado'), A('Cancelar', 'ghost', 'cancelado')];
+    else if (s.status === 'concluido') acoesStatus = [A('Reabrir serviço', 'soft', 'agendado', true)];
+    else acoesStatus = [A('Reativar serviço', 'soft', 'agendado', true)];
 
     const recebTxt = st.recebValor !== '' ? st.recebValor : (saldo > 0 ? String(saldo) : '');
     const conf = this.conflitosDe(s, todos);
@@ -1203,7 +1273,8 @@ class Component extends DCLogic {
       margemNota: num(s.valor) > 0 ? Math.round((margem / num(s.valor)) * 100) + '% do cobrado' : ' ',
       podeReceber: !!r && s.status !== 'cancelado' && saldo > 0,
       podePagarForn: !!dsp && num(dsp.saldo) > 0,
-      pagarFornTexto: dsp ? 'Pagar ' + brl(dsp.saldo) + ' ao ' + ((s.fornecedor && s.fornecedor.nome) || 'fornecedor') : '',
+      pagarFornRotulo: dsp ? 'A pagar para ' + ((s.fornecedor && s.fornecedor.nome) || 'o fornecedor') + ' até ' + ddmm(dsp.vencimento || s.data) : '',
+      pagarFornValor: dsp ? brl(dsp.saldo) : '',
       onPagarForn: () => this.pagarFornecedor(s),
       recebValor: recebTxt,
       recebOk: num(recebTxt) > 0 && num(recebTxt) <= saldo + 0.001,
@@ -1222,21 +1293,10 @@ class Component extends DCLogic {
         temNota: !!c.comprovante,
         onNota: () => Casa.comprovantes.abrir(c.comprovante).catch((e) => this.setState({ erro: e.message })),
       })),
-      checklist: ck.map((k, i) => ({
-        texto: k.texto, marcado: !!k.feito, feito: k.feito ? '1' : '0',
-        onMarcar: () => this.salvarChecklist(s, ck.map((x, j) => (j === i ? { ...x, feito: !x.feito } : x))),
-      })),
-      novoItem: st.novoItem,
-      onNovoItem: (e) => this.setState({ novoItem: e.target.value }),
-      onAdicionarItem: () => {
-        const t = st.novoItem.trim();
-        if (!t) return;
-        this.setState({ novoItem: '' });
-        this.salvarChecklist(s, [...ck, { texto: t.slice(0, 120), feito: false }]);
-      },
       observacao: s.observacao || '',
       confirmandoExcluir: st.confirmandoExcluir,
       podeExcluir: recebido === 0,
+      rotuloVoltarExcluir: recebido === 0 ? 'Não excluir' : 'Entendi',
       msgExcluir: recebido > 0
         ? 'Já entrou ' + brl(recebido) + ' deste serviço. Para manter o histórico, cancele em vez de excluir.'
         : 'Excluir o serviço e a receita a receber de ' + brl(s.valor) + '?' + (cs.length ? ' ' + plural(cs.length, 'despesa ligada continua lançada', 'despesas ligadas continuam lançadas') + ', só sem o vínculo.' : ''),
@@ -1260,14 +1320,11 @@ class Component extends DCLogic {
     const doMes = lista.filter((x) => x.status === 'concluido' && x.data >= mesIni && x.data <= s.hoje.slice(0, 8) + '31');
     const margemMes = doMes.reduce((t, x) => t + num(x.valor) - this.custosDe(x.id).reduce((a, c) => a + num(c.valor), 0), 0);
     const conflitos = abertos.filter((x) => this.conflitosDe(x, lista).length).length;
-    const amanha = somaDias(s.hoje, 1);
-    const ckPendAmanha = abertos.filter((x) => x.data === amanha && (x.checklist || []).some((k) => !k.feito)).length;
 
     const alertas = [];
     if (atrasados.length) alertas.push({ texto: plural(atrasados.length, 'serviço passou', 'serviços passaram') + ' da data sem ser concluído. Conclua ou remarque.', cor: 'var(--color-alert)', fundo: 'var(--color-alert-soft)' });
     if (conflitos) alertas.push({ texto: 'A máquina está marcada em dois serviços no mesmo horário (' + plural(conflitos, 'serviço', 'serviços') + '). Confira a agenda.', cor: 'var(--color-alert)', fundo: 'var(--color-alert-soft)' });
     if (vencido > 0) alertas.push({ texto: brl(vencido) + ' de serviços com pagamento vencido. Veja em Análises quem está devendo.', cor: 'var(--gold-700)', fundo: 'var(--color-accent-soft)' });
-    if (ckPendAmanha) alertas.push({ texto: 'Amanhã: ' + plural(ckPendAmanha, 'serviço', 'serviços') + ' com checklist pendente.', cor: 'var(--gold-700)', fundo: 'var(--color-accent-soft)' });
 
     const proximo = hojeLista[0];
     const an = this.montarAnalises(lista);
@@ -1352,18 +1409,13 @@ class Component extends DCLogic {
         };
       }),
 
-      overlayStyle: {
-        position: 'fixed', inset: 0, zIndex: 85, background: 'rgba(34,38,43,0.45)',
-        display: 'flex', justifyContent: 'center',
-        alignItems: s.isDesktop ? 'center' : 'flex-end',
-        padding: s.isDesktop ? 24 : 12, boxSizing: 'border-box', overflowY: 'auto',
-      },
-      modalStyle: { position: 'relative', width: '100%', maxWidth: 600, maxHeight: s.isDesktop ? '90vh' : '92vh', overflowY: 'auto' },
-      modalStyleLargo: { position: 'relative', width: '100%', maxWidth: 680, maxHeight: s.isDesktop ? '90vh' : '92vh', overflowY: 'auto' },
       onModalClick: (e) => e.stopPropagation(),
-      onFecharModal: () => this.setState({ modal: null, detId: null, editId: null, confirmandoExcluir: false }),
+      onFecharModal: () => this.fecharModal(),
 
       modalForm: s.modal === 'form',
+      classeQuando: ehMaq ? 'sv-grade3' : 'sv-grade2',
+      numeroLocal: comMaterial ? '5' : '4',
+      tituloLocal: ehMaq ? 'Local' : 'Entrega',
       editando: !!s.editId,
       tituloForm: s.editId ? 'Editar serviço' : 'Novo serviço',
       subtituloForm: s.editId ? 'Receita e despesa ligadas acompanham o que mudar aqui.'
@@ -1390,8 +1442,8 @@ class Component extends DCLogic {
       onPrazoIso: (iso) => this.setForm({ prazo: iso || '' }),
       onPrazoFornecedorIso: (iso) => this.setForm({ prazoFornecedor: iso || '' }),
       rotuloHoraInicio: ehMaq ? 'Começa às' : 'Horário',
-      onHoraInicioChange: (e) => this.setForm({ horaInicio: e.target.value }),
-      onHoraFimChange: (e) => this.setForm({ horaFim: e.target.value }),
+      onHoraInicioIso: (v) => this.setForm({ horaInicio: v || '' }),
+      onHoraFimIso: (v) => this.setForm({ horaFim: v || '' }),
       horasTexto: horasForm ? numBR(horasForm, 1) + ' h de máquina' : '',
       conflitoForm: conflitoForm.length
         ? 'A máquina já está marcada nesse dia/horário: ' + conflitoForm.map((c) => ((c.contatos && c.contatos.nome) || c.descricao) + (c.hora_inicio ? ' ' + hhmm(c.hora_inicio) + (c.hora_fim ? '–' + hhmm(c.hora_fim) : '') : ' (dia todo)')).join(', ') + '. Dá para salvar mesmo assim.'

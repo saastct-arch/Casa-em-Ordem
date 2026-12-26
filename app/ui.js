@@ -1122,6 +1122,46 @@
     );
   }
 
+
+  /** Horário sempre em 24 h (HH:MM): digita "730" e vira 07:30. Sai '' ou "HH:MM". */
+  function CampoHora(props) {
+    var React = R();
+    var pT = React.useState(props.valor ? String(props.valor).slice(0, 5) : ''); var texto = pT[0], setTexto = pT[1];
+    React.useEffect(function () {
+      var atual = props.valor ? String(props.valor).slice(0, 5) : '';
+      if (horaValida(texto) !== atual) setTexto(atual);
+    }, [props.valor]);
+    function horaValida(t) {
+      var m = /^(\d{2}):(\d{2})$/.exec(t || '');
+      return m && +m[1] < 24 && +m[2] < 60 ? t : '';
+    }
+    function mascara(v) {
+      var d = String(v || '').replace(/\D/g, '').slice(0, 4);
+      return d.length > 2 ? d.slice(0, 2) + ':' + d.slice(2) : d;
+    }
+    function digitar(e) {
+      var t = mascara(e.target.value);
+      setTexto(t);
+      if (!t) { if (props.aoMudar) props.aoMudar(''); return; }
+      var ok = horaValida(t);
+      if (ok && props.aoMudar) props.aoMudar(ok);
+    }
+    // ao sair do campo: "7" vira 07:00, "730" vira 07:30
+    function sair() {
+      var d = texto.replace(/\D/g, '');
+      if (!d || horaValida(texto)) return;
+      var t = d.length <= 2 ? d.padStart(2, '0') + ':00' : d.padStart(4, '0').slice(0, 2) + ':' + d.padStart(4, '0').slice(2);
+      if (horaValida(t)) { setTexto(t); if (props.aoMudar) props.aoMudar(t); }
+    }
+    var invalido = texto.length === 5 && !horaValida(texto);
+    return h('input', {
+      id: props.id, type: 'text', inputMode: 'numeric', autoComplete: 'off', placeholder: 'HH:MM', maxLength: 5,
+      value: texto, onChange: digitar, onBlur: sair, 'aria-invalid': invalido ? 'true' : undefined,
+      className: props.className || 'sv-in',
+      style: invalido ? { borderColor: 'var(--color-alert)' } : undefined,
+    });
+  }
+
   // ============================================ serviço e notinha (PJ)
   /* Só aparecem na empresa com a agenda de serviços ligada (por casa). Os
    * dois perguntam sozinhos; a tela só guarda o valor. */
@@ -1272,6 +1312,7 @@
     SeletorContato: SeletorContato,
     SeletorServico: SeletorServico,
     CampoData: CampoData,
+    CampoHora: CampoHora,
     Notinha: Notinha,
     CATEGORICA: CATEGORICA,
     SEQUENCIAL: SEQUENCIAL,
